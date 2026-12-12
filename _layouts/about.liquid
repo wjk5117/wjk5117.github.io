@@ -1,82 +1,106 @@
 ---
 layout: default
 ---
-<div class="post">
-  <header class="post-header">
-    <h1 class="post-title">
-      {% if site.title == 'blank' %}
-        <span class="font-weight-bold">{{ site.first_name }}</span> {{ site.middle_name }}
-        {{ site.last_name }}
-      {% else %}
-        {{ site.title }}
-      {% endif %}
-    </h1>
-    <p class="desc">{{ page.subtitle }}</p>
+<article class="home">
+  <header class="home-hero">
+    <div class="home-profile">
+      <div class="home-name">
+        <p class="home-position">{{ page.role }}</p>
+        <h1>
+          {{ site.first_name }}
+          <span lang="zh">{{ site.last_name | remove: '(' | remove: ')' }}</span>
+        </h1>
+      </div>
+      <div class="home-intro">
+        <a class="home-institution" href="{{ page.institution_url }}">
+          {{- page.institution }}
+          <i class="ti ti-arrow-up-right" aria-hidden="true"></i
+        ></a>
+        <p>{{ page.intro }}</p>
+      </div>
+      {% assign contacts = site.data.socials %}
+      <div class="home-contact">
+        <a class="home-email" href="mailto:{{ contacts.email }}"> <i class="ti ti-mail" aria-hidden="true"></i> {{ contacts.email }} </a>
+        <a class="home-scholar" href="https://scholar.google.com/citations?user={{ contacts.scholar_userid }}">
+          <i class="ti ti-school" aria-hidden="true"></i> Google Scholar
+        </a>
+        <div class="home-profiles">
+          <a href="https://github.com/{{ contacts.github_username }}" aria-label="GitHub" title="GitHub"
+            ><i class="fa-brands fa-github" aria-hidden="true"></i
+          ></a>
+          <a href="https://www.linkedin.com/in/{{ contacts.linkedin_username }}" aria-label="LinkedIn" title="LinkedIn"
+            ><i class="fa-brands fa-linkedin" aria-hidden="true"></i
+          ></a>
+          <a href="https://orcid.org/{{ contacts.orcid_id }}" aria-label="ORCID" title="ORCID"><i class="ai ai-orcid" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+    {% include field-portrait.liquid %}
   </header>
 
-  <article>
-    <div class="about-intro">
-      {% if page.profile %}
-        <div class="profile float-{% if page.profile.align == 'left' %}left{% else %}right{% endif %}">
-          {% if page.profile.image %}
-            {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
-            {% if page.profile.image_circular %}
-              {% assign profile_image_class = 'img-fluid z-depth-1 rounded-circle' %}
-            {% else %}
-              {% assign profile_image_class = 'img-fluid z-depth-1
-      rounded' %}
-            {% endif %}
-            {% capture sizes %}(min-width: {{ site.max_width }}) {{ site.max_width | minus: 30 | times: 0.3}}px, (min-width: 576px)
-      30vw, 95vw"{% endcapture %}
-            {%
-              include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt=page.profile.image
-              cache_bust=true
-            %}
-          {% endif %}
-          {% if page.profile.more_info %}
-            <div class="more-info">{{ page.profile.more_info }}</div>
-          {% endif %}
-        </div>
-      {% endif %}
-
-      <div class="about-biography">{{ content }}</div>
+  <section class="home-section" aria-labelledby="projects">
+    <div class="home-heading">
+      <h2 id="projects">Research projects</h2>
+      <a href="{{ '/projects/' | relative_url }}">All projects <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
     </div>
+    <div class="home-projects">
+      {% assign projects = site.projects | where: 'category', 'work' | sort: 'importance' %}
+      {% for project in projects limit: 4 %}
+        <a href="{{ project.url | relative_url }}" class="home-project">
+          <div class="home-cover">
+            <img src="{{ project.cover_art | default: project.img | relative_url }}" width="800" height="360" alt="">
+          </div>
+          <h3>
+            {{ project.short_title | default: project.title }}
+            <span>{{ project.venue }}</span>
+            <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+          </h3>
+          <p>{{ project.summary | default: project.description }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
 
-    <!-- News -->
-    {% if page.announcements and page.announcements.enabled %}
-      <h2>
-        <a href="{{ '/news/' | relative_url }}" style="color: inherit">Recent News</a>
-      </h2>
-      {% include news.liquid limit=true %}
-    {% endif %}
-
-    <!-- Latest posts -->
-    {% if page.latest_posts and page.latest_posts.enabled %}
-      <h2>
-        <a href="{{ '/blog/' | relative_url }}" style="color: inherit">Latest posts</a>
-      </h2>
-      {% include latest_posts.liquid %}
-    {% endif %}
-
-    <!-- Selected papers -->
-    {% if page.selected_papers %}
-      <h2>
-        <a href="{{ '/publications/' | relative_url }}" style="color: inherit">Selected Publications</a>
-      </h2>
-      {% include selected_papers.liquid %}
-    {% endif %}
-
-    <!-- Social -->
-    {% if page.social %}
-      <div class="social">
-        <div class="contact-icons">{% include social.liquid %}</div>
-
-        <div class="contact-note">{{ site.contact_note }}</div>
+  <div class="home-columns">
+    <section class="home-section home-bio" aria-labelledby="background">
+      <div class="home-heading">
+        <h2 id="background">Background</h2>
+        <a href="{{ '/cv/' | relative_url }}">View CV <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
       </div>
-    {% endif %}
+      {{ content }}
+      <p class="home-office"><i class="ti ti-map-pin" aria-hidden="true"></i> {{ page.profile.office }}</p>
+    </section>
 
-    {% if site.newsletter and site.newsletter.enabled and site.footer_fixed %}
-      {% include newsletter.liquid center=true %}
+    {% if page.announcements.enabled %}
+      <section class="home-section home-updates" aria-labelledby="news">
+        <div class="home-heading">
+          <h2 id="news">Recent news</h2>
+          <a href="{{ '/news/' | relative_url }}">All news <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <ol>
+          {% assign updates = site.news | sort: 'date' | reverse %}
+          {% for item in updates limit: page.announcements.limit %}
+            <li>
+              <time datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date: '%b %Y' }}</time>
+              {% if item.inline %}
+                {{ item.content | emojify }}
+              {% else %}
+                <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
     {% endif %}
-  </article>
-</div>
+  </div>
+
+  {% if page.selected_papers %}
+    <section class="home-section" aria-labelledby="papers">
+      <div class="home-heading">
+        <h2 id="papers">Selected publications</h2>
+        <a href="{{ '/publications/' | relative_url }}">All publications <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% include selected_papers.liquid %}
+    </section>
+  {% endif %}
+</article>

@@ -1,0 +1,40 @@
+<div class="field-portrait">
+  <svg viewBox="0 0 500 404" aria-hidden="true" fill="none">
+    <defs>
+      <pattern id="sample-grid" width="17" height="17" patternUnits="userSpaceOnUse">
+        <circle cx="3" cy="3" r="1.1" fill="currentColor" opacity=".29"/>
+      </pattern>
+      <radialGradient id="field-softness">
+        <stop offset="40%" stop-color="white"/>
+        <stop offset="100%" stop-color="white" stop-opacity="0"/>
+      </radialGradient>
+      <mask id="field-fade"><rect width="500" height="404" fill="url(#field-softness)"/></mask>
+      <path id="field-loop" d="M-205 0 C-210 -71 -130 -148 -66 -150 C6 -152 39 -111 108 -98 C188 -82 224 -25 202 38 C181 97 119 150 51 149 C-9 148 -47 110 -109 98 C-167 87 -204 50 -205 0Z"/>
+    </defs>
+    <rect width="500" height="404" fill="url(#sample-grid)" mask="url(#field-fade)"/>
+    <g transform="translate(250 202)" stroke="currentColor">
+      <g class="field-curves">
+        {% for n in (0..11) %}
+          {% assign scale = n | times: 0.037 | plus: 0.7 %}
+          {% assign angle = n | times: -3 | minus: 4 %}
+          {% assign opacity = n | times: 0.037 | minus: 0.62 | abs %}
+          <use href="#field-loop" transform="rotate({{ angle }}) scale({{ scale }})" opacity="{{ opacity }}" stroke-width="1.15"/>
+        {% endfor %}
+        <ellipse rx="231" ry="145" transform="rotate(-28)" stroke-dasharray="3 6" opacity=".54"/>
+        <g fill="currentColor" stroke="var(--global-bg-color)" stroke-width="2">
+          <circle cx="-208" cy="52" r="5"/>
+          <circle cx="142" cy="-141" r="6"/>
+          <circle cx="162" cy="69" r="4"/>
+        </g>
+      </g>
+      <path d="M-191 -102h14m-7 -7v14m347 101h14m-7 -7v14M-113 158h10m-5 -5v10" opacity=".55"/>
+    </g>
+  </svg>
+  <img
+    src="{{ page.profile.image | prepend: '/assets/img/' | relative_url | bust_file_cache }}"
+    width="600"
+    height="600"
+    fetchpriority="high"
+    alt="{{ site.first_name }} {{ site.last_name }}"
+  >
+</div>

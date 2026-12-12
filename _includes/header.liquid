@@ -2,8 +2,17 @@
   <!-- Nav Bar -->
   <nav id="navbar" class="navbar navbar-light navbar-expand-sm {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}" role="navigation">
     <div class="container">
-      {% if page.permalink != '/' %}
+      {% if page.permalink != '/' or site.enable_navbar_social == false %}
         <a class="navbar-brand title font-weight-lighter" href="{{ site.baseurl }}/">
+          <svg width="38" height="36" viewBox="0 0 44 42" class="field-mark" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="1.65" transform="translate(22 21) rotate(-33)">
+              <ellipse rx="21.5" ry="13"/>
+              <ellipse rx="17" ry="11.5" transform="rotate(12)"/>
+              <ellipse rx="12.5" ry="9.5" transform="rotate(24)"/>
+              <ellipse rx="8" ry="7" transform="rotate(36)"/>
+            </g>
+            <circle cx="22" cy="21" r="2.8" fill="currentColor"/>
+          </svg>
           {% if site.title == 'blank' %}
             {% if site.first_name %}
               <span class="font-weight-bold">
@@ -121,7 +130,7 @@
             <!-- Search -->
             <li class="nav-item">
               <button id="search-toggle" title="Search" onclick="openSearchModal()">
-                <span class="nav-link">ctrl k <i class="ti ti-search"></i></span>
+                <span class="nav-link"><i class="ti ti-search" aria-hidden="true"></i><span class="sr-only">Search (Ctrl K)</span></span>
               </button>
             </li>
           {% endif %}
