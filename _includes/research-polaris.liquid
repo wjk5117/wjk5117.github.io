@@ -1,0 +1,58 @@
+<figure class="study-compare">
+  <div class="disc-panel">
+    <svg viewBox="0 0 530 354" aria-hidden="true">
+      <defs>
+        <pattern id="disc-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" fill="#8ebde0" opacity=".36"/>
+        </pattern>
+        <radialGradient id="disc-sky">
+          <stop stop-color="#384978"/><stop offset="1" stop-color="#1e284e"/>
+        </radialGradient>
+      </defs>
+      <rect width="530" height="354" fill="url(#disc-sky)"/>
+      <rect width="530" height="354" fill="url(#disc-grid)"/>
+      <g transform="translate(178 177)">
+        <g stroke="#85bada" fill="none">
+          <circle r="90" stroke-opacity=".45"/>
+          <circle r="113" stroke-dasharray="1 6"/>
+          <circle r="152" stroke-opacity=".4"/>
+        </g>
+        {% assign symbols = '111 110 010 011 001 000 100 101' | split: ' ' %}
+        {% for bits in symbols %}
+          {% assign angle = forloop.index0 | times: 45 %}
+          <g transform="rotate({{ angle }})">
+            <path d="M0 -90 V-115" stroke="#a0d6ff"/>
+            <circle cy="-90" r="4" fill="#99c8ed"/>
+            <text class="disc-code{% if angle == 45 %} selected-code{% endif %}" y="-132" transform="rotate(-{{ angle }} 0 -132)" text-anchor="middle" dominant-baseline="central">{{ bits }}</text>
+          </g>
+        {% endfor %}
+        <g class="disc-rotor" transform="rotate(45)">
+          <path d="M0 -100 L-10 -74 H10Z" fill="#ffdf8f"/>
+          <circle r="65" fill="#0f1939"/>
+          <path d="M-60 0 A60 60 0 0 1 60 0Z" fill="#ff8265"/>
+          <path d="M-60 0 A60 60 0 0 0 60 0Z" fill="#89cff1"/>
+          <g fill="#182344" font-size="22" font-weight="700" text-anchor="middle">
+            <text y="-19">N</text>
+            <text y="35">S</text>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(365 100)">
+        <g font-size="16" letter-spacing="1.5" fill="#bfdefb">
+          <text>ANGLE</text>
+          <text y="109">SYMBOL</text>
+        </g>
+        <g font-size="53" font-weight="500" fill="#fff">
+          <text class="angle-output" y="55">45°</text>
+          <text class="bit-output" fill="#ffdf8f" y="164">110</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="model-controls">
+    <button type="button" data-turn="-1" aria-label="Rotate back 45 degrees">−45°</button>
+    <input type="range" class="magnet-angle" min="0" max="7" step="1" value="1" aria-label="Magnet orientation" aria-describedby="disc-hint">
+    <button type="button" data-turn="1" aria-label="Rotate forward 45 degrees">+45°</button>
+  </div>
+  <figcaption id="disc-hint">Rotate one magnet to change its three-bit symbol.</figcaption>
+</figure>

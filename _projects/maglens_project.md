@@ -34,11 +34,25 @@ img: assets/img/maglens/overview.png
 importance: 0
 category: work
 related_publications: false
+bibtex: |-
+  @inproceedings{wang2026maglens,
+    author = {Wang, Jike and Iravantchi, Yasha and Wang, Mingke and Sample, Alanson and Shin, Kang Geun and Wang, Xinbing and Chen, Dongyao},
+    title = {MagLens: Bringing Mobile, Fine-Grained Imaging to Ferrous Building Structures},
+    booktitle = {Proceedings of the 2026 ACM/IEEE International Conference on Embedded Artificial Intelligence and Sensing Systems},
+    year = {2026},
+    publisher = {Association for Computing Machinery},
+    address = {New York, NY, USA},
+    pages = {347--361},
+    numpages = {15},
+    isbn = {9798400723094},
+    doi = {10.1145/3774906.3802749},
+    url = {https://doi.org/10.1145/3774906.3802749},
+    series = {SenSys '26}
+  }
+credits: "Figures adapted from Wang et al. (SenSys 2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The comparison above uses cropped panels from Figure 26."
 ---
 
-## Seeing what lies beneath the surface
-
-{:#overview}
+<h2 id="overview">Seeing what lies beneath the surface</h2>
 
 A rebar locator can tell an inspector where to find steel. Can a handheld device also show where a bar bends, how deep it lies, or where it has thinned?
 
@@ -49,9 +63,7 @@ MagLens measures the weak magnetic fields that iron and steel retain. A rotating
    alt="Handheld MagLens scanner and reconstructed contours of a metal stud, iron pipe, corroded rebar, and bent rebar"
    caption="MagLens combines a handheld scanner with geometric reconstruction and structural condition assessment. Figure 1 from our SenSys 2026 paper." %}
 
-## Inside the scanner
-
-{:#hardware}
+<h2 id="hardware">Inside the scanner</h2>
 
 The system combines a rotating sensor array with a model that interprets its measurements.
 
@@ -65,9 +77,7 @@ The prototype uses **nine RM3100 magneto-inductive sensors** on a **21.4 × 1.8 
    alt="Nine-sensor RM3100 board, stepper motor and fixture components, and assembled MagLens scanning platform"
    caption="The sensor array, modular rotation mechanism, and assembled platform. Figure 6 from the paper." %}
 
-## From field measurements to an image
-
-{:#method}
+<h2 id="method">From field measurements to an image</h2>
 
 ### 1. Capture a dense magnetic field with a compact array
 
@@ -90,9 +100,7 @@ The imaging model takes a **256 × 256 × 3 magnetic field map** as input. A U-s
    alt="Three-axis magnetic maps enter a CNN encoder, Swin Transformer bottleneck, and decoder to predict a contour mask and cover depth"
    caption="Joint contour reconstruction and depth estimation from three-axis magnetic measurements. Figure 13 from the paper." %}
 
-## What the experiments show
-
-{:#results}
+<h2 id="results">What the experiments show</h2>
 
 We evaluate MagLens on straight, bent, and intersecting rebars; metal studs and iron pipes; previously unseen ferrous geometries; accelerated corrosion; and wall inspection. The results below retain the conditions of their respective experiments.
 
@@ -143,41 +151,3 @@ Watch the [MagLens demonstration](https://www.youtube.com/watch?v=kVdnaYOYC8w) f
 ## Publication
 
 Jike Wang, Yasha Iravantchi, Mingke Wang, Alanson Sample, Kang Geun Shin, Xinbing Wang, and Dongyao Chen. 2026. **MagLens: Bringing Mobile, Fine-Grained Imaging to Ferrous Building Structures.** _Proceedings of the 2026 ACM/IEEE International Conference on Embedded Artificial Intelligence and Sensing Systems (SenSys '26)_, 347–361. DOI: [10.1145/3774906.3802749](https://doi.org/10.1145/3774906.3802749).
-
-<details class="mt-2" id="cite">
-  <summary><strong>Cite this paper (BibTeX)</strong></summary>
-  <div class="mt-2">
-    <pre id="maglens-bibtex" style="white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border: 1px solid var(--global-divider-color); border-radius: 8px; font-size: 0.9rem;">
-@inproceedings{wang2026maglens,
-  author = {Wang, Jike and Iravantchi, Yasha and Wang, Mingke and Sample, Alanson and Shin, Kang Geun and Wang, Xinbing and Chen, Dongyao},
-  title = {MagLens: Bringing Mobile, Fine-Grained Imaging to Ferrous Building Structures},
-  booktitle = {Proceedings of the 2026 ACM/IEEE International Conference on Embedded Artificial Intelligence and Sensing Systems},
-  year = {2026},
-  publisher = {Association for Computing Machinery},
-  address = {New York, NY, USA},
-  pages = {347--361},
-  numpages = {15},
-  isbn = {9798400723094},
-  doi = {10.1145/3774906.3802749},
-  url = {https://doi.org/10.1145/3774906.3802749},
-  series = {SenSys '26}
-}
-    </pre>
-    <button type="button" class="btn btn-sm btn-outline-primary" id="copy-maglens-bibtex">Copy BibTeX</button>
-    <span id="maglens-copy-status" class="ml-2" role="status" aria-live="polite"></span>
-  </div>
-</details>
-
-<script>
-  document.getElementById('copy-maglens-bibtex').addEventListener('click', async function () {
-    const status = document.getElementById('maglens-copy-status');
-    try {
-      await navigator.clipboard.writeText(document.getElementById('maglens-bibtex').textContent.trim());
-      status.textContent = 'Copied!';
-    } catch (error) {
-      status.textContent = 'Please select and copy the citation above.';
-    }
-  });
-</script>
-
-Figures adapted from Wang et al. (SenSys 2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The comparison above uses cropped panels from Figure 26.

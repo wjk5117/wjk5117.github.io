@@ -152,7 +152,7 @@ body {
 }
 .study-intro {
   display: grid;
-  grid-template-columns: 0.94fr 1.06fr;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
   gap: 5%;
   align-items: center;
   padding-bottom: 30px;
@@ -561,6 +561,7 @@ body:has(.study-dialog[open]) {
   }
   .study-facts {
     grid-template-columns: 1fr 1fr 1fr;
+    align-items: start;
     gap: 20px 0;
   }
   .study-facts > div:first-child {
@@ -757,5 +758,195 @@ body:has(.study-dialog[open]) {
     font-size: 14px;
     color: var(--quiet);
     margin-top: 4px;
+  }
+}
+
+/* Figures in the project introductions */
+footer.fixed-bottom .container {
+  color: var(--quiet);
+}
+.study-compare svg {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+}
+.study-compare figcaption:not(.sr-only) {
+  font-size: 14px;
+  text-align: center;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.model-controls,
+.snow-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.model-controls button,
+.snow-controls button {
+  padding: 12px 0;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--sea);
+  border: none;
+  background: none;
+  min-width: 48px;
+}
+.model-controls button:hover {
+  text-decoration: underline;
+}
+.model-controls input {
+  cursor: pointer;
+  accent-color: var(--sea);
+  height: 40px;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.disc-code,
+.bit-output {
+  font-family: ui-monospace, "Liberation Mono", monospace;
+}
+.disc-code {
+  font-size: 19px;
+  fill: #c1dcff;
+}
+.disc-code.selected-code {
+  fill: #ffdf8f;
+  font-weight: 700;
+  font-size: 22px;
+}
+.snow-trial {
+  display: grid;
+  grid-template-columns: 61% 39%;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #163348;
+}
+.snow-trial[hidden] {
+  display: none;
+}
+.snow-trial img {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.snow-score {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding-left: 14%;
+  color: #d7e6ef;
+  font-size: clamp(15px, 1.35vw, 18px);
+}
+.snow-score > div {
+  color: inherit;
+}
+.snow-score > div:first-child {
+  font:
+    600 13px/1.3 ui-monospace,
+    "Liberation Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a4c9dc;
+}
+.snow-score strong {
+  display: block;
+  font-size: clamp(34px, 3.5vw, 54px);
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  color: #fff;
+}
+.snow-score > div:nth-child(2) strong {
+  color: #ffda88;
+}
+.snow-controls {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--wash);
+  margin: 12px 0 8px;
+}
+.snow-controls button {
+  border-radius: 7px;
+  padding: 9px 2px;
+  flex: 1;
+}
+.snow-controls button[aria-pressed="true"] {
+  background: var(--sea);
+  color: var(--global-bg-color);
+}
+.study-text details button.btn {
+  color: var(--sea) !important;
+  border: 1px solid var(--sea) !important;
+  background-color: transparent;
+  box-shadow: none;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  text-transform: none;
+  margin: 0;
+}
+.study-text details button.btn:hover {
+  background: var(--wash) !important;
+}
+.study-text details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--wash);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 1100px) {
+  .study-links.with-code {
+    gap: 6px;
+  }
+  .study-links.with-code a {
+    padding: 11px 9px;
+    gap: 4px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 900px) and (max-width: 960px) {
+  .study-links.with-code i {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .study-links.with-code a {
+    padding: 11px 7px;
+  }
+  .study-links.with-code i {
+    display: none;
+  }
+  .study-links.with-code .cite-link {
+    padding-inline: 3px;
+  }
+  .study-compare figcaption:not(.sr-only),
+  .model-controls button,
+  .snow-controls button {
+    font-size: 13px;
+  }
+  .snow-score {
+    padding-left: 12%;
+    font-size: 14px;
+  }
+  .snow-score strong {
+    font-size: clamp(26px, 8vw, 34px);
+  }
+  .snow-score > div:first-child {
+    font-size: 11px;
+    max-width: 10ch;
+  }
+}
+@media (max-width: 350px) {
+  .study-links.with-code a {
+    padding: 10px 5px;
+    font-size: 13px;
   }
 }

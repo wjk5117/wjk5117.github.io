@@ -1,0 +1,59 @@
+<figure class="study-compare">
+  <div class="switch-panel">
+    <svg viewBox="0 0 530 354" role="img" aria-label="A key moves a magnet toward the Hall sensor on a circuit board.">
+      <defs>
+        <pattern id="key-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1.1" fill="#957868" opacity=".35"/>
+        </pattern>
+      </defs>
+      <rect width="530" height="354" fill="#f6eadb"/>
+      <rect width="530" height="354" fill="url(#key-grid)"/>
+      <g stroke-linejoin="round">
+        <path d="M48 265 193 197 338 265 193 335Z" fill="#d7bfa6"/>
+        <path d="M48 252 193 184 338 252V262L193 332 48 262Z" fill="#1d4746"/>
+        <path d="M48 252 193 184 338 252 193 322Z" fill="#3c837e" stroke="#1d4746"/>
+        <path d="M48 252 193 322V332L48 262Z" fill="#29615e"/>
+        <path d="M126 234 200 269 164 286M235 251 201 266 241 285 267 273M88 254 159 220M118 260 168 236" stroke="#8ac3af" stroke-width="2" fill="none"/>
+        <g fill="#f4e9bb">
+          <ellipse cx="88" cy="254" rx="6" ry="3"/><ellipse cx="164" cy="286" rx="6" ry="3"/>
+          <ellipse cx="126" cy="234" rx="6" ry="3"/><ellipse cx="267" cy="273" rx="6" ry="3"/>
+        </g>
+        <g class="switch-field" stroke="#ffda74" fill="none" stroke-width="2">
+          <ellipse cx="193" cy="248" rx="73" ry="35"/>
+          <ellipse cx="193" cy="248" rx="94" ry="46" opacity=".6"/>
+          <ellipse cx="193" cy="248" rx="115" ry="55" opacity=".45"/>
+        </g>
+        <path d="M156 240 193 223 230 240V250L193 268 156 250Z" fill="#10202a"/>
+        <path d="M156 240 193 223 230 240 193 258Z" fill="#374c51" stroke="#152d34"/>
+        <ellipse cx="193" cy="240" rx="9" ry="4.5" fill="#ffdb78"/>
+        <path d="M171 138V230M215 138V230" stroke="#925844" stroke-dasharray="3 5"/>
+        <g class="switch-key" transform="translate(0 23)">
+          <path d="M169 75H217V129H169Z" fill="#774735"/>
+          <path d="M164 109H222V147a29 12 0 0 1-58 0Z" fill="#547dab"/>
+          <path d="M164 109H222V128a29 12 0 0 1-58 0Z" fill="#cd4427"/>
+          <ellipse cx="193" cy="109" rx="29" ry="12" fill="#fe8752"/>
+          <path d="M88 65 193 16 298 65V85L193 136 88 85Z" fill="#9b3218"/>
+          <path d="M88 65 105 32 193 2 281 32 298 65 193 116Z" fill="#d8532e"/>
+          <path d="M281 32 298 65 193 116V74Z" fill="#ae391d"/>
+          <path d="M105 32 193 2 281 32 193 74Z" fill="#fd8452"/>
+          <path d="M170 32 193 21 216 32 193 43Z" fill="#fff4de"/>
+          <g stroke="#995735" fill="none">
+            <path d="M276 47H350M220 132H350"/>
+          </g>
+          <g font-size="20" fill="#623825">
+            <text x="360" y="53">Keycap</text>
+            <text x="360" y="138">Magnet</text>
+          </g>
+        </g>
+        <path d="M225 241H350" stroke="#754633"/>
+        <text x="360" y="247" font-size="20" fill="#623825">Hall sensor</text>
+      </g>
+    </svg>
+  </div>
+  <div class="model-controls">
+    <button type="button" data-travel="0">Released</button>
+    <input type="range" class="switch-travel" min="0" max="100" value="30" aria-label="Key travel" aria-describedby="switch-hint">
+    <button type="button" data-travel="100">Pressed</button>
+  </div>
+  <figcaption id="switch-hint">Drag to see how a Hall-effect switch senses motion.</figcaption>
+</figure>

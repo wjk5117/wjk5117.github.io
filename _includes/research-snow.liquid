@@ -1,0 +1,28 @@
+<figure class="study-compare">
+  <div class="snow-results" aria-live="polite" aria-atomic="true">
+    {% for trial in page.snow_trials %}
+      <div
+        id="trial-{{ trial.photo }}"
+        class="snow-trial"
+        {% unless forloop.first %}
+          hidden
+        {% endunless %}
+      >
+        <img src="{{ '/assets/research/metro/' | append: trial.photo | append: '.jpg' | relative_url }}" alt="{{ trial.alt }}">
+        <div class="snow-score">
+          <div>Arrow accuracy</div>
+          <div>METRO <strong>100%</strong></div>
+          <div>
+            Camera <strong>{{ trial.camera }}%</strong>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div role="group" class="snow-controls" aria-label="Simulated snow cover">
+    {% for trial in page.snow_trials %}
+      <button type="button" aria-pressed="{{ forloop.first }}" aria-controls="trial-{{ trial.photo }}">{{ trial.label }}</button>
+    {% endfor %}
+  </div>
+  <figcaption>Simulated snow · 10 passes per condition at 15 mph</figcaption>
+</figure>

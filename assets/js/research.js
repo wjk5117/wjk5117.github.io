@@ -1,6 +1,6 @@
 (() => {
   const study = document.querySelector(".research-study");
-  const slider = study.querySelector('input[type="range"]');
+  const slider = study.querySelector(".study-split input");
   if (slider) {
     const split = slider.closest(".study-split");
     const update = () => {
@@ -17,9 +17,80 @@
     update();
   }
 
+  const travel = study.querySelector(".switch-travel");
+  if (travel) {
+    const updateSwitch = () => {
+      const distance = Number(travel.value);
+      study.querySelector(".switch-key").setAttribute("transform", `translate(0 ${8 + distance * 0.5})`);
+      study.querySelector(".switch-field").style.opacity = 0.2 + distance * 0.008;
+      travel.setAttribute("aria-valuetext", distance + "% of key travel");
+    };
+    travel.addEventListener("input", updateSwitch);
+    study.querySelectorAll("[data-travel]").forEach((button) => {
+      button.addEventListener("click", () => {
+        travel.value = button.dataset.travel;
+        updateSwitch();
+      });
+    });
+    updateSwitch();
+  }
+
+  const rotor = study.querySelector(".magnet-angle");
+  if (rotor) {
+    const labels = study.querySelectorAll(".disc-code");
+    function updateAngle() {
+      const index = Number(rotor.value);
+      const angle = index * 45;
+      const bits = labels[index].textContent;
+      study.querySelector(".disc-rotor").setAttribute("transform", `rotate(${angle})`);
+      labels.forEach((label, i) => label.classList.toggle("selected-code", i === index));
+      study.querySelector(".angle-output").textContent = angle + "°";
+      study.querySelector(".bit-output").textContent = bits;
+      rotor.setAttribute("aria-valuetext", angle + " degrees, code " + bits.split("").join(" "));
+    }
+    rotor.addEventListener("input", updateAngle);
+    study.querySelectorAll("[data-turn]").forEach((button) => {
+      button.addEventListener("click", () => {
+        rotor.value = (Number(rotor.value) + Number(button.dataset.turn) + labels.length) % labels.length;
+        updateAngle();
+      });
+    });
+    updateAngle();
+  }
+
+  const snowButtons = study.querySelectorAll(".snow-controls button");
+  snowButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      for (const option of snowButtons) {
+        const active = option === button;
+        option.setAttribute("aria-pressed", String(active));
+        document.getElementById(option.getAttribute("aria-controls")).hidden = !active;
+      }
+    });
+  });
+
+  const citation = study.querySelector("#cite");
+  if (citation) {
+    study.querySelector(".cite-link").addEventListener("click", () => {
+      citation.open = true;
+    });
+    citation.querySelector("button").addEventListener("click", async () => {
+      const status = citation.querySelector('[role="status"]');
+      try {
+        await navigator.clipboard.writeText(citation.querySelector("pre").textContent.trim());
+        status.textContent = "Copied!";
+      } catch {
+        status.textContent = "Please select and copy the citation above.";
+      }
+    });
+  }
+
   const sections = Array.from(study.querySelectorAll(".study-body nav a"));
   const highlight = () => {
-    const current = sections.filter((a) => document.querySelector(a.hash)?.getBoundingClientRect().top <= 130).pop() || sections[0];
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const current = atEnd
+      ? sections[sections.length - 1]
+      : sections.filter((a) => document.querySelector(a.hash)?.getBoundingClientRect().top <= 130).pop() || sections[0];
     for (const a of sections) {
       if (a === current) a.setAttribute("aria-current", "location");
       else a.removeAttribute("aria-current");
@@ -58,8 +129,4 @@
       setScale(false);
     });
   }
-  study.querySelector(".cite-link")?.addEventListener("click", () => {
-    const cite = study.querySelector("#cite");
-    if (cite) cite.open = true;
-  });
 })();
