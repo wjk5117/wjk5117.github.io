@@ -36,7 +36,11 @@ function syncThemeControls() {
   const toggle = document.getElementById("light-toggle");
   if (!toggle) return;
   const preference = themeRoot.dataset.themeSetting;
-  toggle.setAttribute("aria-label", "Change theme, currently " + preference);
+  const choices = { auto: "自动", light: "浅色", dark: "深色" };
+  toggle.setAttribute(
+    "aria-label",
+    themeRoot.lang === "zh-Hans" ? "切换显示模式，当前为" + choices[preference] : "Change theme, currently " + preference
+  );
   document.querySelectorAll("[data-theme-choice]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.themeChoice === preference));
   });

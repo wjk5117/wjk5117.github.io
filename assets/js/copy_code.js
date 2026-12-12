@@ -1,4 +1,5 @@
 // create element for copy button in code blocks
+const copyInChinese = document.documentElement.lang === "zh-Hans";
 var codeBlocks = document.querySelectorAll("pre");
 codeBlocks.forEach(function (codeBlock) {
   if (
@@ -16,7 +17,7 @@ codeBlocks.forEach(function (codeBlock) {
     copyButton.className = "copy";
     copyButton.type = "button";
     const isCitation = codeBlock.closest(".bibtex") !== null;
-    const label = isCitation ? "Copy BibTeX" : "Copy code to clipboard";
+    const label = copyInChinese ? (isCitation ? "复制 BibTeX" : "复制代码") : isCitation ? "Copy BibTeX" : "Copy code to clipboard";
     const source = codeBlock.querySelector("pre:not(.lineno)") || codeBlock.querySelector("code");
     let reset;
     function showStatus(message, icon) {
@@ -31,11 +32,11 @@ codeBlocks.forEach(function (codeBlock) {
       clearTimeout(reset);
       try {
         await navigator.clipboard.writeText(source.textContent.trim());
-        showStatus("Copied", "clipboard-check");
+        showStatus(copyInChinese ? "已复制" : "Copied", "clipboard-check");
       } catch {
         // Embedded previews and some browsers restrict clipboard access.
         window.getSelection().selectAllChildren(source);
-        showStatus("Text selected", "copy");
+        showStatus(copyInChinese ? "已选中文本" : "Text selected", "copy");
       }
       reset = setTimeout(() => showStatus(label, "clipboard"), 2500);
     });
@@ -62,15 +63,15 @@ document.querySelectorAll(".copy-reference").forEach((button) => {
     clearTimeout(timer);
     try {
       await navigator.clipboard.writeText(code.textContent.trim());
-      status.textContent = "Copied";
+      status.textContent = copyInChinese ? "已复制" : "Copied";
     } catch {
       const toggle = entry.querySelector('[data-panel="bibtex"]');
       if (toggle.getAttribute("aria-expanded") !== "true") toggle.click();
       window.getSelection().selectAllChildren(code);
-      status.textContent = "Selected";
+      status.textContent = copyInChinese ? "已选中" : "Selected";
     }
     timer = setTimeout(() => {
-      status.textContent = "Copy";
+      status.textContent = copyInChinese ? "复制" : "Copy";
     }, 2500);
   });
 });

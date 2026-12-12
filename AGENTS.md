@@ -1,10 +1,11 @@
 # Jike Wang 的学术主页
 
-站点 [wjk5117.github.io](https://wjk5117.github.io/) 使用 Jekyll 和 al-folio。默认用中文沟通，网页文案沿用英文。保留现有排版和链接，除非任务涉及改版。
+站点 [wjk5117.github.io](https://wjk5117.github.io/) 使用 Jekyll 和 al-folio。默认用中文沟通，网站默认英文，简体中文版在 `/zh/`。保留现有排版和链接，除非任务涉及改版。
 
 ## 更新入口
 
 - **首页与联系方式** — 编辑 `_pages/about.md`。头像在 `assets/img/`，社交链接在 `_data/socials.yml`。更新邮箱时一并核对网页版简历。
+- **中文页面** — `_plugins/chinese.rb` 根据英文页生成中文版。更新英文文案时同步维护 `_data/zh/` 中对应的译文，按渲染后的英文文本匹配，合并多余空白。段落内用 `[1|中文链接文字]` 复用原段落第一个链接，依次类推。`pages.yml` 登记双语路径和页面描述，`papers.yml` 按 BibTeX 键维护中文题名与导读。保留英文原题、摘要、作者顺序和引用。检查两种语言的对应链接。
 - **新闻** — 在 `_news/` 新建下一个编号的 `announcement_N.md`。参考相邻文件，使用实际日期和时区。简短消息用 `inline: true`，填写简洁的英文 title，核对首页、`/news/` 和 `/feed.xml`。
 - **论文** — 编辑 `_bibliography/papers.bib`，先按 DOI 和标题查重。核对作者顺序、会议或期刊、年份和发表状态。论文文件放在 `assets/pdf/`，缩略图放在 `assets/img/publication_preview/`。项目的 `paper_key` 对应论文键，项目引用、论文列表和全站搜索都使用同一份文献数据。
 - **首页精选** — `_includes/selected_papers.liquid` 逐项查询 `selected_order` 的 1 到 5。只设 `selected = {true}` 不会出现在首页。调整时保持序号唯一，核对首页顺序和完整论文页。

@@ -1,0 +1,30 @@
+/:
+  title: 个人主页
+  description: 王纪科，新加坡管理大学博士后研究员，研究方向包括无线感知、移动机器人与智能物联网。
+/publications/:
+  title: 论文
+  description: 王纪科与合作者发表的论文。每篇附有中文导读、英文摘要和引用信息，可按年份、会议或期刊检索。
+/projects/:
+  title: 项目
+  description: 王纪科与合作者在磁感知方面的研究，包括道路标线识别、机器人定位、混凝土内部成像和磁轴键盘安全。
+/news/:
+  title: 动态
+  description: 王纪科的学术报告、论文录用、获奖消息和近况。
+/cv/:
+  title: 简历
+  description: 王纪科的教育背景、工作经历、研究项目、论文、学术报告、获奖情况及学术服务。
+/projects/maglens_project/:
+  title: MagLens · 混凝土内部钢筋成像
+  description: 手持扫描仪在混凝土表面测量磁场，重建内部钢筋的轮廓，并估计钢筋的埋深。
+/projects/dualstrike_project/:
+  title: DualStrike · 磁轴键盘的输入安全
+  description: 我们测试了六款磁轴键盘，研究按键泄露和按键注入的风险，并比较了两种硬件防护方案。
+/projects/polaris_project/:
+  title: Polaris · 移动机器人的磁性定位标记
+  description: 机器人利用地面磁性标记校正位置和航向，即使标记被遮住也能定位。
+/projects/metro_project/:
+  title: METRO · 全天候磁性道路标线
+  description: 当积雪遮住车道线和转向箭头时，车辆仍可通过路面磁性标记读取这些信息。
+/404.html:
+  title: 找不到这个页面
+  description: 返回王纪科的个人主页，查看研究项目和论文。

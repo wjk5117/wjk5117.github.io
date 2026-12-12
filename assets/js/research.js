@@ -1,4 +1,5 @@
 (() => {
+  const zh = document.documentElement.lang === "zh-Hans";
   const study = document.querySelector(".research-study");
   // Demonstrate each scan path once, only when the diagram is on screen.
   const coverage = study.querySelector(".scan-pair");
@@ -19,7 +20,12 @@
     const split = slider.closest(".study-split");
     const update = () => {
       split.style.setProperty("--split", slider.value + "%");
-      slider.setAttribute("aria-valuetext", slider.value + "% photo, " + (100 - slider.value) + "% reconstruction");
+      slider.setAttribute(
+        "aria-valuetext",
+        zh
+          ? "照片 " + slider.value + "%，重建图像 " + (100 - slider.value) + "%"
+          : slider.value + "% photo, " + (100 - slider.value) + "% reconstruction"
+      );
     };
     slider.addEventListener("input", update);
     study.querySelectorAll("[data-value]").forEach((button) => {
@@ -37,7 +43,7 @@
       const distance = Number(travel.value);
       study.querySelector(".switch-key").setAttribute("transform", `translate(0 ${8 + distance * 0.5})`);
       study.querySelector(".switch-field").style.opacity = 0.2 + distance * 0.008;
-      travel.setAttribute("aria-valuetext", distance + "% of key travel");
+      travel.setAttribute("aria-valuetext", zh ? "按键行程 " + distance + "%" : distance + "% of key travel");
     };
     travel.addEventListener("input", updateSwitch);
     study.querySelectorAll("[data-travel]").forEach((button) => {
@@ -60,7 +66,7 @@
       labels.forEach((label, i) => label.classList.toggle("selected-code", i === index));
       study.querySelector(".angle-output").textContent = angle + "°";
       study.querySelector(".bit-output").textContent = bits;
-      rotor.setAttribute("aria-valuetext", angle + " degrees, code " + bits.split("").join(" "));
+      rotor.setAttribute("aria-valuetext", angle + (zh ? " 度，编码 " : " degrees, code ") + bits.split("").join(" "));
     }
     rotor.addEventListener("input", updateAngle);
     study.querySelectorAll("[data-turn]").forEach((button) => {
@@ -92,9 +98,9 @@
       const status = citation.querySelector('[role="status"]');
       try {
         await navigator.clipboard.writeText(citation.querySelector("pre").textContent.trim());
-        status.textContent = "Copied!";
+        status.textContent = zh ? "已复制" : "Copied!";
       } catch {
-        status.textContent = "Please select and copy the citation above.";
+        status.textContent = zh ? "请选中并复制上方的引用。" : "Please select and copy the citation above.";
       }
     });
   }
@@ -122,7 +128,7 @@
   function setScale(actual) {
     image.style.width = actual ? "auto" : "100%";
     image.style.maxHeight = actual ? "none" : "64dvh";
-    toggle.textContent = actual ? "Fit to screen" : "Full size";
+    toggle.textContent = zh ? (actual ? "适应屏幕" : "原始尺寸") : actual ? "Fit to screen" : "Full size";
     toggle.setAttribute("aria-pressed", String(actual));
     image.parentElement.scrollTo(0, 0);
   }

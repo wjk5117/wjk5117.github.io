@@ -3,9 +3,11 @@ permalink: /assets/js/search-data.js
 ---
 // get the ninja-keys element
 const ninja = document.querySelector('ninja-keys');
+const searchChinese = document.documentElement.lang === 'zh-Hans';
+const editionPrefix = searchChinese ? "/zh" : "";
 
 // add the home and posts menu items
-ninja.data = [
+const searchEntries = [
   {%- for page in site.pages -%}
     {%- if page.permalink == '/' -%}{%- assign about_title = page.title | strip -%}{%- endif -%}
   {%- endfor -%}
@@ -15,7 +17,7 @@ ninja.data = [
     description: {{ site.description | jsonify }},
     section: "Navigation",
     handler: () => {
-      window.location.href = "{{ '/' | relative_url }}";
+      window.location.href = editionPrefix + "{{ '/' | relative_url }}";
     },
   },
   {%- assign sorted_pages = site.pages | sort: "nav_order" -%}
@@ -32,7 +34,7 @@ ninja.data = [
               description: "{{ child.description | strip_html | strip_newlines | escape | strip }}",
               section: "Dropdown",
               handler: () => {
-                window.location.href = "{{ url | relative_url }}";
+                window.location.href = editionPrefix + "{{ url | relative_url }}";
               },
             },
           {%- endunless -%}
@@ -47,7 +49,7 @@ ninja.data = [
           description: {{ p.meta_description | default: p.description | strip_html | strip | jsonify }},
           section: "Navigation",
           handler: () => {
-            window.location.href = "{{ url | relative_url }}";
+            window.location.href = editionPrefix + "{{ url | relative_url }}";
           },
         },
       {%- endif -%}
@@ -69,11 +71,11 @@ ninja.data = [
         section: "Posts",
         handler: () => {
           {% if post.redirect == blank %}
-            window.location.href = "{{ post.url | relative_url }}";
+            window.location.href = editionPrefix + "{{ post.url | relative_url }}";
           {% elsif post.redirect contains '://' %}
             window.open("{{ post.redirect }}", "_blank");
           {% else %}
-            window.location.href = "{{ post.redirect | relative_url }}";
+            window.location.href = editionPrefix + "{{ post.redirect | relative_url }}";
           {% endif %}
         },
       },
@@ -86,7 +88,7 @@ ninja.data = [
       title: {{ item.title | escape_once | jsonify }},
       description: {{ item.venue | append: " " | append: item.summary | jsonify }},
       section: "Projects",
-      handler: () => { window.location.href = {{ item.url | relative_url | jsonify }}; },
+      handler: () => { window.location.href = editionPrefix + {{ item.url | relative_url | jsonify }}; },
     },
   {%- endfor -%}
   {%- for pair in site.data.papers -%}
@@ -96,7 +98,7 @@ ninja.data = [
       title: {{ paper.title | append: " · " | append: paper.venue | escape_once | jsonify }},
       description: {{ paper.venue | append: " " | append: paper.authors | append: " " | append: paper.publication | append: " " | append: paper.doi | jsonify }},
       section: "Publications",
-      handler: () => { window.location.href = {{ "/publications/#" | append: pair[0] | relative_url | jsonify }}; },
+      handler: () => { window.location.href = editionPrefix + {{ "/publications/#" | append: pair[0] | relative_url | jsonify }}; },
     },
   {%- endfor -%}
   {%- if site.socials_in_search -%}
@@ -341,3 +343,39 @@ ninja.data = [
   {%- endif -%}
   {%- endcomment -%}
 ];
+
+if (searchChinese) {
+  const sections = { Navigation: "导航", Projects: "研究项目", Publications: "论文", Socials: "联系方式" };
+  const pages = {
+    "nav-about": {{ site.data.zh.pages["/"] | jsonify }},
+    {%- for item in site.pages -%}
+      {%- if item.nav and site.data.zh.pages[item.url] -%}
+        "nav-{{ item.title | slugify }}": {{ site.data.zh.pages[item.url] | jsonify }},
+      {%- endif -%}
+    {%- endfor -%}
+    {%- for item in site.projects -%}
+      "project-{{ item.short_title | slugify }}": {{ site.data.zh.pages[item.url] | jsonify }},
+    {%- endfor -%}
+  };
+  const papers = {
+    {%- for pair in site.data.zh.papers -%}
+      "paper-{{ pair[0] }}": {{ pair[1] | jsonify }},
+    {%- endfor -%}
+  };
+  for (const entry of searchEntries) {
+    entry.section = sections[entry.section] || entry.section;
+    const page = pages[entry.id];
+    if (page) {
+      // A general navigation result should not outrank a topic-specific match.
+      entry.description = entry.title + (entry.id.startsWith("project-") ? " " + page.description : "");
+      entry.title = page.title;
+    }
+    const paper = papers[entry.id];
+    if (paper) {
+      entry.description = entry.title + " " + entry.description + " 王纪科 " + paper.summary;
+      entry.title = paper.title + " · " + entry.title.split(" · ").pop();
+    }
+    if (entry.id === "social-email") entry.title = "电子邮箱";
+  }
+}
+ninja.data = searchEntries;

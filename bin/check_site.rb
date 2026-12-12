@@ -11,8 +11,9 @@ abort "AGENTS.md is present in the public output" if File.exist?("_site/AGENTS.m
 
 routes = %w[/ /news/ /publications/ /projects/ /cv/]
 routes.concat(Dir.glob("_site/projects/*/index.html").map { |file| file.delete_prefix("_site").delete_suffix("index.html") })
-pages = routes.to_h do |route|
-  file = "_site#{route}index.html"
+localized = routes.map { |route| "/zh#{route}" }
+pages = (routes + localized + %w[/404.html /zh/404.html]).to_h do |route|
+  file = "_site#{route}" + (route.end_with?("/") ? "index.html" : "")
   abort "Missing #{file}. Run bundle exec jekyll build first." unless File.size?(file)
   [route, Nokogiri::HTML(File.read(file), nil, "UTF-8")]
 end
@@ -23,6 +24,26 @@ pages.each do |route, page|
   errors << "#{route} has no description" if description.to_s.strip.empty?
   canonical = page.at_css('link[rel="canonical"]')&.[]("href")
   errors << "#{route} has inconsistent sharing URL" unless canonical && canonical == page.at_css('meta[property="og:url"]')&.[]("content")
+  english = route.delete_prefix("/zh")
+  chinese = "/zh#{english}"
+  lang, other = route == english ? ["en", chinese] : ["zh-Hans", english]
+  errors << "Incorrect page language or canonical URL for #{route}" unless page.at_css("html")["lang"] == lang && URI(canonical.to_s).path == route
+  errors << "Incorrect language switch for #{route}" unless page.at_css(".language-link")&.[]("href") == other
+  { "en" => english, "zh-Hans" => chinese, "x-default" => english }.each do |language, path|
+    alternate = page.at_css(%(link[rel="alternate"][hreflang="#{language}"]))&.[]("href")
+    errors << "Missing or incorrect #{language} alternate on #{route}" unless alternate == pages[path].at_css('link[rel="canonical"]')&.[]("href")
+  end
+  if route == chinese
+    page.css("a[href]:not(.language-link)").each do |link|
+      path = link["href"].split(/[?#]/, 2).first
+      errors << "#{route} switches language at #{link["href"]}" if routes.include?(path)
+    end
+    page.css(".news td, .home-intro p, .study-lead, .work-entry p, .home-project p").each do |node|
+      errors << "Missing Chinese text on #{route}: #{node.text.strip[0, 55]}" unless node.text.match?(/\p{Han}/)
+    end
+    citations = ->(doc) { doc.css(".bibtex code, #cite pre").map { |node| node.text.strip } }
+    errors << "Citations differ on #{route}" unless citations.call(page) == citations.call(pages[english])
+  end
   image = page.at_css('meta[property="og:image"]')&.[]("content")
   errors << "#{route} lacks a sharing image" unless image&.start_with?("https://") && File.size?("_site#{URI(image).path}")
 
@@ -88,6 +109,14 @@ papers.each do |key, paper|
   entry = publications.at_css("##{key}")
   next unless entry
 
+  translated = pages["/zh/publications/"].at_css("##{key}")
+  original = translated&.at_css(".paper-original")&.text&.strip
+  errors << "Missing original title for #{key}" unless original == entry.at_css(".title").text.strip
+  errors << "Missing Chinese title for #{key}" unless translated&.at_css(".title")&.text&.match?(/\p{Han}/)
+  if entry.at_css("div.abstract") && !translated&.at_css("div.abstract p")&.text&.match?(/\p{Han}/)
+    errors << "Missing Chinese summary for #{key}"
+  end
+
   errors << "Author hidden for #{key}" unless entry.at_css(".author > em")&.text&.strip == "Jike Wang"
   errors << "Missing DOI link for #{key}" if paper[:doi] && !entry.at_css(%(a[href="https://doi.org/#{paper[:doi]}"]))
   errors << "Missing code link for #{key}" if paper[:code] && !entry.at_css(%(a[href="#{paper[:code]}"]))
@@ -111,13 +140,14 @@ end
 
 sitemap = Nokogiri::XML(File.read("_site/sitemap.xml"), &:strict).remove_namespaces!
 paths = sitemap.css("loc").map { |node| URI(node.text).path }
-errors << "Missing pages in sitemap" unless (routes - paths).empty?
+errors << "Missing pages in sitemap" unless ((routes + localized) - paths).empty?
 errors << "Template pages in build" if paths.grep(%r{^/(blog|books)/}).any? || Dir.glob("_site/{blog,books}/**/*.html").any?
 profile = structured_data.call(pages["/"])
 errors << "Missing homepage profile" unless profile.dig("mainEntity", "@type") == "Person"
-missing_page = Nokogiri::HTML(File.read("_site/404.html"))
-errors << "Check 404 indexing" if paths.include?("/404.html") || !missing_page.at_css('meta[name="robots"][content*="noindex"]')
-errors << "Unexpected 404 redirect" if missing_page.at_css('meta[http-equiv="refresh"]')
+%w[/404.html /zh/404.html].each do |route|
+  errors << "Check #{route} indexing" if paths.include?(route) || !pages[route].at_css('meta[name="robots"][content*="noindex"]')
+  errors << "Unexpected redirect on #{route}" if pages[route].at_css('meta[http-equiv="refresh"]')
+end
 
 # Every featured project must use the same video and still on both pages.
 covers = lambda do |cards|
@@ -155,4 +185,4 @@ errors << "Placeholder news feed" if feed.at_css("title").text == "blank" || fee
 errors << "Empty news list" if news.zero?
 errors << "Empty project list" if projects.zero?
 abort errors.join("\n") unless errors.empty?
-puts "Checked #{pages.size} pages, #{papers.size} papers (#{featured.size} featured), #{news} news items and #{projects} projects."
+puts "Checked #{routes.size} pages and 404 in English and Chinese, #{papers.size} papers (#{featured.size} featured), #{news} news items and #{projects} projects."

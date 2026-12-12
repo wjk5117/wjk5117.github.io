@@ -1,6 +1,7 @@
 import { normalizeSearch } from "./publication-search.js";
 import { highlightSearchTerm } from "./highlight-search-term.js";
 
+const zh = document.documentElement.lang === "zh-Hans";
 const input = document.getElementById("bibsearch");
 const status = document.getElementById("bib-results");
 const group = document.querySelector(".resource-filters");
@@ -9,10 +10,10 @@ let resource = "";
 const items = Array.from(document.querySelectorAll("ol.bibliography > li"), (item) => {
   const row = item.querySelector("[data-authors]");
   const { authors, venue, doi } = row.dataset;
-  const metadata = Array.from(row.querySelectorAll(".title, .periodical, div.abstract"), (el) => el.textContent).join(" ");
+  const metadata = Array.from(row.querySelectorAll(".title, .paper-original, .periodical, div.abstract"), (el) => el.textContent).join(" ");
   return {
     item,
-    text: normalizeSearch([authors, venue, doi, metadata].join(" ")),
+    text: normalizeSearch([authors, venue, doi, metadata, zh ? "王纪科" : ""].join(" ")),
     links: new Set(Array.from(row.querySelectorAll("[data-resource]"), (link) => link.dataset.resource)),
   };
 });
@@ -31,7 +32,13 @@ function filterItems() {
     const heading = group.previousElementSibling;
     if (heading?.matches("h2.bibliography")) heading.classList.toggle("unloaded", empty);
   }
-  status.textContent = count ? count + (count === 1 ? " publication" : " publications") : "No matching publications.";
+  status.textContent = zh
+    ? count
+      ? "共 " + count + " 篇论文"
+      : "没有符合条件的论文。"
+    : count
+      ? count + (count === 1 ? " publication" : " publications")
+      : "No matching publications.";
   reset.hidden = !resource && !input.value;
   for (const button of group.querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.filter === resource));

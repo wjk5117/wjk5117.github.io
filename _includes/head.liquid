@@ -1,6 +1,15 @@
 <!-- Metadata, OpenGraph and Schema.org -->
 {% include metadata.liquid %}
 
+{% if site.data.zh.pages[page.url] %}
+  <link rel="alternate" hreflang="en" href="{{ page.url | absolute_url }}">
+  <link rel="alternate" hreflang="zh-Hans" href="{{ page.url | prepend: '/zh' | absolute_url }}">
+  <link rel="alternate" hreflang="x-default" href="{{ page.url | absolute_url }}">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <script src="{{ '/assets/js/language.js' | relative_url | bust_file_cache }}" defer></script>
+{% endif %}
+
 <!-- Bootstrap & MDB -->
 {% comment %}PurgeCSS changes the deployed Bootstrap rules when the markup changes, even if the source hash stays the same.{% endcomment %}
 <link rel="stylesheet" href="{{ '/assets/css/bootstrap.min.css' | relative_url | bust_file_cache }}&amp;v={{ site.time | date: '%s' }}">

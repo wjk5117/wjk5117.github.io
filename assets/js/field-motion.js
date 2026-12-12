@@ -79,7 +79,9 @@
     if (toggle) {
       toggle.hidden = false;
       toggle.setAttribute("aria-pressed", String(enabled));
-      toggle.title = enabled ? "Pause site animations" : "Play site animations";
+      const actions =
+        document.documentElement.lang === "zh-Hans" ? ["暂停网站动画", "播放网站动画"] : ["Pause site animations", "Play site animations"];
+      toggle.title = actions[enabled ? 0 : 1];
     }
     const playing = enabled && !document.hidden;
     document.documentElement.classList.toggle("field-playing", playing);

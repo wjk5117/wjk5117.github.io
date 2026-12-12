@@ -524,16 +524,6 @@ body.fixed-top-nav {
     padding-top: 60px;
   }
 }
-@media (max-width: 355px) {
-  #navbar .navbar-brand {
-    font-size: 16px;
-    gap: 2px;
-    margin-right: 0;
-  }
-  #navbar .field-mark {
-    width: 28px;
-  }
-}
 @media (max-width: 575px) {
   body #back-to-top {
     width: 34px;
@@ -861,5 +851,209 @@ body .publications .copy-reference i {
   }
   .missing-page nav {
     justify-content: center;
+  }
+}
+
+/* Language is an explicit link to the same page in the other edition. */
+#navbar .language-picker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-left: clamp(4px, 1vw, 14px);
+  font:
+    500 14px/1.2 Roboto,
+    Arial,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  white-space: nowrap;
+}
+#navbar .language-picker [aria-current] {
+  color: var(--sea);
+  font-weight: 700;
+}
+#navbar .language-picker [aria-hidden] {
+  color: var(--quiet);
+  opacity: 0.55;
+  margin-inline: 6px;
+}
+#navbar .language-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 42px;
+  color: var(--ink);
+  text-decoration: none;
+}
+#navbar .language-link::after {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+}
+#navbar .language-link:hover {
+  color: var(--sea);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (min-width: 768px) and (max-width: 859px) {
+  #navbar .navbar-nav .nav-link {
+    padding-inline: 5px;
+  }
+  #navbar .container {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 767px) {
+  #navbar .language-picker {
+    margin-left: auto;
+    margin-right: 6px;
+  }
+  #navbar .language-picker + .appearance {
+    margin-left: 4px;
+  }
+}
+@media (max-width: 409px) {
+  #navbar .navbar-brand {
+    font-size: 17px;
+    gap: 3px;
+    margin-right: 0;
+  }
+  #navbar .field-mark {
+    margin-right: 3px;
+  }
+  #navbar .container {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 364px) {
+  #navbar .brand-alternate {
+    display: none;
+  }
+  #navbar .container {
+    padding-inline: 12px;
+  }
+}
+
+/* Keep Chinese prose airy without changing technical labels or citations. */
+html[lang="zh-Hans"] {
+  --zh-face: "Roboto", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+html[lang="zh-Hans"] :is(body, .home, .research-study, .research-index, .post, #navbar) {
+  font-family: var(--zh-face);
+  line-break: strict;
+}
+html[lang="zh-Hans"] :is(.home h1, .home h2, .home-institution, .post h1, .research-index h1, .study-text h2, .study-text h3, .study-tagline) {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+html[lang="zh-Hans"] .home h1 {
+  font-size: clamp(54px, 6.2vw, 80px);
+  line-height: 1.2;
+  letter-spacing: 0.015em;
+}
+html[lang="zh-Hans"] .home h1 span {
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+html[lang="zh-Hans"] .home-position {
+  font-size: 15px;
+  letter-spacing: 0.11em;
+}
+html[lang="zh-Hans"] :is(.home-intro, .home-bio, .home-updates, .study-text, .work-entry, .home-project, .cv-profile) > p,
+html[lang="zh-Hans"] .study-intro .study-lead {
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+html[lang="zh-Hans"] .home-updates time {
+  font-family: var(--zh-face);
+  font-size: 14px;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+html[lang="zh-Hans"] .home-updates li {
+  grid-template-columns: 100px minmax(0, 1fr);
+}
+html[lang="zh-Hans"] .study-text :is(td, th) {
+  word-break: normal;
+}
+.zh-measure {
+  white-space: nowrap;
+}
+html[lang="zh-Hans"] .publications .paper-original {
+  font-size: 15px;
+  color: var(--quiet);
+  margin: 4px 0 5px;
+  line-height: 1.45;
+  font-weight: 400;
+}
+html[lang="zh-Hans"] .publications ol.bibliography li .title {
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+html[lang="zh-Hans"] .publications ol.bibliography li div.abstract > strong {
+  margin: 0 16px;
+  display: block;
+  color: var(--sea);
+  font-size: 14px;
+}
+html[lang="zh-Hans"] .publications ol.bibliography li div.abstract p:first-child {
+  line-height: 1.85;
+}
+html[lang="zh-Hans"] .publications .abstract p[lang="en"] {
+  margin-top: 5px;
+}
+html[lang="zh-Hans"] .post .news th {
+  min-width: 9em;
+  white-space: nowrap;
+}
+.search-shortcuts {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font: 14px/1.5 var(--zh-face);
+}
+@media (max-width: 760px) {
+  .search-shortcuts {
+    display: none;
+  }
+  html[lang="zh-Hans"] .home h1 {
+    font-size: clamp(36px, 10.7vw, 55px);
+  }
+  html[lang="zh-Hans"] .home-position {
+    font-size: 13px;
+  }
+  html[lang="zh-Hans"] .home h1 span {
+    font-size: 21px;
+    margin-top: 5px;
+  }
+  html[lang="zh-Hans"] .home-updates li {
+    display: block;
+  }
+  html[lang="zh-Hans"] .home-updates time {
+    display: block;
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 640px) {
+  html[lang="zh-Hans"] .post .news tr {
+    display: block;
+    border-top: 1px solid var(--line);
+    padding: 16px 0;
+  }
+  html[lang="zh-Hans"] .post .news .table :is(td, th) {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    line-height: 1.7;
+  }
+  html[lang="zh-Hans"] .post .news .table th {
+    margin-bottom: 5px;
+    font-size: 14px;
+    letter-spacing: 0;
   }
 }
