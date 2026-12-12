@@ -1,0 +1,17 @@
+{% assign full = include.image | append: '-hd' | append: include.ext | relative_url %}
+{% assign small = include.image | append: include.ext | relative_url %}
+<figure class="research-figure">
+  <a href="{{ full }}" aria-label="Enlarge figure. {{ include.alt | escape }}">
+    <img
+      src="{{ small }}"
+      srcset="{{ small }} {{ include.width }}w, {{ full }} 2400w"
+      sizes="(min-width: 1100px) 810px, (min-width: 900px) 73vw, 94vw"
+      width="2400"
+      height="{{ include.height }}"
+      loading="lazy"
+      alt="{{ include.alt | escape }}"
+    >
+    <span><i class="ti ti-zoom-in" aria-hidden="true"></i> Enlarge</span>
+  </a>
+  <figcaption>{{ include.caption }}</figcaption>
+</figure>

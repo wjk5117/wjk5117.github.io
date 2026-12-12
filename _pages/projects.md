@@ -1,65 +1,31 @@
 ---
-layout: page
+layout: default
 title: Projects
 permalink: /projects/
-description:
+description: Research on magnetic sensing for infrastructure, mobile systems, and robotics.
 nav: true
 nav_order: 3
-display_categories: [work, fun]
-horizontal: false
 ---
 
-<!-- pages/projects.md -->
-<div class="projects">
-{% if site.enable_project_categories and page.display_categories %}
-  <!-- Display categorized projects -->
-  {% for category in page.display_categories %}
-  <a id="{{ category }}" href=".#{{ category }}">
-    <h2 class="category">{{ category }}</h2>
-  </a>
-  {% assign categorized_projects = site.projects | where: "category", category %}
-  {% assign sorted_projects = categorized_projects | sort: "importance" %}
-  <!-- Generate cards for each project -->
-  {% if page.horizontal %}
-  <div class="container">
-    <div class="row row-cols-1 row-cols-md-2">
-    {% for project in sorted_projects %}
-      {% include projects_horizontal.liquid %}
-    {% endfor %}
-    </div>
-  </div>
-  {% else %}
-  <div class="row row-cols-1 row-cols-md-3">
-    {% for project in sorted_projects %}
-      {% include projects.liquid %}
+<div class="projects research-index">
+  <header>
+    <h1>Projects</h1>
+    <p>How can we sense what cameras miss? These projects explore what magnetic fields reveal about the world around us.</p>
+  </header>
+  <div class="work-grid">
+    {% assign projects = site.projects | sort: 'importance' %}
+    {% for project in projects %}
+      <a class="card work-entry" href="{{ project.url | relative_url }}">
+        <div class="work-cover">
+          <img src="{{ project.cover_art | default: project.img | relative_url }}" alt="" width="800" height="360" {% if forloop.index > 2 %}loading="lazy"{% endif %}>
+        </div>
+        <div class="work-name">
+          <h2>{{ project.short_title | default: project.title }}</h2>
+          <span class="work-venue">{{ project.venue }}</span>
+          <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+        </div>
+        <p>{{ project.summary | default: project.description }}</p>
+      </a>
     {% endfor %}
   </div>
-  {% endif %}
-  {% endfor %}
-
-{% else %}
-
-<!-- Display projects without categories -->
-
-{% assign sorted_projects = site.projects | sort: "importance" %}
-
-  <!-- Generate cards for each project -->
-
-{% if page.horizontal %}
-
-  <div class="container">
-    <div class="row row-cols-1 row-cols-md-2">
-    {% for project in sorted_projects %}
-      {% include projects_horizontal.liquid %}
-    {% endfor %}
-    </div>
-  </div>
-  {% else %}
-  <div class="row row-cols-1 row-cols-md-3">
-    {% for project in sorted_projects %}
-      {% include projects.liquid %}
-    {% endfor %}
-  </div>
-  {% endif %}
-{% endif %}
 </div>

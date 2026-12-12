@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a8c8d8"/><stop offset="1" stop-color="#f6fafb"/></linearGradient>
+    <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.15" fill="#4d809a" opacity=".32"/></pattern>
+    <g id="beacon"><ellipse rx="20" ry="8" fill="#e37130"/><ellipse rx="20" ry="8" cy="-4" fill="#ffe5b2"/><g fill="none" stroke="#f49545" stroke-width="2"><ellipse rx="30" ry="12"/><ellipse rx="46" ry="18" opacity=".8"/><ellipse rx="66" ry="26" opacity=".65"/><ellipse rx="88" ry="34" opacity=".4"/></g></g>
+    <g id="ridge" fill="none" stroke="#a4c3d6" stroke-width="2"><path d="M0 94 58 142 149 68 234 126 256 105 340 140 452 98 471 94 498 106 577 43 620 78 640 67 700 115 730 90 800 108"/></g>
+  </defs>
+  <path d="M0 0h800v360H0z" fill="url(#sky)"/>
+  <circle cx="350" cy="95" r="56" fill="#fff9e7"/>
+  <path d="M0 0h800v360H0z" fill="url(#dots)"/>
+  <path fill="#e6f1f6" d="M0 94 58 142 149 68 234 126 256 105 340 140 452 98 471 94 498 106 577 43 620 78 640 67 700 115 730 90 800 108V190H0Z"/>
+  <use href="#ridge"/><use href="#ridge" y="9" opacity=".65"/><use href="#ridge" y="18" opacity=".45"/>
+  <path d="M0 108 88 156 173 127 312 161 370 144 440 155 570 103 643 138 710 118 800 125V206H0" fill="#89adc1"/>
+  <path d="M0 150 110 174 238 143 391 176 620 138 800 161V237H0" fill="#58839a"/>
+  <path d="M0 195 411 172 800 185V360H0Z" fill="#d3e6ed"/>
+  <path d="M0 305 387 171H413L800 305V360H0" fill="#f6fcff"/>
+  <path d="M0 334 387 171H413L800 334V360H0" fill="#33546a"/>
+  <path d="m400 171-145 189h290Z" fill="#44677b"/>
+  <path d="M14 360 387 171 45 360ZM786 360 413 171 755 360ZM193 360 328 237 214 360Zm414 0L472 237 586 360ZM352 213 389 174 358 213Zm96 0-37-39 31 39Z" fill="#dbeff5"/>
+  <use href="#beacon" x="400" y="182" transform="translate(300 136.5) scale(.25)"/>
+  <use href="#beacon" transform="translate(400 205) scale(.44)"/>
+  <use href="#beacon" transform="translate(400 240) scale(.72)"/>
+  <use href="#beacon" transform="translate(400 310) scale(1.34)"/>
+  <path d="M55 56h20M65 46v20m660 243h20m-10-10v20" stroke="#688aa5" stroke-width="2"/>
+</svg>

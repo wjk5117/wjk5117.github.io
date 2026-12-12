@@ -1,5 +1,9 @@
 ---
 layout: page
+short_title: DualStrike
+venue: NDSS 2026
+summary: A study of the security risks of magnetic sensing in Hall-effect keyboards.
+cover_art: /assets/research/covers/dualstrike.svg
 title: DualStrike — Magnetic Eavesdropping & Injection on Hall-effect Keyboards
 description: DualStrike demonstrates non-invasive keystroke eavesdropping and per-key injection attacks on commodity Hall-effect keyboards.
 img: assets/img/dualstrike/illustration_dualstrike.png

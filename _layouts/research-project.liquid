@@ -1,0 +1,72 @@
+---
+layout: default
+---
+<article class="research-study">
+  <a class="project-back" href="{{ '/projects/' | relative_url }}"><i class="ti ti-arrow-left" aria-hidden="true"></i> All projects</a>
+  <div class="study-intro">
+    <header>
+      <div class="study-venue">{{ page.venue }}</div>
+      <h1>{{ page.short_title }}</h1>
+      <p class="study-tagline">{{ page.tagline }}</p>
+      <p class="study-lead">{{ page.intro }}</p>
+      <div class="study-links">
+        {% if page.demo -%}
+          <a href="{{ page.demo }}" class="watch"><i class="ti ti-player-play-filled"></i> Watch demo</a>
+        {%- endif %}
+        <a href="{{ page.paper | relative_url }}"><i class="ti ti-file-text"></i> Paper (PDF)</a>
+        {% if page.doi -%}
+          <a href="#publication" class="cite-link"><i class="ti ti-quote"></i> Cite</a>
+        {%- endif %}
+      </div>
+    </header>
+    {% if page.comparison %}
+      {% assign compare = page.comparison %}
+      <figure class="study-compare">
+        <div class="study-split">
+          <img class="scan-result" src="{{ compare.result | relative_url }}" alt="{{ compare.result_alt | escape }}">
+          <img class="scan-photo" src="{{ compare.photo | relative_url }}" alt="{{ compare.photo_alt | escape }}" fetchpriority="high">
+          <span class="study-handle" aria-hidden="true"><i class="ti ti-arrows-horizontal"></i></span>
+          <input type="range" min="0" max="100" value="52" aria-label="Compare scanning photo and reconstruction" aria-describedby="split-hint">
+        </div>
+        <div class="study-controls">
+          <button type="button" data-value="100">Photo</button>
+          <span id="split-hint">Drag to compare</span>
+          <button type="button" data-value="0">Reconstruction</button>
+        </div>
+        <figcaption class="sr-only">{{ compare.caption }}</figcaption>
+      </figure>
+    {% endif %}
+  </div>
+  {% if compare.results %}
+    <section class="study-facts" aria-label="{{ compare.context }}">
+      <div>
+        <strong>{{ compare.context }}</strong>
+        <p>{{ compare.setup }}</p>
+      </div>
+      {% for metric in compare.results %}
+        <div>
+          <strong>{{ metric[0] | escape }}</strong>
+          <p>{{ metric[1] }}</p>
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+  <div class="study-body">
+    <nav aria-label="On this page">
+      {% for section in page.sections -%}
+        <a href="#{{ section[0] }}">{{ section[1] }}</a>
+      {%- endfor %}
+    </nav>
+    <div class="study-text">{{ content }}</div>
+  </div>
+  <dialog aria-label="Expanded figure" class="study-dialog">
+    <header>
+      <button type="button" class="toggle-size">Full size</button>
+      <a href="{{ page.paper | relative_url }}" target="_blank" rel="noopener">Open original <i class="ti ti-external-link"></i></a>
+      <button type="button" class="close-figure" aria-label="Close figure"><i class="ti ti-x"></i></button>
+    </header>
+    <div tabindex="0"><img alt=""></div>
+    <p></p>
+  </dialog>
+</article>
+<script src="{{ '/assets/js/research.js' | relative_url }}" defer></script>
