@@ -1,0 +1,30 @@
+# Jike Wang 的学术主页
+
+站点 [wjk5117.github.io](https://wjk5117.github.io/) 使用 Jekyll 和 al-folio。默认用中文沟通，网页文案沿用英文。保留现有排版和链接，除非任务涉及改版。
+
+## 更新入口
+
+- **首页与联系方式** — 编辑 `_pages/about.md`。头像在 `assets/img/`，社交链接在 `_data/socials.yml`。更新邮箱时一并核对网页版简历。
+- **新闻** — 在 `_news/` 新建下一个编号的 `announcement_N.md`。参考相邻文件，使用实际日期和时区。简短消息用 `inline: true`，核对首页和 `/news/`。
+- **论文** — 编辑 `_bibliography/papers.bib`，先按 DOI 和标题查重。核对作者顺序、会议或期刊、年份和发表状态。论文文件放在 `assets/pdf/`，缩略图放在 `assets/img/publication_preview/`。
+- **首页精选** — `_includes/selected_papers.liquid` 逐项查询 `selected_order` 的 1 到 5。只设 `selected = {true}` 不会出现在首页。调整时保持序号唯一，核对首页顺序和完整论文页。
+- **研究项目** — 编辑 `_projects/` 下的 Markdown。项目列表使用 `_pages/projects.md` 的分类，按 `importance` 升序排列。核对项目卡片和详情页。
+- **简历** — 网页读取 `assets/json/resume.json`。下载文件由 `_pages/cv.md` 的 `cv_pdf` 指定，当前为 `assets/pdf/jikewang_cv_latest.pdf`。两者独立更新。说明本次更新了哪一版，保留下载链接的版本参数。
+
+以用户提供的材料或可核实的公开记录为准。对尚未确认的录用信息、作者顺序和个人联系方式，不自行补写。留意新增论文是否还需要在新闻、首页或简历中展示。
+
+## 本地检查与发布
+
+先用 `git status -sb` 确认分支和已有改动。源码在 `main`，只修改源文件。保留现有改动，避免把生成目录 `_site/` 或依赖加入提交。
+
+按部署工作流准备 Ruby 3.3、Bundler、ImageMagick（含 `convert`）、Node.js 和 Python 的 `nbconvert`。首次运行 `bundle install`。在仓库根目录运行以下检查。
+
+```sh
+JEKYLL_ENV=production bundle exec jekyll build
+bundle exec ruby bin/check_site.rb
+git diff --check
+```
+
+本地预览可用 `bundle exec jekyll serve`。涉及布局时检查桌面和手机宽度。报告修改的页面、检查结果和仍需核对的内容。
+
+`.github/workflows/deploy.yml` 会在符合条件的改动进入 `main` 后构建并发布到 `gh-pages`。日常维护先在工作分支预览，按用户要求推送、合并或发布。发布后核对对应的 Actions 运行和线上页面。
