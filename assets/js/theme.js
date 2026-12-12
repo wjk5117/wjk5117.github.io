@@ -1,31 +1,62 @@
-// Has to be in the head tag, otherwise a flicker effect will occur.
+// Run in the head so the correct palette is in place before the first paint.
+// The former "system" default and first-time visitors both use local time.
+const themeRoot = document.documentElement;
+let themeTimer;
 
-// Toggle through light, dark, and system theme settings.
-let toggleThemeSetting = () => {
-  let themeSetting = determineThemeSetting();
-  if (themeSetting == "system") {
-    setThemeSetting("light");
-  } else if (themeSetting == "light") {
-    setThemeSetting("dark");
-  } else {
-    setThemeSetting("system");
+function savedTheme() {
+  try {
+    const saved = localStorage.getItem("theme");
+    return saved === "light" || saved === "dark" ? saved : "auto";
+  } catch {
+    return "auto";
   }
-};
+}
 
-// Change the theme setting and apply the theme.
-let setThemeSetting = (themeSetting) => {
-  localStorage.setItem("theme", themeSetting);
+function determineComputedTheme(now = new Date()) {
+  const setting = themeRoot.dataset.themeSetting;
+  if (setting === "light" || setting === "dark") return setting;
+  return now.getHours() >= 7 && now.getHours() < 19 ? "light" : "dark";
+}
 
-  document.documentElement.setAttribute("data-theme-setting", themeSetting);
+function refreshTheme() {
+  clearTimeout(themeTimer);
+  const now = new Date();
+  const theme = determineComputedTheme(now);
+  if (themeRoot.dataset.themeSetting === "auto") {
+    // Build a local wall-clock boundary, even on daylight saving dates.
+    const next = new Date(now);
+    if (now.getHours() >= 19) next.setDate(next.getDate() + 1);
+    next.setHours(theme === "dark" ? 7 : 19, 0, 0, 0);
+    themeTimer = setTimeout(refreshTheme, next - now);
+  }
+  if (themeRoot.dataset.theme !== theme) applyTheme(theme);
+}
 
-  applyTheme();
-};
+function syncThemeControls() {
+  const toggle = document.getElementById("light-toggle");
+  if (!toggle) return;
+  const preference = themeRoot.dataset.themeSetting;
+  toggle.setAttribute("aria-label", "Change theme, currently " + preference);
+  document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === preference));
+  });
+}
+
+function setThemeSetting(preference) {
+  themeRoot.dataset.themeSetting = preference;
+  try {
+    localStorage.setItem("theme", preference);
+  } catch {
+    // The current page still honors the selection when persistence is blocked.
+  }
+  refreshTheme();
+  syncThemeControls();
+}
 
 // Apply the computed dark or light theme to the website.
-let applyTheme = () => {
-  let theme = determineComputedTheme();
-
-  transTheme();
+let applyTheme = (theme) => {
+  if (themeRoot.dataset.theme && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) transTheme();
+  themeRoot.dataset.theme = theme;
   setHighlight(theme);
   setGiscusTheme(theme);
   setSearchTheme(theme);
@@ -55,8 +86,6 @@ let applyTheme = () => {
     setVegaLiteTheme(theme);
   }
 
-  document.documentElement.setAttribute("data-theme", theme);
-
   // Add class to tables.
   let tables = document.getElementsByTagName("table");
   for (let i = 0; i < tables.length; i++) {
@@ -78,13 +107,6 @@ let applyTheme = () => {
       bodyElement.setAttribute("data-jp-theme-light", "true");
       bodyElement.setAttribute("data-jp-theme-name", "JupyterLab Light");
     }
-  }
-
-  // Updates the background of medium-zoom overlay.
-  if (typeof medium_zoom !== "undefined") {
-    medium_zoom.update({
-      background: getComputedStyle(document.documentElement).getPropertyValue("--global-bg-color") + "ee", // + 'ee' for trasparency.
-    });
   }
 };
 
@@ -251,48 +273,64 @@ let transTheme = () => {
   }, 500);
 };
 
-// Determine the expected state of the theme toggle, which can be "dark", "light", or
-// "system". Default is "system".
-let determineThemeSetting = () => {
-  let themeSetting = localStorage.getItem("theme");
-  if (themeSetting != "dark" && themeSetting != "light" && themeSetting != "system") {
-    themeSetting = "system";
+function bindThemeControls() {
+  const toggle = document.getElementById("light-toggle");
+  if (!toggle) return;
+  const panel = document.getElementById("theme-options");
+  const controls = toggle.parentElement;
+  const choices = Array.from(panel.querySelectorAll("[data-theme-choice]"));
+  syncThemeControls();
+
+  function showOptions(show) {
+    toggle.setAttribute("aria-expanded", String(show));
+    panel.hidden = !show;
+    if (show) panel.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
   }
-  return themeSetting;
-};
 
-// Determine the computed theme, which can be "dark" or "light". If the theme setting is
-// "system", the computed theme is determined based on the user's system preference.
-let determineComputedTheme = () => {
-  let themeSetting = determineThemeSetting();
-  if (themeSetting == "system") {
-    const userPref = window.matchMedia;
-    if (userPref && userPref("(prefers-color-scheme: dark)").matches) {
-      return "dark";
-    } else {
-      return "light";
-    }
-  } else {
-    return themeSetting;
-  }
-};
-
-let initTheme = () => {
-  let themeSetting = determineThemeSetting();
-
-  setThemeSetting(themeSetting);
-
-  // Add event listener to the theme toggle button.
-  document.addEventListener("DOMContentLoaded", function () {
-    const mode_toggle = document.getElementById("light-toggle");
-
-    mode_toggle.addEventListener("click", function () {
-      toggleThemeSetting();
+  toggle.addEventListener("click", () => showOptions(panel.hidden));
+  choices.forEach((choice) => {
+    choice.addEventListener("click", () => {
+      setThemeSetting(choice.dataset.themeChoice);
+      showOptions(false);
+      toggle.focus({ preventScroll: true });
     });
   });
-
-  // Add event listener to the system theme preference change.
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
-    applyTheme();
+  controls.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) {
+      showOptions(false);
+      toggle.focus();
+    }
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      if (panel.hidden) return showOptions(true);
+      const step = event.key === "ArrowUp" ? -1 : 1;
+      choices[(choices.indexOf(event.target) + choices.length + step) % choices.length].focus();
+    }
   });
-};
+  document.addEventListener("click", (event) => {
+    if (!panel.hidden && !controls.contains(event.target)) showOptions(false);
+  });
+  document.addEventListener("focusin", (event) => {
+    if (!panel.hidden && !controls.contains(event.target)) showOptions(false);
+  });
+}
+
+function initTheme() {
+  function restoreTheme() {
+    themeRoot.dataset.themeSetting = savedTheme();
+    refreshTheme();
+    syncThemeControls();
+  }
+  restoreTheme();
+  document.addEventListener("DOMContentLoaded", bindThemeControls);
+  window.addEventListener("storage", (event) => {
+    if (event.key === "theme" || event.key === null) restoreTheme();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) restoreTheme();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshTheme();
+  });
+  window.addEventListener("focus", refreshTheme);
+}

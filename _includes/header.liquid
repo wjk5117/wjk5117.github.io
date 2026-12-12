@@ -1,6 +1,6 @@
 <header>
   <!-- Nav Bar -->
-  <nav id="navbar" class="navbar navbar-light navbar-expand-sm {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}" role="navigation">
+  <nav id="navbar" class="navbar navbar-light navbar-expand-md {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}" role="navigation">
     <div class="container">
       {% if page.permalink != '/' or site.enable_navbar_social == false %}
         <a class="navbar-brand title font-weight-lighter" href="{{ site.baseurl }}/">
@@ -35,7 +35,7 @@
       {% endif %}
       <!-- Navbar Toggle -->
       <button
-        class="navbar-toggler collapsed ml-auto"
+        class="navbar-toggler collapsed"
         type="button"
         data-toggle="collapse"
         data-target="#navbarNav"
@@ -116,7 +116,13 @@
                   {%- else -%}
                     {%- assign url = p.url -%}
                   {%- endif %}
-                  <a class="nav-link" href="{{ url | relative_url }}">
+                  <a
+                    class="nav-link"
+                    href="{{ url | relative_url }}"
+                    {% if page.url == parent_link %}
+                      aria-current="page"
+                    {% endif %}
+                  >
                     {{- p.title }}
                     {% if page.url contains p.url %}
                       <span class="sr-only">(current)</span>
@@ -134,18 +140,39 @@
               </button>
             </li>
           {% endif %}
-          {% if site.enable_darkmode %}
-            <!-- Toogle theme mode -->
-            <li class="toggle-container">
-              <button id="light-toggle" title="Change theme">
-                <i class="ti ti-sun-moon" id="light-toggle-system"></i>
-                <i class="ti ti-moon-filled" id="light-toggle-dark"></i>
-                <i class="ti ti-sun-filled" id="light-toggle-light"></i>
-              </button>
-            </li>
-          {% endif %}
         </ul>
       </div>
+      {% if site.enable_darkmode %}
+        <div class="appearance">
+          <button type="button" id="light-toggle" aria-expanded="false" aria-controls="theme-options" title="Change theme" aria-label="Change theme">
+            <i class="ti ti-sun-moon" id="light-toggle-system" aria-hidden="true"></i>
+            <i class="ti ti-moon-filled" id="light-toggle-dark" aria-hidden="true"></i>
+            <i class="ti ti-sun-filled" id="light-toggle-light" aria-hidden="true"></i>
+          </button>
+          <div id="theme-options" role="group" aria-label="Appearance" hidden>
+            <button type="button" data-theme-choice="auto" aria-pressed="true">
+              <i class="ti ti-sun-moon" aria-hidden="true"></i>
+              <span
+                >Auto<small
+                  >Dark from 7 pm to 7 am<br>
+                  in your time zone</small
+                ></span
+              >
+              <i class="ti ti-check" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-theme-choice="light" aria-pressed="false">
+              <i class="ti ti-sun" aria-hidden="true"></i>
+              <span>Light</span>
+              <i class="ti ti-check" aria-hidden="true"></i>
+            </button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false">
+              <i class="ti ti-moon" aria-hidden="true"></i>
+              <span>Dark</span>
+              <i class="ti ti-check" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      {% endif %}
     </div>
   </nav>
   {% if site.enable_progressbar %}
