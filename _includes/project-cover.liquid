@@ -1,6 +1,6 @@
 {% comment %}
-  A home demo may have its own still for reduced motion, blocked playback
-  and initial loading. The Projects page keeps its original camera and overlays.
+  Both galleries share the same media. Only the responsive image sizes
+  depend on the layout. A still stays visible until playback starts.
 {% endcomment %}
 {% assign scene = include.project.cover_scene %}
 {% assign fallback = include.project.cover_art | default: include.project.img %}
@@ -8,11 +8,8 @@
   <picture>
     {% if scene %}
       {% assign scene_path = '/assets/research/covers/' | append: scene %}
-      {% assign poster = null %}
-      {% if include.home %}
-        {% assign poster_path = scene_path | append: '-poster.webp' %}
-        {% assign poster = site.static_files | where: 'path', poster_path | first %}
-      {% endif %}
+      {% assign poster_path = scene_path | append: '-poster.webp' %}
+      {% assign poster = site.static_files | where: 'path', poster_path | first %}
       {% if poster %}
         <source type="image/webp" srcset="{{ poster_path | relative_url | bust_file_cache }}">
       {% else %}
@@ -27,7 +24,7 @@
     {% endif %}
     <img
       src="{{ fallback | relative_url }}"
-      alt="{% if include.home %}{{ include.project.demo_alt | escape }}{% endif %}"
+      alt="{{ include.project.demo_alt | escape }}"
       width="1440"
       height="720"
       decoding="async"
@@ -36,7 +33,7 @@
       {% endif %}
     >
   </picture>
-  {% if scene and include.home %}
+  {% if scene %}
     {% assign clip_path = scene_path | append: '.mp4' %}
     {% assign clip = site.static_files | where: 'path', clip_path | first %}
     {% if clip %}
@@ -55,37 +52,5 @@
         data-src="{{ clip_path | relative_url | bust_file_cache }}"
       ></video>
     {% endif %}
-  {% elsif scene %}
-    <svg class="scene-field" viewBox="0 0 1440 720" aria-hidden="true" fill="none" stroke-linecap="round">
-      {% case scene %}
-        {% when 'maglens' %}
-          <g transform="translate(720 376) scale(1 .52)">
-            <g class="field-sweep">
-              <path d="M0 0 307 0 A307 307 0 0 1 278 130Z" fill="#25ffd0" opacity=".24"/>
-              <path d="M0 0 308 0 A308 308 0 0 1 301 64Z" fill="#73ffdd" opacity=".35"/>
-              <path d="M0 0H308" stroke="#d6fff9" stroke-width="7"/>
-              <path d="M283 -13H310V13H283Z" fill="#fafffa"/>
-            </g>
-          </g>
-        {% when 'dualstrike' %}
-          <g transform="translate(720 358) scale(1 .587)" stroke-width="6" stroke="#ff6419">
-            <path class="field-wave" d="M-205 -84A222 222 0 1 0 205 -84"/>
-            <path class="field-wave field-late" d="M-205 -84A222 222 0 1 0 205 -84"/>
-          </g>
-        {% when 'polaris' %}
-          <g class="field-track" stroke="#ffdc8a" stroke-width="5" stroke-linejoin="round">
-            <path pathLength="1" d="M215 534 335 494 412 556 293 596Z"/>
-            <path pathLength="1" d="M1103 200 1203 167 1268 219 1168 252Z"/>
-          </g>
-          <path class="field-beam" d="M367 421 544 559" stroke-width="10" stroke="#a8fdff" pathLength="1"/>
-        {% when 'metro' %}
-          <g stroke="#fff2a9" stroke-width="6">
-            <ellipse class="field-pulse" cx="720" cy="402" rx="53" ry="5"/>
-            <ellipse class="field-pulse" cx="720" cy="427" rx="70" ry="8"/>
-            <ellipse class="field-pulse" cx="720" cy="477" rx="104" ry="18"/>
-            <ellipse class="field-pulse" cx="720" cy="627" rx="204" ry="69"/>
-          </g>
-      {% endcase %}
-    </svg>
   {% endif %}
 </div>

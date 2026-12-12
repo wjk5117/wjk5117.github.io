@@ -23,6 +23,9 @@
   gap: 5%;
   margin: 50px 0 44px;
 }
+.research-index .field-toggle {
+  margin-left: auto;
+}
 .research-index h1 {
   font-size: clamp(50px, 5.2vw, 76px);
   letter-spacing: -0.045em;
@@ -470,8 +473,7 @@ body:has(.study-dialog[open]) {
 }
 @media (max-width: 899px) {
   .study-intro,
-  .study-body,
-  .research-index header {
+  .study-body {
     display: block;
   }
   .study-intro {
@@ -516,7 +518,16 @@ body:has(.study-dialog[open]) {
     max-width: none;
   }
   .research-index header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
     margin: 36px 0 32px;
+  }
+  .research-index header p {
+    grid-column: 1 / -1;
+  }
+  .research-index .field-toggle {
+    grid-area: 1 / 2;
   }
   .work-grid {
     gap: 30px 22px;

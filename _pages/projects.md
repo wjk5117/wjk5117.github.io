@@ -11,6 +11,7 @@ nav_order: 3
   <header>
     <h1>Projects</h1>
     <p>How can we sense what cameras miss? These projects explore what magnetic fields reveal about the world around us.</p>
+    {% include field-toggle.liquid %}
   </header>
   <div class="work-grid">
     {% assign projects = site.projects | sort: 'importance' %}

@@ -20,6 +20,7 @@ errors = []
 pages.each do |route, page|
   # Only check site-local references. No external requests are made.
   links = page.css("a[href], link[href], img[src], script[src]").map { |node| node["href"] || node["src"] }
+  links.concat(page.css("video.scene-clip[data-src]").map { |video| video["data-src"] })
   page.css("source[srcset]").each do |source|
     links.concat(source["srcset"].split(",").filter_map { |item| item.split.first })
   end
@@ -41,6 +42,21 @@ errors << "Duplicate selected_order in papers.bib" unless order == order.uniq
 errors << "Check homepage selected_order and selected_papers.liquid" unless ids.call("/") == featured.map(&:key)
 errors << "Publications page differs from papers.bib" unless ids.call("/publications/").sort == papers.keys.sort
 errors << "Missing CV download link" unless pages["/cv/"].at_css('a[href*=".pdf"]')
+
+# Every featured project must use the same video and still on both pages.
+covers = lambda do |cards|
+  cards.to_h do |card|
+    video = card.at_css("video.scene-clip")&.[]("data-src")
+    still = card.at_css("picture source")&.[]("srcset") || card.at_css("picture img")&.[]("src")
+    [card["href"], [video, still]]
+  end
+end
+catalogue = covers.call(pages["/projects/"].css("a.work-entry"))
+featured_covers = covers.call(pages["/"].css("a.home-project"))
+errors << "Missing featured project covers" if featured_covers.empty?
+featured_covers.each do |href, media|
+  errors << "Project cover differs from homepage for #{href}" unless catalogue[href] == media
+end
 
 news = pages["/news/"].css(".news tr").size
 projects = pages["/projects/"].css(".projects .card").size

@@ -1,64 +1,25 @@
-// Only animate the portrait and demonstrations that are in view.
+// The portrait follows the shared motion setting and pauses off screen.
 (() => {
   const portrait = document.querySelector(".field-portrait");
   if (!portrait) return;
   const field = magneticPortrait(portrait);
-  const clips = [...document.querySelectorAll(".home-project .scene-clip")];
-  const visible = new Set();
+  let visible = !("IntersectionObserver" in window);
 
-  function shouldRun(element) {
-    return document.documentElement.classList.contains("field-playing") && visible.has(element);
-  }
-
-  function update(element) {
-    const run = shouldRun(element);
-    if (element === portrait) {
-      portrait.dataset.running = String(run);
-      if (run) field?.start();
-      else field?.stop();
-      return;
-    }
-    if (!run) {
-      element.pause();
-      return;
-    }
-    if (!element.hasAttribute("src")) {
-      element.muted = true;
-      element.src = element.dataset.src;
-    }
-    if (element.paused) {
-      element.play().catch(() => {
-        // If the browser blocks playback, keep the original still and link.
-        if (element.paused && shouldRun(element)) element.classList.remove("clip-ready");
-      });
-    }
+  function update() {
+    const run = visible && document.documentElement.classList.contains("field-playing");
+    portrait.dataset.running = String(run);
+    if (run) field?.start();
+    else field?.stop();
   }
 
-  for (const clip of clips) {
-    clip.addEventListener("playing", () => {
-      if (shouldRun(clip)) clip.classList.add("clip-ready");
-      else clip.pause();
-    });
-    clip.addEventListener("error", () => clip.classList.remove("clip-ready"));
-  }
-  const targets = [portrait, ...clips];
-  function updateAll() {
-    targets.forEach(update);
-  }
-  document.addEventListener("field-motion-change", updateAll);
+  document.addEventListener("field-motion-change", update);
   if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-        update(entry.target);
-      }
-    });
-    targets.forEach((el) => observer.observe(el));
-  } else {
-    targets.forEach((el) => visible.add(el));
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }).observe(portrait);
   }
-  updateAll();
+  update();
 
   function magneticPortrait(portrait) {
     const canvas = document.createElement("canvas");
