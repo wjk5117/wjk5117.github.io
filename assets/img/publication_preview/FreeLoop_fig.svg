@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="800" viewBox="0 0 1120 800">
+  <title>FreeLoop route illustration</title>
+  <desc>A vehicle coming from the west can reach the northbound street by continuing straight and turning right three times around a city block. The dashed orange arc shows the direct left turn.</desc>
+  <defs>
+    <g id="tree">
+      <ellipse cx="6" cy="7" rx="16" ry="15" fill="#35564c" opacity=".18"/>
+      <circle r="16" fill="#49947e"/>
+      <circle cx="-4" cy="-4" r="12" fill="#75bb91"/>
+      <circle cx="-8" cy="-8" r="5" fill="#99cfa1"/>
+    </g>
+    <g id="grove">
+      <use href="#tree" x="18" y="-21"/>
+      <use href="#tree" transform="translate(36 7) scale(1.22)"/>
+      <use href="#tree"/>
+    </g>
+    <g id="roof">
+      <rect x="11" y="13" width="146" height="90" rx="4" fill="#b3c4c9"/>
+      <rect width="146" height="90" rx="4" fill="#fff"/>
+      <path d="M8 8h130v74H8z" fill="#e2eaec"/>
+      <path d="M8 82V8h130" fill="none" stroke="#cad5dc" stroke-width="4"/>
+      <path d="M22 20h60v25H22zM100 47h23v23h-23z" fill="#c4d2d9"/>
+      <path d="M20 16h60v24H20zM97 44h23v22H97z" fill="#f8fafc"/>
+    </g>
+    <g id="car">
+      <rect x="-31" y="-16" width="66" height="36" rx="10" fill="#1b3041"/>
+      <rect x="-33" y="-18" width="65" height="34" rx="10" fill="currentColor"/>
+      <path fill="#2e475b" d="M-24 -15h40l5 5v18l-5 5h-40l-3 -5v-18Z"/>
+      <rect x="-18" y="-14" width="28" height="26" rx="5" fill="currentColor"/>
+      <path stroke="#fff" stroke-width="4" d="M28 -13v7m0 10v7"/>
+    </g>
+    <path id="crossing" d="M-54 0H54" stroke="#e2e8ed" stroke-width="21" stroke-dasharray="7 6" opacity=".72"/>
+    <g id="junction">
+      <use href="#crossing" y="-94"/>
+      <use href="#crossing" y="94"/>
+      <use href="#crossing" transform="rotate(90) translate(0 -94)"/>
+      <use href="#crossing" transform="rotate(90) translate(0 94)"/>
+    </g>
+    <path id="lanes" d="M350 0V800M930 0V800M0 248H1120M0 680H1120"/>
+    <path id="loop" d="M68 280H814Q898 280 898 364V564Q898 648 814 648H466Q382 648 382 564V74"/>
+    <path id="arrow" d="M-15 -14L9 0 -15 14" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="1120" height="800" fill="#d3e1e1"/>
+  <path d="M-8 154H1120M452 0V800M834 0V800M0 582H1120M0 772H1120M226 0V800M1058 0V800" stroke="#eff3f1" stroke-width="18"/>
+  <use href="#roof" x="24" y="20"/>
+  <use href="#roof" transform="translate(603 25) rotate(90) scale(.8 1.4)"/>
+  <use href="#roof" x="647" y="26"/>
+  <use href="#roof" x="1027" y="-10"/>
+  <use href="#roof" x="1020" y="372"/>
+  <use href="#roof" x="1020" y="504"/>
+  <use href="#roof" x="35" y="770"/>
+  <use href="#roof" x="496" y="770"/>
+  <use href="#roof" x="675" y="770"/>
+  <use href="#grove" x="208" y="114"/>
+  <use href="#grove" x="783" y="142"/>
+  <use href="#grove" x="1010" y="114"/>
+  <use href="#grove" x="1040" y="340"/>
+  <use href="#grove" x="50" y="570"/>
+  <use href="#grove" x="221" y="377"/>
+  <use href="#tree" x="188" y="784"/>
+  <rect x="444" y="340" width="392" height="248" rx="32" fill="#b3d8b2"/>
+  <path d="M433 524Q518 528 569 454T782 326M535 333Q562 482 678 501T800 604" stroke="#f6f3d9" stroke-width="15" fill="none"/>
+  <path d="M685 415C746 394 714 366 769 370S825 443 787 453 742 477 697 467 652 427 685 415Z" fill="#83c7d3" stroke="#d4efde" stroke-width="6"/>
+  <use href="#grove" x="495" y="407"/>
+  <use href="#tree" x="479" y="454"/>
+  <use href="#grove" x="636" y="553"/>
+  <use href="#grove" x="760" y="513"/>
+  <use href="#tree" x="711" y="541"/>
+  <use href="#tree" x="546" y="540"/>
+  <use href="#tree" x="602" y="370"/>
+  <use href="#tree" x="644" y="440"/>
+  <use href="#lanes" stroke="#fbfbf6" stroke-width="154"/>
+  <use href="#lanes" stroke="#475769" stroke-width="134"/>
+  <path d="M350 0V137M350 359V569M930 0V137M930 359V569M0 248H239M461 248H819M1041 248H1120M0 680H239M461 680H819M1041 680H1120"
+        stroke="#afbec8" stroke-width="4" stroke-dasharray="21 14"/>
+  <use href="#junction" x="350" y="248"/>
+  <use href="#junction" x="930" y="248"/>
+  <use href="#junction" x="350" y="680"/>
+  <use href="#junction" x="930" y="680"/>
+  <use href="#car" transform="translate(122 217) rotate(180)" color="#e4e9f4"/>
+  <use href="#car" transform="translate(728 217) rotate(180)" color="#92b4ec"/>
+  <use href="#car" transform="translate(318 483) rotate(90)" color="#ffcc72"/>
+  <use href="#car" transform="translate(962 388) rotate(-90)" color="#e1edf5"/>
+  <use href="#car" x="563" y="712" color="#a8c1da"/>
+  <use href="#car" x="639" y="712" color="#ecf4fa"/>
+  <use href="#car" x="1066" y="280" color="#ffcc72"/>
+  <g fill="none" stroke-linecap="round">
+    <use href="#loop" stroke="#193e43" stroke-width="46"/>
+    <use href="#loop" stroke="#11d4b2" stroke-width="34"/>
+    <path d="M218 280H247Q382 280 382 143V134" stroke="#473a32" stroke-width="30"/>
+    <path d="M218 280H247Q382 280 382 143V134" stroke="#ffae59" stroke-width="21" stroke-dasharray="22 21"/>
+  </g>
+  <g fill="#fff" stroke="#007e70" stroke-width="12">
+    <circle cx="68" cy="280" r="29"/>
+    <circle cx="382" cy="58" r="29"/>
+  </g>
+  <use href="#arrow" x="149" y="280"/>
+  <use href="#arrow" x="650" y="280"/>
+  <use href="#arrow" transform="translate(898 472) rotate(90)"/>
+  <use href="#arrow" transform="translate(643 648) rotate(180)"/>
+  <use href="#arrow" transform="translate(382 471) rotate(-90)"/>
+  <use href="#arrow" transform="translate(382 139) rotate(-90)"/>
+  <rect x="14" y="392" width="249" height="134" rx="18" fill="#fff"/>
+  <path d="M37 434H90" stroke="#00a589" stroke-width="13"/>
+  <path d="M37 487H90" stroke="#ea8436" stroke-width="13" stroke-dasharray="14 6"/>
+  <g fill="#183439" font-family="Arial,sans-serif" font-size="30" font-weight="bold">
+    <text x="105" y="444">FreeLoop</text>
+    <text x="105" y="497">Left turn</text>
+  </g>
+</svg>

@@ -1,1 +1,1 @@
-$(document).ready(function(){medium_zoom=mediumZoom("[data-zoomable]",{background:getComputedStyle(document.documentElement).getPropertyValue("--global-bg-color")+"ee"})});
+$(document).ready(function(){const e=mediumZoom("[data-zoomable]",{background:"var(--global-bg-color)",margin:18});document.querySelectorAll(".publications img[data-zoomable]").forEach(t=>{t.setAttribute("role","button"),t.setAttribute("aria-label","Enlarge figure for "+t.alt),t.tabIndex=0,t.addEventListener("keydown",a=>{"Enter"!==a.key&&" "!==a.key||(a.preventDefault(),e.toggle({target:t}))})})});

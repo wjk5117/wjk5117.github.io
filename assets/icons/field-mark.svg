@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none" color="#006e60">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg { color: #80e5ca; }
+    }
+  </style>
+  <g stroke="currentColor" stroke-width="2.65" transform="translate(22 22) rotate(-33)">
+    <ellipse rx="21.7" ry="15.7"/>
+    <ellipse rx="15.7" ry="11.5" transform="rotate(15)"/>
+    <ellipse rx="9.6" ry="7.5" transform="rotate(30)"/>
+  </g>
+  <circle cx="22" cy="22" r="3.6" fill="currentColor"/>
+</svg>
