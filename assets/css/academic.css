@@ -68,6 +68,17 @@ body.fixed-top-nav {
   color: var(--sea);
   margin-right: 6px;
 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #navbar .field-mark ellipse {
+    transition: rotate 0.55s ease;
+  }
+  #navbar .navbar-brand:is(:hover, :focus-visible) .field-mark ellipse:nth-child(even) {
+    rotate: -23deg;
+  }
+  #navbar .navbar-brand:is(:hover, :focus-visible) .field-mark ellipse:nth-child(odd) {
+    rotate: 16deg;
+  }
+}
 #navbar .navbar-nav {
   align-items: center;
   gap: clamp(4px, 1vw, 14px);
@@ -309,8 +320,9 @@ body.fixed-top-nav {
 .publications ol.bibliography li .links {
   margin-top: 8px;
 }
-.publications ol.bibliography li .links a.btn {
+.publications ol.bibliography li .links :is(a, button).btn {
   padding: 6px 12px;
+  background: transparent;
   border: 1px solid var(--line);
   color: var(--sea);
   box-shadow: none;
@@ -321,14 +333,94 @@ body.fixed-top-nav {
   font-size: 12px;
   white-space: nowrap;
 }
-.publications ol.bibliography li .links a.btn:hover {
+.publications ol.bibliography li .links :is(a, button).btn:hover {
   background: var(--wash);
 }
+.post .publications ol.bibliography li,
+.post .publications ol.bibliography li .col-sm-8 {
+  scroll-margin-top: 86px;
+}
+@media (max-width: 575px) {
+  .post .publications ol.bibliography li .col-sm-8 {
+    scroll-margin-top: 258px;
+  }
+}
+.publications ol.bibliography li .links button.btn[data-panel][aria-expanded="true"] {
+  color: var(--global-bg-color);
+  border-color: var(--sea);
+  background: var(--sea);
+}
 .publications ol.bibliography li .hidden {
+  visibility: hidden;
   text-align: left;
 }
 .publications ol.bibliography li .hidden.open {
+  visibility: visible;
+  max-height: none;
   overflow-wrap: anywhere;
+}
+.publications ol.bibliography li div:is(.abstract, .bibtex).hidden.open {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.publications ol.bibliography li div.abstract.hidden p {
+  margin: 16px;
+  line-height: 1.62;
+  font-size: 15px;
+  font-weight: 400;
+}
+.publications .bibtex .highlight,
+.publications ol.bibliography li .bibtex pre {
+  margin: 0;
+  color: var(--ink);
+  background: var(--wash);
+}
+.publications ol.bibliography li .bibtex pre {
+  padding: 0 16px 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.6;
+}
+@media (max-width: 420px) {
+  .publications ol.bibliography li .bibtex pre {
+    padding: 0 10px 12px;
+  }
+}
+.publications .bibtex pre code {
+  white-space: inherit;
+  overflow-wrap: inherit;
+}
+.publications .bibtex .highlight code span {
+  color: var(--ink);
+}
+.publications .bibtex .highlight code :is(.na, .nc, .nl) {
+  color: var(--sea);
+  font-weight: 600;
+}
+.publications .bibtex .code-display-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+.publications .bibtex .code-display-wrapper .copy {
+  order: -1;
+  position: static;
+  align-self: flex-end;
+  opacity: 1;
+  margin: 6px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--sea);
+  font-size: 13px;
+  font-weight: 500;
+}
+.publications .bibtex .code-display-wrapper .copy:hover {
+  background: var(--global-bg-color);
+}
+.publications :is(.copy, .btn):focus-visible {
+  outline: 2px solid var(--sea);
+  outline-offset: 2px;
 }
 @media (max-width: 899px) {
   body .container[role="main"],

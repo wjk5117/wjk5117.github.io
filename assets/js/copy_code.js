@@ -15,32 +15,29 @@ codeBlocks.forEach(function (codeBlock) {
     var copyButton = document.createElement("button");
     copyButton.className = "copy";
     copyButton.type = "button";
-    copyButton.ariaLabel = "Copy code to clipboard";
-    copyButton.innerText = "Copy";
-    copyButton.innerHTML = '<i class="fa-solid fa-clipboard"></i>';
+    const isCitation = codeBlock.closest(".bibtex") !== null;
+    const label = isCitation ? "Copy BibTeX" : "Copy code to clipboard";
+    const source = codeBlock.querySelector("pre:not(.lineno)") || codeBlock.querySelector("code");
+    let reset;
+    function showStatus(message, icon) {
+      copyButton.setAttribute("aria-label", message);
+      copyButton.title = message;
+      copyButton.innerHTML = '<i class="fa-solid fa-' + icon + '" aria-hidden="true"></i>';
+      if (isCitation) copyButton.append(" " + message);
+    }
 
-    // get code from code block and copy to clipboard
-    copyButton.addEventListener("click", function () {
-      // check if code block has line numbers
-      // i.e. `kramdown.syntax_highlighter_opts.block.line_numbers` set to true in _config.yml
-      // or using `jekyll highlight` liquid tag with `linenos` option
-      if (codeBlock.querySelector("pre:not(.lineno)")) {
-        // get code from code block ignoring line numbers
-        var code = codeBlock.querySelector("pre:not(.lineno)").innerText.trim();
-      } else {
-        // if (codeBlock.querySelector('code')) {
-        // get code from code block when line numbers are not displayed
-        var code = codeBlock.querySelector("code").innerText.trim();
+    showStatus(label, "clipboard");
+    copyButton.addEventListener("click", async function () {
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(source.textContent.trim());
+        showStatus("Copied", "clipboard-check");
+      } catch {
+        // Embedded previews and some browsers restrict clipboard access.
+        window.getSelection().selectAllChildren(source);
+        showStatus("Text selected", "copy");
       }
-      window.navigator.clipboard.writeText(code);
-      copyButton.innerText = "Copied";
-      copyButton.innerHTML = '<i class="fa-solid fa-clipboard-check"></i>';
-      var waitFor = 3000;
-
-      setTimeout(function () {
-        copyButton.innerText = "Copy";
-        copyButton.innerHTML = '<i class="fa-solid fa-clipboard"></i>';
-      }, waitFor);
+      reset = setTimeout(() => showStatus(label, "clipboard"), 2500);
     });
 
     // create wrapper div

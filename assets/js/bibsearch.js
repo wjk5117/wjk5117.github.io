@@ -52,8 +52,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const updateInputField = () => {
     const hashValue = decodeURIComponent(window.location.hash.substring(1)); // Remove the '#' character
-    document.getElementById("bibsearch").value = hashValue;
-    filterItems(hashValue);
+    // A citation key is a direct link to a paper, not a search term.
+    const target = document.getElementById(hashValue)?.closest("ol.bibliography > li");
+    const term = target ? "" : hashValue;
+    document.getElementById("bibsearch").value = term;
+    filterItems(term.toLowerCase());
+    if (target) target.scrollIntoView({ block: "start" });
   };
 
   // Sensitive search. Only start searching if there's been no input for 300 ms

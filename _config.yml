@@ -319,6 +319,7 @@ filtered_bibtex_keywords:
     pdf,
     poster,
     preview,
+    preview_alt,
     selected,
     selected_order,
     slides,

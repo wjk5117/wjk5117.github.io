@@ -9,8 +9,18 @@
         <stop offset="100%" stop-color="white" stop-opacity="0"/>
       </radialGradient>
       <mask id="field-fade"><rect width="500" height="404" fill="url(#field-softness)"/></mask>
-      <path id="field-loop" d="M-205 0 C-210 -71 -130 -148 -66 -150 C6 -152 39 -111 108 -98 C188 -82 224 -25 202 38 C181 97 119 150 51 149 C-9 148 -47 110 -109 98 C-167 87 -204 50 -205 0Z"/>
+      <radialGradient id="field-halo">
+        <stop offset="56%" stop-color="currentColor" stop-opacity=".085"/>
+        <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+      </radialGradient>
+      <path id="field-loop" pathLength="1000" d="M-205 0 C-210 -71 -130 -148 -66 -150 C6 -152 39 -111 108 -98 C188 -82 224 -25 202 38 C181 97 119 150 51 149 C-9 148 -47 110 -109 98 C-167 87 -204 50 -205 0Z"/>
+      <g id="field-signal" stroke-linecap="round">
+        <use href="#field-loop" stroke-dasharray="0 1000" stroke-width="21" opacity=".13"/>
+        <use href="#field-loop" stroke-dasharray="0 943 57 0" stroke-width="3" opacity=".42"/>
+        <use href="#field-loop" stroke-dasharray="0 1000" stroke-width="9" class="field-dot"/>
+      </g>
     </defs>
+    <ellipse cx="250" cy="202" rx="220" ry="182" transform="rotate(-24 250 202)" fill="url(#field-halo)"/>
     <rect width="500" height="404" fill="url(#sample-grid)" mask="url(#field-fade)"/>
     <g transform="translate(250 202)" stroke="currentColor">
       <g class="field-curves">
@@ -20,19 +30,16 @@
           {% assign opacity = n | times: 0.037 | minus: 0.62 | abs %}
           <g class="field-orbit">
             <g transform="rotate({{ angle }}) scale({{ scale }})">
-              <use href="#field-loop" opacity="{{ opacity }}" stroke-width="1.15"/>
-              {% if n == 4 or n == 10 %}
-                <use href="#field-loop" class="field-trace" opacity="0" stroke-dasharray="65 500" stroke-width="2.5"/>
-              {% endif %}
+              <g class="field-tide" style="animation-delay: -{{ n | times: 0.54 }}s">
+                <use href="#field-loop" opacity="{{ opacity }}" stroke-width="1.15" class="field-line"/>
+                {% if n == 4 or n == 8 or n == 11 %}
+                  <use href="#field-signal" class="field-trace"/>
+                {% endif %}
+              </g>
             </g>
           </g>
         {% endfor %}
-        <ellipse rx="231" ry="145" transform="rotate(-28)" stroke-dasharray="3 6" opacity=".54"/>
-        <g fill="currentColor" stroke="var(--global-bg-color)" stroke-width="2">
-          <circle cx="-208" cy="52" r="5"/>
-          <circle cx="142" cy="-141" r="6"/>
-          <circle cx="162" cy="69" r="4"/>
-        </g>
+        <ellipse class="field-dashes" rx="231" ry="145" transform="rotate(-28)" stroke-dasharray="3 6" opacity=".54"/>
       </g>
       <path d="M-191 -102h14m-7 -7v14m347 101h14m-7 -7v14M-113 158h10m-5 -5v10" opacity=".55"/>
     </g>
@@ -44,4 +51,10 @@
     fetchpriority="high"
     alt="{{ site.first_name }} {{ site.last_name }}"
   >
+  <button type="button" class="field-toggle" aria-label="Magnetic field animation" aria-pressed="false" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
+      <path class="field-pause" d="M5 4h3v12H5zm7 0h3v12h-3z"/>
+      <path class="field-play" d="M5 3l12 7-12 7z"/>
+    </svg>
+  </button>
 </div>

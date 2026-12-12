@@ -77,6 +77,7 @@
   text-wrap: pretty;
 }
 .field-portrait {
+  position: relative;
   grid-column: 2;
   align-self: center;
   display: grid;
@@ -84,7 +85,7 @@
   min-width: 0;
   color: var(--sea);
 }
-.field-portrait svg,
+.field-portrait > svg,
 .field-portrait img {
   grid-area: 1/1;
   width: 100%;
@@ -98,33 +99,111 @@
   border: 1px solid var(--line);
   position: relative;
 }
+/* The photo stays fixed. Only the surrounding SVG follows the pointer. */
+.field-toggle {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  width: 38px;
+  height: 38px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--global-bg-color);
+  color: var(--sea);
+  cursor: pointer;
+}
+.field-toggle svg {
+  display: block;
+  width: 100%;
+}
+.field-toggle[aria-pressed="true"] .field-play,
+.field-toggle[aria-pressed="false"] .field-pause {
+  display: none;
+}
+.field-toggle:hover,
+.field-toggle:focus-visible {
+  background: var(--wash);
+  border-color: var(--sea);
+}
+.field-toggle:focus-visible {
+  outline: 2px solid var(--sea);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .field-toggle {
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+    right: 5%;
+    bottom: 0;
+  }
+  .field-line {
+    stroke-width: 2.1;
+  }
+  .field-dot {
+    stroke-width: 14;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-orbit:nth-child(5) .field-trace {
+    stroke-dashoffset: -570;
+  }
+  .field-orbit:nth-child(9) .field-trace {
+    stroke-dashoffset: -270;
+  }
+}
+/* pathLength normalizes each signal's full circuit to 1000 units. */
+@media (prefers-reduced-motion: no-preference) {
+  .field-tide {
+    animation: field-breathe 12s ease-in-out infinite;
+  }
+  .field-trace {
+    animation: field-travel 18s -3.3s linear infinite;
+  }
+  .field-orbit:nth-child(5) .field-trace {
+    animation-duration: 14s;
+    animation-delay: -8s;
+  }
+  .field-orbit:nth-child(12) .field-trace {
+    animation-duration: 22s;
+    animation-delay: -19.2s;
+  }
+  .field-dashes {
+    animation: field-ticks 9s linear infinite;
+  }
+  .field-portrait:not([data-running="true"]) :is(.field-trace, .field-tide, .field-dashes) {
+    animation-play-state: paused;
+  }
+  @keyframes field-travel {
+    to {
+      stroke-dashoffset: -1000;
+    }
+  }
+  @keyframes field-ticks {
+    to {
+      stroke-dashoffset: 45;
+    }
+  }
+  @keyframes field-breathe {
+    0%,
+    100% {
+      transform: rotate(-3deg) scale(0.99, 1.025);
+    }
+    50% {
+      transform: rotate(3deg) scale(1.015, 0.98);
+    }
+  }
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .field-curves,
-  .field-orbit {
+  .field-portrait[data-running="true"] :is(.field-curves, .field-orbit) {
     transition: transform 0.68s cubic-bezier(0.19, 0.8, 0.24, 1);
   }
-  .field-portrait:hover .field-curves {
-    transform: rotate(var(--tilt, 9deg));
+  .field-curves {
+    transform: rotate(var(--tilt, 0deg));
   }
-  .field-portrait:hover .field-orbit {
+  .field-orbit {
     transform: var(--offset, none);
-  }
-  .field-portrait:hover .field-trace {
-    animation: portrait-trace 1.9s ease-in-out;
-  }
-  @keyframes portrait-trace {
-    0% {
-      stroke-dashoffset: 0;
-      opacity: 0;
-    }
-    30%,
-    65% {
-      opacity: 0.9;
-    }
-    100% {
-      stroke-dashoffset: -1140;
-      opacity: 0;
-    }
   }
   .home-project i,
   .home-heading i {
@@ -358,18 +437,13 @@
 .home .publications .title {
   text-wrap: pretty;
 }
-.home .publications ol.bibliography li .links a.btn {
+.home .publications ol.bibliography li .links :is(a, button).btn {
   border-color: var(--line);
   padding: 5px 9px;
   background: var(--wash);
 }
-.home .publications ol.bibliography li .links a.btn:hover {
+.home .publications ol.bibliography li .links :is(a, button).btn:hover {
   border-color: var(--sea);
-}
-.home .publications ol.bibliography li div.abstract.hidden.open {
-  margin-top: 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
 }
 .home .bibliography {
   margin-bottom: 0;
@@ -643,7 +717,7 @@
     gap: 6px;
     margin-top: 12px;
   }
-  .home .publications ol.bibliography li .links a.btn {
+  .home .publications ol.bibliography li .links :is(a, button).btn {
     font-size: 12px;
     margin: 0;
     padding: 8px 10px;

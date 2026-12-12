@@ -46,14 +46,27 @@
   selected     = {false}
 }
 
-% FreeLoop: title, author order, venue, and year transcribed from the supplied CV.
-% Add the abstract, DOI, page range, and PDF once a publication record or author copy is available.
 @inproceedings{wang2026freeloop,
   abbr         = {TURC 2026},
   title        = {FreeLoop: Enhancing Traffic Safety and Efficiency by Replacing Left Turns with Right-turning Loops},
   author       = {Wang, Jike and Wang, Xinbing and Chen, Dongyao},
-  booktitle    = {ACM TURC 2026},
+  booktitle    = {Proceedings of the ACM Turing Award Celebration Conference - China 2026},
   year         = {2026},
+  month        = jul,
+  series       = {ACM-TURC '26},
+  location     = {Hangzhou, China},
+  pages        = {20--26},
+  numpages     = {7},
+  publisher    = {Association for Computing Machinery},
+  address      = {New York, NY, USA},
+  isbn         = {9798400726873},
+  doi          = {10.1145/3833142.3833146},
+  url          = {https://doi.org/10.1145/3833142.3833146},
+  abstract     = {Left turns at urban intersections are often risky and inefficient, especially under heavy traffic where vehicles must wait for oncoming vehicles and pedestrians. Existing solutions either redesign road infrastructure or avoid left turns at the routing layer, but they often incur high deployment costs or excessive detours. This paper presents FreeLoop, a lightweight safety-aware routing framework that selectively replaces left turns with right-turning loops using existing road networks. FreeLoop extracts candidate loops from OpenStreetMap road graphs with a DFS-based algorithm, and evaluates each candidate through microscopic simulation by considering travel time, fuel consumption, and traffic volume. Our analysis across representative cities shows that right-turning loops are widely available, with a density of 0.55–14.70 loops/km² and loop lengths of 0.5–1.5 km. SUMO-based simulations on representative routes show that FreeLoop can reduce travel time by up to 50\% and fuel consumption by up to 30\% under congested simulated settings. These results provide initial feasibility evidence that selective loop-based replacement could serve as a low-cost routing-layer enhancement for navigation and fleet-management platforms.},
+  html         = {https://dl.acm.org/doi/full/10.1145/3833142.3833146},
+  pdf          = {https://dl.acm.org/doi/pdf/10.1145/3833142.3833146},
+  preview      = {FreeLoop_fig.svg},
+  preview_alt  = {FreeLoop illustration. The teal route continues through the intersection and turns right three times around the block to reach the same northbound street as the dashed orange left turn.},
   bibtex_show  = {true},
   selected     = {false}
 }
