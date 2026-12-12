@@ -18,7 +18,7 @@ ninja.data = [{
           },
         },{id: "nav-projects",
           title: "Projects",
-          description: "",
+          description: "Research on magnetic sensing for infrastructure, mobile systems, and robotics.",
           section: "Navigation",
           handler: () => {
             window.location.href = "/projects/";

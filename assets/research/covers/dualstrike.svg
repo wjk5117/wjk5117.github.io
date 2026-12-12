@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" stroke-linejoin="round">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.3" fill="#957868" opacity=".38"/></pattern>
+    <g id="cap">
+      <path d="M0 14 62 45 124 14v19L62 65 0 33Z" fill="#a99883" stroke="#766556"/>
+      <path d="M62 45 124 14v19L62 65Z" fill="#8d796b"/>
+      <path d="M0 14 10-7 62-34 114-7 124 14 62 45Z" fill="#cec0af" stroke="#766556"/>
+      <path d="M114-7 124 14 62 45V20Z" fill="#ad998a"/>
+      <path d="M10-7 62-34 114-7 62 20Z" fill="#faf4e5" stroke="#b9a894"/>
+    </g>
+    <g id="light"><path d="M0 14 62 45 124 14v19L62 65 0 33Z" fill="#7e2a15"/><path d="M0 14 10-7 62-34 114-7 124 14 62 45Z" fill="#d54b29"/><path d="M114-7 124 14 62 45V20Z" fill="#9d3419"/><path d="M10-7 62-34 114-7 62 20Z" fill="#ff7945"/><path d="m48-7 14-7 14 7-14 7Z" fill="#fff7e4"/></g>
+    <g id="field" stroke="#d6502c" fill="none" stroke-width="1.8"><ellipse rx="62" ry="29"/><ellipse rx="84" ry="39" opacity=".8"/><ellipse rx="108" ry="51" opacity=".64"/><ellipse rx="135" ry="65" opacity=".5"/><ellipse rx="167" ry="82" opacity=".35"/><ellipse rx="206" ry="101" opacity=".24"/><ellipse rx="248" ry="123" opacity=".2"/></g>
+    <g id="row"><use href="#cap"/><use href="#cap" x="67" y="33.5"/><use href="#cap" x="134" y="67"/><use href="#cap" x="201" y="100.5"/></g>
+  </defs>
+  <path d="M0 0h800v360H0z" fill="#f4e7d6"/><path d="M0 0h800v360H0z" fill="url(#grid)"/>
+  <path d="M55 56h20M65 46v20m660 243h20m-10-10v20M42 165h716M400 0v360" fill="none" stroke="#b78d72" stroke-dasharray="3 5"/>
+  <path d="m150 220 216-115 303 151-223 110Z" fill="#9b6648" opacity=".18"/>
+  <g transform="translate(4 1)"><use href="#row" x="330" y="86"/><use href="#row" x="263" y="119.5"/><use href="#row" x="196" y="153"/><use href="#row" x="129" y="186.5"/></g>
+  <path d="M334 157v35m124-35v35m-62-20v51" stroke="#9f3d23" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <use href="#field" x="396" y="107"/><use href="#light" x="334" y="114"/>
+</svg>
