@@ -3,6 +3,7 @@ layout: research-project
 short_title: METRO
 venue: SenSys 2023
 summary: Magnetic road markings help vehicles read lane information through rain, snow and dust.
+cover_scene: metro
 cover_art: /assets/research/covers/metro.svg
 title: METRO — Magnetic Road Markings for All-weather Perception
 description: A robust road surface marking system using passive magnetic tags and a low-cost magnetometer array.

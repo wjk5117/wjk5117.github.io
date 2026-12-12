@@ -3,6 +3,7 @@ layout: research-project
 short_title: Polaris
 venue: MobiCom 2024
 summary: Magnetic markers help robots identify landmarks and estimate their pose without a camera.
+cover_scene: polaris
 cover_art: /assets/research/covers/polaris.svg
 title: Polaris — Vision-free Magnetic Fiducials
 description: A full-stack magnetic fiducial system for mobile robots, providing reliable pose estimation and high-capacity ID encoding capabilities.

@@ -48,7 +48,7 @@ layout: default
       {% for project in projects limit: 4 %}
         <a href="{{ project.url | relative_url }}" class="home-project">
           <div class="home-cover">
-            <img src="{{ project.cover_art | default: project.img | relative_url }}" width="800" height="360" alt="">
+            {% include project-cover.liquid project=project home=true %}
           </div>
           <h3>
             {{ project.short_title | default: project.title }}
@@ -104,3 +104,4 @@ layout: default
     </section>
   {% endif %}
 </article>
+<script defer src="{{ '/assets/js/field-portrait.js' | relative_url | bust_file_cache }}"></script>

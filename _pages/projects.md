@@ -17,7 +17,11 @@ nav_order: 3
     {% for project in projects %}
       <a class="card work-entry" href="{{ project.url | relative_url }}">
         <div class="work-cover">
-          <img src="{{ project.cover_art | default: project.img | relative_url }}" alt="" width="800" height="360" {% if forloop.index > 2 %}loading="lazy"{% endif %}>
+          {% if forloop.index > 2 %}
+            {% include project-cover.liquid project=project lazy=true %}
+          {% else %}
+            {% include project-cover.liquid project=project %}
+          {% endif %}
         </div>
         <div class="work-name">
           <h2>{{ project.short_title | default: project.title }}</h2>

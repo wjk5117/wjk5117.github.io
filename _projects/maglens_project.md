@@ -27,6 +27,7 @@ sections:
 short_title: MagLens
 venue: SenSys 2026
 summary: A handheld scanner maps the shape and depth of steel hidden in concrete.
+cover_scene: maglens
 cover_art: /assets/research/covers/maglens.svg
 title: MagLens — Mobile Magnetic Imaging
 description: A portable magnetic imaging system that reveals the contours and depth of hidden ferrous structures, from steel rebars to iron pipes.

@@ -18,7 +18,14 @@
           {% assign scale = n | times: 0.037 | plus: 0.7 %}
           {% assign angle = n | times: -3 | minus: 4 %}
           {% assign opacity = n | times: 0.037 | minus: 0.62 | abs %}
-          <use href="#field-loop" transform="rotate({{ angle }}) scale({{ scale }})" opacity="{{ opacity }}" stroke-width="1.15"/>
+          <g class="field-orbit">
+            <g transform="rotate({{ angle }}) scale({{ scale }})">
+              <use href="#field-loop" opacity="{{ opacity }}" stroke-width="1.15"/>
+              {% if n == 4 or n == 10 %}
+                <use href="#field-loop" class="field-trace" opacity="0" stroke-dasharray="65 500" stroke-width="2.5"/>
+              {% endif %}
+            </g>
+          </g>
         {% endfor %}
         <ellipse rx="231" ry="145" transform="rotate(-28)" stroke-dasharray="3 6" opacity=".54"/>
         <g fill="currentColor" stroke="var(--global-bg-color)" stroke-width="2">
