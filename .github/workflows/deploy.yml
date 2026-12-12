@@ -92,8 +92,8 @@ jobs:
         timeout-minutes: 10
         run: |
           if ! command -v convert >/dev/null 2>&1; then
-            printf '%s\n' 'https://mirrors.edge.kernel.org/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt
-            printf '%s\n' 'https://mirrors.edge.kernel.org/ubuntu/' | sudo tee /etc/apt/apt-security-mirrors.txt
+            printf '%s\n' 'https://mirrors.edge.kernel.org/ubuntu/' 'https://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt
+            printf '%s\n' 'https://mirrors.edge.kernel.org/ubuntu/' 'https://security.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-security-mirrors.txt
             sudo apt-get -o Acquire::Retries=2 update
             sudo apt-get install -y --no-install-recommends imagemagick
           fi
