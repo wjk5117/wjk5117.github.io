@@ -90,6 +90,26 @@ body.fixed-top-nav {
 #navbar .navbar-nav .active .nav-link {
   font-weight: 600;
 }
+/* Keep the desktop layout even if a cached Bootstrap build lacks navbar-expand-md. */
+@media (min-width: 768px) {
+  #navbar,
+  #navbar > .container {
+    flex-wrap: nowrap;
+  }
+  #navbar .navbar-toggler {
+    display: none;
+  }
+  #navbarNav {
+    display: flex;
+    flex-basis: auto;
+  }
+  #navbar .navbar-nav {
+    flex-direction: row;
+  }
+  #navbar .navbar-nav .nav-link {
+    padding-inline: 0.5rem;
+  }
+}
 #navbar #search-toggle i,
 #navbar #light-toggle i {
   padding: 0;
