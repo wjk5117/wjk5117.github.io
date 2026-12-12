@@ -7,12 +7,32 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const pointer = matchMedia("(hover: hover)");
   let visible = false;
-  let enabled = true;
   let frame;
-  try {
-    enabled = localStorage.getItem("field-motion") !== "off";
-  } catch {
-    // This page's controls also work without storage.
+
+  // Allow an explicit opt-in without changing other motion effects on this site.
+  const preferenceKey = () => (reduced.matches ? "field-motion-reduced" : "field-motion");
+
+  function prefersPlayback() {
+    try {
+      const choice = localStorage.getItem(preferenceKey());
+      if (choice !== null) return choice === "on";
+    } catch {
+      // Without storage, use the device preference.
+    }
+    return !reduced.matches;
+  }
+
+  // A Play link starts this visit only. Reloading uses the saved preference.
+  const url = new URL(location.href);
+  let enabled = prefersPlayback();
+  if (url.searchParams.get("field") === "play") {
+    enabled = true;
+    url.searchParams.delete("field");
+    try {
+      history.replaceState(history.state, "", url);
+    } catch {
+      // A sandboxed preview may not allow editing its URL.
+    }
   }
 
   function resetField() {
@@ -22,17 +42,16 @@
   }
 
   function updateMotion() {
-    const allowed = enabled && !reduced.matches;
-    const running = allowed && visible && !document.hidden;
-    toggle.hidden = reduced.matches;
-    toggle.setAttribute("aria-pressed", String(allowed));
-    toggle.title = allowed ? "Pause field animation" : "Play field animation";
+    const running = enabled && visible && !document.hidden;
+    toggle.hidden = false;
+    toggle.setAttribute("aria-pressed", String(enabled));
+    toggle.title = enabled ? "Pause field animation" : "Play field animation";
     portrait.dataset.running = String(running);
     if (!running) resetField();
   }
 
   function followPointer(event) {
-    if (!pointer.matches || portrait.dataset.running !== "true" || toggle.contains(event.target)) return;
+    if (reduced.matches || !pointer.matches || portrait.dataset.running !== "true" || toggle.contains(event.target)) return;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       const rect = portrait.getBoundingClientRect();
@@ -50,7 +69,7 @@
     enabled = !enabled;
     updateMotion();
     try {
-      localStorage.setItem("field-motion", enabled ? "on" : "off");
+      localStorage.setItem(preferenceKey(), enabled ? "on" : "off");
     } catch {
       // The current choice still applies until the next visit.
     }
@@ -58,7 +77,11 @@
   portrait.addEventListener("pointermove", followPointer);
   portrait.addEventListener("pointerleave", resetField);
   toggle.addEventListener("pointerenter", resetField);
-  reduced.addEventListener("change", updateMotion);
+  reduced.addEventListener("change", () => {
+    enabled = prefersPlayback();
+    resetField();
+    updateMotion();
+  });
   document.addEventListener("visibilitychange", updateMotion);
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {

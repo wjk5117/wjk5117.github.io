@@ -108,7 +108,7 @@
   height: 38px;
   padding: 10px;
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: 24px;
   background: var(--global-bg-color);
   color: var(--sea);
   cursor: pointer;
@@ -116,6 +116,28 @@
 .field-toggle svg {
   display: block;
   width: 100%;
+}
+.field-toggle span {
+  display: none;
+}
+@media (min-width: 901px) {
+  .field-toggle[aria-pressed="false"]:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: auto;
+    padding-inline: 11px 15px;
+    background: var(--wash);
+  }
+  .field-toggle[aria-pressed="false"] svg {
+    width: 16px;
+  }
+  .field-toggle[aria-pressed="false"] span {
+    display: inline;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 500;
+  }
 }
 .field-toggle[aria-pressed="true"] .field-play,
 .field-toggle[aria-pressed="false"] .field-pause {
@@ -145,54 +167,45 @@
     stroke-width: 14;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .field-orbit:nth-child(5) .field-trace {
-    stroke-dashoffset: -570;
-  }
-  .field-orbit:nth-child(9) .field-trace {
-    stroke-dashoffset: -270;
+/* Start paused. The controller checks visibility, system preferences and the visitor's choice. */
+.field-tide {
+  animation: field-breathe 10s ease-in-out infinite;
+}
+.field-trace {
+  animation: field-travel 12.5s -2.2s linear infinite;
+}
+.field-orbit:nth-child(5) .field-trace {
+  animation-duration: 10s;
+  animation-delay: -5.2s;
+}
+.field-orbit:nth-child(12) .field-trace {
+  animation-duration: 15.5s;
+  animation-delay: -13s;
+}
+.field-dashes {
+  animation: field-ticks 9s linear infinite;
+}
+.field-portrait:not([data-running="true"]) :is(.field-trace, .field-tide, .field-dashes) {
+  animation-play-state: paused;
+}
+/* The SVG pathLength normalizes each circuit to 1000 units. */
+@keyframes field-travel {
+  to {
+    stroke-dashoffset: -1000;
   }
 }
-/* pathLength normalizes each signal's full circuit to 1000 units. */
-@media (prefers-reduced-motion: no-preference) {
-  .field-tide {
-    animation: field-breathe 12s ease-in-out infinite;
+@keyframes field-ticks {
+  to {
+    stroke-dashoffset: 45;
   }
-  .field-trace {
-    animation: field-travel 18s -3.3s linear infinite;
+}
+@keyframes field-breathe {
+  0%,
+  100% {
+    transform: rotate(-4deg) scale(0.988, 1.025);
   }
-  .field-orbit:nth-child(5) .field-trace {
-    animation-duration: 14s;
-    animation-delay: -8s;
-  }
-  .field-orbit:nth-child(12) .field-trace {
-    animation-duration: 22s;
-    animation-delay: -19.2s;
-  }
-  .field-dashes {
-    animation: field-ticks 9s linear infinite;
-  }
-  .field-portrait:not([data-running="true"]) :is(.field-trace, .field-tide, .field-dashes) {
-    animation-play-state: paused;
-  }
-  @keyframes field-travel {
-    to {
-      stroke-dashoffset: -1000;
-    }
-  }
-  @keyframes field-ticks {
-    to {
-      stroke-dashoffset: 45;
-    }
-  }
-  @keyframes field-breathe {
-    0%,
-    100% {
-      transform: rotate(-3deg) scale(0.99, 1.025);
-    }
-    50% {
-      transform: rotate(3deg) scale(1.015, 0.98);
-    }
+  50% {
+    transform: rotate(4deg) scale(1.018, 0.975);
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
