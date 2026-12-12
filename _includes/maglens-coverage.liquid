@@ -1,0 +1,56 @@
+<figure class="scan-coverage">
+  <div class="scan-plate">
+    <div class="scan-pair">
+      <div>
+        <span>Linear pass</span><strong>512 cm²</strong>
+        <svg viewBox="0 0 264 236" fill="none" aria-hidden="true">
+          <defs>
+            <g id="nine-sensors">
+              <rect x="-6" y="-5" width="108" height="10" rx="3" fill="#0c302d" stroke="#98eed7"/>
+              {% for i in (0..8) %}
+                <circle cx="{{ i | times: 12 }}" r="3.3" fill="#ffca7d"/>
+              {% endfor %}
+            </g>
+          </defs>
+          <g stroke="#78e8cc">
+            <path d="M36 70H228V166H36Z" fill="#64d5c2" fill-opacity=".13"/>
+            {% for i in (1..7) %}
+              <path d="M36 {{ i | times: 12 | plus: 70 }}h192" stroke-opacity=".55" stroke-dasharray="1 3"/>
+            {% endfor %}
+          </g>
+          <path d="M36 57v-9m0 4.5h192m0-4.5v9M24 70h-8m4 0v96m-4 0h8" stroke="#a1cfc5"/>
+          <text x="132" y="42">32 cm</text>
+          <text transform="translate(12 118) rotate(-90)">16 cm</text>
+          <g class="scan-linear">
+            <use href="#nine-sensors" transform="translate(228 70) rotate(90)"/>
+          </g>
+          <path d="M36 185h192m-7-5 7 5-7 5" stroke="#ffd298" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <div>
+        <span>Full rotation</span><strong>≈ 804 cm²</strong>
+        <svg viewBox="0 0 264 236" fill="none" aria-hidden="true">
+          <g transform="translate(132 118)">
+            <circle r="96" fill="#64d5c2" fill-opacity=".16" stroke="#78e8cc"/>
+            {% for i in (1..7) %}
+              <circle r="{{ i | times: 12 }}" stroke="#78e8cc" stroke-opacity=".7" stroke-dasharray="1 3"/>
+            {% endfor %}
+            <path d="M-96 0H0" stroke="#dafff5"/>
+            <path d="M-96-4v8M-5 0h10M0-5v10" stroke="#dafff5"/>
+            <rect x="-78" y="-26" width="62" height="23" rx="4" fill="#12463f"/>
+            <text x="-47" y="-9">16 cm</text>
+            <path d="M32-104A109 109 0 0 1 109 0m-5-6 5 6 5-7" stroke="#ffd298" stroke-width="1.6"/>
+            <g class="scan-rotary">
+              <use href="#nine-sensors" transform="rotate(-28)"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="scan-note"><strong>1.57×</strong> the area with the same nine sensors</div>
+  </div>
+  <figcaption>
+    A 32 cm straight pass and a 16 cm radius sweep, drawn to scale. Gold dots mark the sensors.
+    <a href="{{ page.paper | relative_url }}#page=5">Paper, §4.2 <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </figcaption>
+</figure>

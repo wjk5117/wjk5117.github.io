@@ -5,16 +5,21 @@ permalink: /projects/
 description: Research on magnetic sensing for infrastructure, mobile systems, and robotics.
 nav: true
 nav_order: 3
+trajectory:
+  - [metro, Reading a road marking]
+  - [polaris, Locating a robot]
+  - [maglens, Imaging hidden steel]
 ---
 
 <div class="projects research-index">
   <header>
     <h1>Projects</h1>
-    <p>How can we sense what cameras miss? These projects explore what magnetic fields reveal about the world around us.</p>
+    <p>We first used magnetic markers to guide vehicles and robots. In our work on concrete inspection, the steel itself provides the signal.</p>
     {% include field-toggle.liquid %}
   </header>
-  <div class="work-grid">
-    {% assign projects = site.projects | sort: 'importance' %}
+  {% assign projects = site.projects | sort: 'importance' %}
+  {% include research-trajectory.liquid %}
+  <div class="work-grid" id="project-gallery">
     {% for project in projects %}
       <a class="card work-entry" href="{{ project.url | relative_url }}">
         <div class="work-cover">

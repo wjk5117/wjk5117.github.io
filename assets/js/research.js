@@ -1,5 +1,19 @@
 (() => {
   const study = document.querySelector(".research-study");
+  // Demonstrate each scan path once, only when the diagram is on screen.
+  const coverage = study.querySelector(".scan-pair");
+  if (coverage && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        if (document.documentElement.classList.contains("field-playing")) coverage.classList.add("scan-follow");
+        observer.disconnect();
+      },
+      { threshold: 0.45 }
+    );
+    observer.observe(coverage);
+  }
+
   const slider = study.querySelector(".study-split input");
   if (slider) {
     const split = slider.closest(".study-split");

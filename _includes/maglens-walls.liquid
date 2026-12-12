@@ -1,0 +1,34 @@
+<figure class="building-walls">
+  <div class="wall-pair">
+    {% for wall in page.building_walls %}
+      <div>
+        <img src="{{ wall.photo | relative_url }}" width="1080" height="480" loading="lazy" alt="{{ wall.alt | escape }}">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ wall.name }}</th>
+              <th scope="col">Diameter</th>
+              <th scope="col">Depth</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Locator</th>
+              <td>{{ wall.locator[0] }} mm</td>
+              <td>{{ wall.locator[1] }} mm</td>
+            </tr>
+            <tr>
+              <th scope="row">MagLens</th>
+              <td>{{ wall.maglens[0] }} mm</td>
+              <td>{{ wall.maglens[1] }} mm</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% endfor %}
+  </div>
+  <figcaption>
+    Each photograph shows the locator beside the MagLens image of the same spot. The bright strip traces the steel bar.
+    <a href="{{ page.paper | relative_url }}#page=11">Paper, Fig. 27 <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </figcaption>
+</figure>

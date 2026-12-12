@@ -19,11 +19,24 @@ comparison:
     - ["12 min", Total inspection time]
 sections:
   - [overview, Overview]
-  - [hardware, Hardware]
+  - [hardware, Scanner design]
+  - [wall, Wall experiment]
+  - [buildings, Building walls]
   - [method, Imaging method]
-  - [results, Results]
+  - [results, Performance]
   - [demo, Demo]
   - [publication, Publication]
+building_walls:
+  - name: Wall A
+    photo: /assets/research/maglens/wall-a.jpg
+    alt: A locator with an enlarged readout and the reconstructed contour of a vertical rebar.
+    locator: [16, 39]
+    maglens: [14.8, "41.0"]
+  - name: Wall B
+    photo: /assets/research/maglens/wall-b.jpg
+    alt: A locator against a wall and the wider vertical bar imaged by MagLens.
+    locator: [20, 15]
+    maglens: [22.6, 15.7]
 short_title: MagLens
 venue: SenSys 2026
 summary: A handheld scanner maps the shape and depth of steel hidden in concrete.
@@ -37,100 +50,115 @@ importance: 0
 category: work
 related_publications: false
 paper_key: wang2026maglens
-credits: "Figures adapted from Wang et al. (SenSys 2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The comparison above uses cropped panels from Figure 26."
+credits: "Figures adapted from Wang et al. (SenSys 2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The opening comparison and building wall images use cropped panels from Figures 26 and 27."
 ---
 
-<h2 id="overview">Seeing what lies beneath the surface</h2>
+<h2 id="overview">Beyond locating a bar</h2>
 
-A rebar locator can tell an inspector where to find steel. Can a handheld device also show where a bar bends, how deep it lies, or where it has thinned?
+A rebar locator can tell an inspector the position and depth of a steel bar. Could a handheld instrument also show where the bar bends or where corrosion has thinned it?
 
-MagLens measures the weak magnetic fields that iron and steel retain. A rotating array samples those fields through concrete. A model trained on real and simulated measurements then reconstructs an outline and estimates the distance to the object.
+Steel retains a weak magnetic field. Its pattern depends on the shape of the object and its distance from the surface. We built MagLens to measure that pattern through concrete and reconstruct the steel beneath it.
 
-{% include research-figure.liquid
-   image="/assets/research/maglens/overview" ext=".jpg" width=1000 height=909
-   alt="Handheld MagLens scanner and reconstructed contours of a metal stud, iron pipe, corroded rebar, and bent rebar"
-   caption="MagLens combines a handheld scanner with geometric reconstruction and structural condition assessment. Figure 1 from our SenSys 2026 paper." %}
+<h2 id="hardware">Why rotate nine sensors?</h2>
 
-<h2 id="hardware">Inside the scanner</h2>
+A full grid of sensors would add weight and draw more power. We placed nine sensors 2 cm apart in a single row. How much of the wall could we cover by moving that row?
 
-The system combines a rotating sensor array with a model that interprets its measurements.
+{% include maglens-coverage.liquid %}
 
-1. **Synthetic aperture of magnetic sensors.** A compact linear array rotates to collect spatially dense magnetic measurements over a circular region. An optional pre-magnetization step strengthens weak target signals at longer distances.
-2. **Physics-informed imaging.** A neural network trained primarily on simulated magnetic fields jointly predicts an object's contour and its distance from the sensor. Multiple local scans can be aligned to reconstruct a larger wall area.
+Rotation comes at a cost. The outer sensors travel farther between readings, and the sensor axes turn with the arm. We correct for orientation and interpolate between the rings before reconstructing an image.
 
-The prototype uses **nine RM3100 magneto-inductive sensors** on a **21.4 × 1.8 cm** sensing board. A motorized fixture provides repeatable rotational sampling, while Bluetooth Low Energy streams sensor readings to a host computer. The complete portable assembly weighs **922.4 g**.
+The prototype weighs **922.4 g**. A stepper motor turns a **21.4 × 1.8 cm** board carrying nine RM3100 magneto-inductive sensors. Bluetooth Low Energy streams the readings to a computer.
 
 {% include research-figure.liquid
    image="/assets/research/maglens/hardware" ext=".jpg" width=1080 height=599
    alt="Nine-sensor RM3100 board, stepper motor and fixture components, and assembled MagLens scanning platform"
    caption="The sensor array, modular rotation mechanism, and assembled platform. Figure 6 from the paper." %}
 
-<h2 id="method">From field measurements to an image</h2>
+<h2 id="wall">Nine scans of a concrete wall</h2>
 
-### 1. Capture a dense magnetic field with a compact array
-
-Rotating the sensor array creates a **virtual sensing aperture** without building a dense two-dimensional sensor grid. With a 16 cm scan radius, the prototype covers approximately **804 cm² per rotation**. MagLens interpolates the measurements into a regular field map and compensates for the changing orientation of the sensor axes during rotation.
-
-The system measures **static remanent magnetic fields**. Its synthetic aperture comes from spatial sampling rather than the phase-coherent reconstruction used in synthetic-aperture radar. When the target signal is too weak, briefly placing a passive magnet against the surface before scanning can improve the subsequent reconstruction.
-
-### 2. Generate training data from object geometry
-
-Collecting magnetic scans for every shape, depth, and material is expensive. MagLens instead represents a ferrous object as a **voxelized collection of magnetized segments** and synthesizes the resulting magnetic fields. The dataset varies geometry, sensor–object distance, magnetization strength and direction, object placement, and multi-object layouts.
-
-The training dataset contains **26,568 synthetic samples and 720 real samples**. The real measurements account for **2.6% of the dataset** and support adaptation from simulation to physical objects. Varying magnetization while retaining the same geometry helps the model separate structural information from changes in magnetic state.
-
-### 3. Jointly reconstruct contour and depth
-
-The imaging model takes a **256 × 256 × 3 magnetic field map** as input. A U-shaped CNN encoder–decoder with a **Swin Transformer bottleneck** predicts two outputs: a contour mask and a scalar sensor–object distance. Distance-aware scaling converts the predicted mask back to the object's spatial footprint.
-
-{% include research-figure.liquid
-   image="/assets/research/maglens/pipeline" ext=".png" width=1080 height=828
-   alt="Three-axis magnetic maps enter a CNN encoder, Swin Transformer bottleneck, and decoder to predict a contour mask and cover depth"
-   caption="Joint contour reconstruction and depth estimation from three-axis magnetic measurements. Figure 13 from the paper." %}
-
-<h2 id="results">What the experiments show</h2>
-
-We evaluate MagLens on straight, bent, and intersecting rebars; metal studs and iron pipes; previously unseen ferrous geometries; accelerated corrosion; and wall inspection. The results below retain the conditions of their respective experiments.
-
-<div class="table-responsive" markdown="1">
-
-| Evaluation                         | Result                                                                               | Conditions                                                                                                |
-| :--------------------------------- | :----------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
-| Rebar imaging at typical distances | Contour IoU of **0.98, 0.95, and 0.91**; depth errors of **0.24, 0.26, and 0.30 cm** | Sensor–object distances of **1, 3, and 5 cm**, respectively, without external pre-magnetization           |
-| Extended sensing distance          | Contour IoU of **0.81** at **11 cm**                                                 | With pre-magnetization; depth errors remained below **0.5 cm** across the tested pre-magnetized distances |
-| Corrosion assessment               | Maximum diameter estimation error of **1 mm**                                        | Cross sections measured during an accelerated rebar-corrosion experiment                                  |
-| Wall reconstruction                | Contour IoU of **0.94** and depth error below **0.35 cm**                            | A **60 × 60 cm** concrete wall testbed with three rebars at **3 cm** cover depth                          |
-| Unseen geometries                  | Contour IoU of **0.82–0.85** and depth errors below **0.5 cm**                       | A disc spring, pipe-wrench hook jaw, and garden shears absent from training                               |
-
-</div>
-
-_IoU (intersection over union) measures the overlap between predicted and ground-truth contours. Higher is better. These measurements are reported in Sections 7.3–7.9 of the paper._
-
-### Revealing corrosion through geometric change
-
-MagLens captures local narrowing and contour deformation as a rebar corrodes. We compare reconstructed cross sections with caliper measurements at several stages of an accelerated corrosion experiment. The reconstructed changes track the material loss, providing a geometric basis for condition assessment.
-
-{% include research-figure.liquid
-   image="/assets/research/maglens/corrosion" ext=".jpg" width=1080 height=597
-   alt="Accelerated corrosion experiment and rebar photographs paired with reconstructed contours at 0, 18, 36, 54, and 72 hours"
-   caption="Measured and reconstructed rebar cross sections throughout the corrosion experiment. Figure 21 from the paper." %}
-
-### From local scans to a wall-scale image
-
-For the wall testbed, the operator marks overlapping scan centers, performs a rotation at each center, and aligns the resulting local reconstructions using their known spatial offsets. The stitched image recovers all three embedded rebars and their layout. The full inspection takes **12 minutes**, including **four minutes for marking and eight minutes for nine scans** in this setup.
-
-We also inspect two real building walls and compare the estimated rebar dimensions and depths with a commercial rebar locator. These real-wall measurements use the locator as a reference, rather than destructive ground-truth verification.
+We built a **60 × 60 cm** test wall with three vertical steel bars, each 12 mm in diameter. We spaced them 10 cm apart under 3 cm of concrete. Knowing the layout let us check the finished image against the actual steel.
 
 {% include research-figure.liquid
    image="/assets/research/maglens/wall" ext=".jpg" width=1080 height=498
    alt="Concrete wall testbed, overlapping scan plan, handheld scanning, and stitched reconstruction showing three embedded rebars"
    caption="From a planned sequence of local scans to a stitched image of concealed reinforcement. Figure 26 from the paper." %}
 
-### Runtime and practical considerations
+<figure class="inspection-time">
+  <div class="inspection-total"><strong>12 minutes</strong> from marking to the last scan</div>
+  <div class="inspection-track">
+    <span><b>4 min</b> Mark centers</span>
+    <span><b>8 min</b> Scan all nine positions</span>
+  </div>
+  <figcaption>Time for the 60 × 60 cm test wall. <a href="{{ page.paper | relative_url }}#page=11">Paper, §7.9 <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a></figcaption>
+</figure>
 
-The sensor array consumes **less than 0.5 W**, while the motorized scanning unit consumes **6.24 W**. Neural inference takes approximately **275 ms on an RTX 3090 GPU**. This measures prediction time after acquisition. At a tested rotation speed of 60°/s, a full rotation takes six seconds, with some reduction in reconstruction accuracy relative to slower scans.
+At each mark, the scanner made one full turn. We used the distances between marks to align the nine images. The composite recovered all three bars with a **contour IoU of 0.94** and **depth error below 3.5 mm**. IoU measures the overlap between the reconstructed and known outlines. A perfect match scores 1.
 
-Sensing range depends on signal strength and magnetization. Mixed ferrous objects can produce overlapping magnetic fields, while uneven surfaces introduce varying stand-off distances. The paper discusses extending the synthetic training set to cover these conditions more broadly.
+<h2 id="buildings">What changes in a building?</h2>
+
+We inspected two building walls where drilling to verify the steel dimensions was impractical. We compared MagLens with a commercial rebar locator at the same positions. The readings below show how closely the instruments agreed. The true dimensions remain unknown.
+
+{% include maglens-walls.liquid %}
+
+<h2 id="method">From field measurements to an image</h2>
+
+The same sensor array can capture the bend of a pipe or a change in the diameter of a corroded bar. The challenge is that two pieces of steel with the same shape can retain very different magnetic fields.
+
+{% include research-figure.liquid
+   image="/assets/research/maglens/overview" ext=".jpg" width=1000 height=909
+   alt="Handheld MagLens scanner and reconstructed contours of a metal stud, iron pipe, corroded rebar, and bent rebar"
+   caption="MagLens combines a handheld scanner with geometric reconstruction and structural condition assessment. Figure 1 from our SenSys 2026 paper." %}
+
+### Training with real and simulated steel
+
+We divided each object into small magnetized segments and simulated their combined field. For a given shape, we varied the strength and direction of magnetization, the depth, the placement and the number of objects. This helped the model learn which features of the signal come from geometry.
+
+The training set contained **26,568 synthetic samples and 720 real samples**. We used the real measurements, 2.6% of the total, to adapt the model to physical objects.
+
+### Estimating shape and depth together
+
+Each scan becomes a **256 × 256 × 3** map of the magnetic field along three axes. A U-shaped CNN with a Swin Transformer bottleneck predicts a contour mask and the distance from the sensor to the object. That distance lets us scale the mask to physical dimensions.
+
+{% include research-figure.liquid
+   image="/assets/research/maglens/pipeline" ext=".png" width=1080 height=828
+   alt="Three-axis magnetic maps enter a CNN encoder, Swin Transformer bottleneck, and decoder to predict a contour mask and cover depth"
+   caption="Joint contour reconstruction and depth estimation from three-axis magnetic measurements. Figure 13 from the paper." %}
+
+<h2 id="results">How far can MagLens see?</h2>
+
+The magnetic field weakens rapidly with distance. We scanned the same rebar at increasing distances, then repeated the test after briefly placing a permanent magnet against the surface to strengthen the signal.
+
+<div class="table-responsive depth-study" markdown="1">
+
+| Sensor distance | Contour IoU | Depth error |
+| :-------------- | ----------: | ----------: |
+| 1 cm            |        0.98 |      2.4 mm |
+| 3 cm            |        0.95 |      2.6 mm |
+| 5 cm            |        0.91 |      3.0 mm |
+| 11 cm           |        0.56 |      8.2 mm |
+
+</div>
+
+These readings use the bar’s own magnetization. At 11 cm, **pre-magnetization raised IoU from 0.56 to 0.81**. Depth errors stayed below 5 mm across all tested distances with pre-magnetization. [Paper, §7.3.1]({{ page.paper | relative_url }}#page=9)
+
+### Shapes outside the training set
+
+We tested a disc spring, a pipe wrench jaw and a pair of garden shears. The reconstructed outlines scored 0.82, 0.85 and 0.82 IoU, respectively. Depth errors were below 5 mm for all three objects.
+
+### Tracking corrosion
+
+During an accelerated corrosion experiment, we compared the reconstructed diameter of a rebar with caliper measurements. The largest difference was **1 mm**. The images show where the bar narrowed over 72 hours.
+
+{% include research-figure.liquid
+   image="/assets/research/maglens/corrosion" ext=".jpg" width=1080 height=597
+   alt="Accelerated corrosion experiment and rebar photographs paired with reconstructed contours at 0, 18, 36, 54, and 72 hours"
+   caption="Measured and reconstructed rebar cross sections throughout the corrosion experiment. Figure 21 from the paper." %}
+
+### Acquisition and processing time
+
+At the default 10°/s, a full turn takes 36 seconds. Raising the speed to 60°/s shortened the turn to six seconds and reduced reconstruction accuracy. Once the measurements are available, a prediction takes **275 ms on an RTX 3090 GPU**. The sensor array draws less than 0.5 W and the motorized unit draws 6.24 W.
+
+Overlapping fields from different objects and uneven surfaces that change the distance to the sensor remain challenges for reconstruction.
 
 ## Demo
 
@@ -138,4 +166,4 @@ Watch the [MagLens demonstration](https://www.youtube.com/watch?v=kVdnaYOYC8w) f
 
 ## Publication
 
-Jike Wang, Yasha Iravantchi, Mingke Wang, Alanson Sample, Kang Geun Shin, Xinbing Wang, and Dongyao Chen. 2026. **MagLens: Bringing Mobile, Fine-Grained Imaging to Ferrous Building Structures.** _Proceedings of the 2026 ACM/IEEE International Conference on Embedded Artificial Intelligence and Sensing Systems (SenSys '26)_, 347–361. DOI: [10.1145/3774906.3802749](https://doi.org/10.1145/3774906.3802749).
+[Jike Wang]({{ '/' | relative_url }}), Yasha Iravantchi, Mingke Wang, [Alanson Sample](https://midas.umich.edu/directory/alanson-sample/), [Kang Geun Shin](https://web.eecs.umich.edu/~kgshin/), Xinbing Wang, and [Dongyao Chen](https://chendy.tech/). 2026. **MagLens: Bringing Mobile, Fine-Grained Imaging to Ferrous Building Structures.** _Proceedings of the 2026 ACM/IEEE International Conference on Embedded Artificial Intelligence and Sensing Systems (SenSys '26)_, 347–361. DOI: [10.1145/3774906.3802749](https://doi.org/10.1145/3774906.3802749).

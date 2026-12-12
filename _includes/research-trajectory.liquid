@@ -1,0 +1,49 @@
+<nav class="trajectory" aria-label="How the research connects">
+  <div class="trajectory-path">
+    <svg class="trajectory-lines" viewBox="0 0 1000 110" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="trace-ink">
+          <stop stop-color="currentColor" stop-opacity="0"/>
+          <stop offset=".16" stop-color="currentColor"/>
+          <stop offset=".84" stop-color="currentColor"/>
+          <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g stroke="url(#trace-ink)" stroke-width="1">
+        {% for i in (-3..3) %}
+          {% assign y = i | times: 5 %}
+          <path opacity=".26" d="M0 53 Q84 {{ y | times: 2 | plus: 24 }} 166 55 C285 {{ y | times: 3 | plus: 146 }} 354 {{ y | minus: 31 }} 500 55 S725 {{ y | times: 2 | minus: 48 }} 834 55 Q909 {{ y | times: 2 | plus: 115 }} 1000 62"/>
+        {% endfor %}
+        <path class="trace-pulse" stroke-width="2.7" stroke-linecap="round" pathLength="1000" d="M0 53 Q84 24 166 55 C285 146 354 -31 500 55 S725 -48 834 55 Q909 115 1000 62"/>
+      </g>
+    </svg>
+    {% for step in page.trajectory %}
+      {% assign project = projects | where: 'cover_scene', step[0] | first %}
+      <a href="{{ project.url | relative_url }}" class="trajectory-step">
+        {% include research-sketch.liquid scene=project.cover_scene %}
+        <span>
+          <strong>{{ step[1] }}</strong>
+          <span class="trajectory-meta">
+            {{- project.short_title }} · {{ project.venue | split: ' ' | last }}
+            <i class="ti ti-arrow-up-right" aria-hidden="true"></i
+          ></span>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+  {% assign security = projects | where: 'cover_scene', 'dualstrike' | first %}
+  <a class="trajectory-branch" href="{{ security.url | relative_url }}">
+    <svg viewBox="0 0 56 40" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 22 10 10 29 4 46 11 50 24 31 32z" fill="var(--wash)"/>
+      <path d="M5 22v4l26 10 19-8v-4M10 10l21 8 15-7M31 18v18"/>
+      <path d="m21 10 9-3m-5 2 1 4m0-4 9 2" stroke-width="1.5"/>
+      <path d="M10 29c-13-3-6-12-2-13m42 2c10 5 4 13-9 14" stroke-dasharray="2 2"/>
+    </svg>
+    <span class="branch-label">Sensor security</span>
+    <span>What can a magnetic keyboard reveal about a keystroke?</span>
+    <span class="trajectory-meta">
+      {{- security.short_title }} · {{ security.venue | split: ' ' | last }}
+      <i class="ti ti-arrow-up-right" aria-hidden="true"></i
+    ></span>
+  </a>
+</nav>
