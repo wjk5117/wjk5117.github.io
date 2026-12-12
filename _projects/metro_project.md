@@ -12,23 +12,7 @@ img: assets/img/illustration_metro.png
 importance: 3
 category: work
 related_publications: false
-bibtex: |-
-  @inproceedings{10.1145/3625687.3625809,
-    author    = {Wang, Jike and Wang, Shanmu and Iravantchi, Yasha and Wang, Mingke and Sample, Alanson and Shin, Kang G. and Wang, Xinbing and Zhou, Chenghu and Chen, Dongyao},
-    title     = {METRO: Magnetic Road Markings for All-weather, Smart Roads},
-    year      = {2023},
-    isbn      = {9798400704147},
-    publisher = {Association for Computing Machinery},
-    address   = {New York, NY, USA},
-    url       = {https://doi.org/10.1145/3625687.3625809},
-    doi       = {10.1145/3625687.3625809},
-    booktitle = {Proceedings of the 21st ACM Conference on Embedded Networked Sensor Systems},
-    pages     = {280--293},
-    numpages  = {14},
-    keywords  = {magnetic sensing, all-weather road markings, magnetometer},
-    location  = {Istanbul, Turkiye},
-    series    = {SenSys '23}
-  }
+paper_key: wang2023metro
 tagline: Reading road markings through snow
 intro: A vehicle can read an arrow even when snow hides the paint. METRO encodes road markings in passive magnets and reads them with a sensor array under the bumper.
 paper: /assets/pdf/METRO_SenSys23.pdf

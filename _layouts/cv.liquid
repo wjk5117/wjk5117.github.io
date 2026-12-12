@@ -15,9 +15,10 @@ layout: default
             {% endif %}
             target="_blank"
             rel="noopener noreferrer"
-            class="float-right"
+            class="float-right cv-pdf"
+            aria-label="Open CV as PDF in a new tab"
           >
-            <i class="fa-solid fa-file-pdf"></i>
+            <i class="ti ti-download" aria-hidden="true"></i> PDF
           </a>
         {% endif %}
       </h1>
@@ -66,15 +67,14 @@ layout: default
             {% endif %}
             target="_blank"
             rel="noopener noreferrer"
-            class="float-right"
+            class="float-right cv-pdf"
+            aria-label="Open CV as PDF in a new tab"
           >
-            <i class="fa-solid fa-file-pdf"></i>
+            <i class="ti ti-download" aria-hidden="true"></i> PDF
           </a>
         {% endif %}
       </h1>
-      {% if page.description %}
-        <p class="post-description">{{ page.description }}</p>
-      {% endif %}
+      <p class="cv-updated">Updated {{ site.data.resume.meta.lastModified | date: '%B %Y' }}</p>
     </header>
 
     <article>
@@ -86,10 +86,18 @@ layout: default
             {% endunless %}
           {% endif %}
           {% if data[0] == 'meta' or data[1].size == 0 %} {% continue %} {% endif %}
-          <a class="anchor" id="{{ data[0] }}"></a>
           <div class="card mt-3 p-3">
-            <h3 class="card-title font-weight-medium">
-              {% if data[0] == 'volunteer' %}Academic / Teaching Services{% else %}{{ data[0] | capitalize }}{% endif %}
+            <h3 id="{{ data[0] }}" class="card-title font-weight-medium">
+              {% case data[0] %}
+                {% when 'basics' -%}
+                  Profile
+                {% when 'work' -%}
+                  Experience
+                {% when 'volunteer' -%}
+                  Academic and teaching service
+                {% else -%}
+                  {{- data[0] | capitalize }}
+              {% endcase %}
             </h3>
             <div>
               {% case data[0] %}

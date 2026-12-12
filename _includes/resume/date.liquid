@@ -1,0 +1,8 @@
+<div class="date-column">
+  {% if include.date != blank %}
+    <span class="cv-date">{{ include.date }}</span>
+  {% endif %}
+  {% if include.location != blank %}
+    <span class="cv-location"><i class="ti ti-map-pin" aria-hidden="true"></i> {{ include.location }}</span>
+  {% endif %}
+</div>

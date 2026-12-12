@@ -1,0 +1,5 @@
+{%- if include.url and include.url != blank -%}
+  <a href="{{ include.url | relative_url | escape }}">{{ include.text | escape }}</a>
+{%- else -%}
+  {{ include.text | escape }}
+{%- endif -%}

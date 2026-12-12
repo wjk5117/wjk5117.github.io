@@ -12,15 +12,7 @@ img: assets/img/dualstrike/illustration_dualstrike.png
 importance: 1
 category: work
 related_publications: false
-bibtex: |-
-  @inproceedings{chen2026dualstrike,
-    author = {Chen, Xiaomeng and Wang, Jike and Chen, Zhenyu and Chen, Qi Alfred and Wang, Xinbing and Chen, Dongyao},
-    title = {DualStrike: Accurate, Real-time Eavesdropping and Injection of Keystrokes on Commodity Keyboards},
-    booktitle = {Network and Distributed System Security Symposium (NDSS)},
-    year = {2026},
-    doi = {10.14722/ndss.2026.230046},
-    url = {https://doi.org/10.14722/ndss.2026.230046}
-  }
+paper_key: chen2026dualstrike
 tagline: Can a keyboard keep a keypress private?
 intro: A Hall-effect keyboard reads the motion of a tiny magnet under each key. We studied what this means for the privacy and integrity of typing.
 paper: /assets/pdf/DualStrike_NDSS26.pdf

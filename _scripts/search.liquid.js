@@ -12,6 +12,7 @@ ninja.data = [
   {
     id: "nav-{{ about_title | slugify }}",
     title: "{{ about_title | truncatewords: 13 }}",
+    description: {{ site.description | jsonify }},
     section: "Navigation",
     handler: () => {
       window.location.href = "{{ '/' | relative_url }}";
@@ -43,7 +44,7 @@ ninja.data = [
           {%- if p.permalink contains "/blog/" -%}{%- assign url = "/blog/" -%} {%- else -%}{%- assign url = p.url -%}{%- endif -%}
           id: "nav-{{ title | slugify }}",
           title: "{{ title | truncatewords: 13 }}",
-          description: "{{ p.description | strip_html | strip_newlines | escape | strip }}",
+          description: {{ p.meta_description | default: p.description | strip_html | strip | jsonify }},
           section: "Navigation",
           handler: () => {
             window.location.href = "{{ url | relative_url }}";
@@ -78,29 +79,25 @@ ninja.data = [
       },
     {%- endfor -%}
   {%- endif -%}
-  {%- for collection in site.collections -%}
-    {%- if collection.label != 'posts'
-      and collection.label != 'books'
-        and collection.label != 'news' -%}
-      {%- for item in collection.docs -%}
-        {
-          {%- if item.inline -%}
-            {%- assign title = item.content | newline_to_br | replace: "<br />", " " | replace: "<br/>", " " | strip_html | strip_newlines | escape | strip -%}
-          {%- else -%}
-            {%- assign title = item.title | newline_to_br | replace: "<br />", " " | replace: "<br/>", " " | strip_html | strip_newlines | escape | strip -%}
-          {%- endif -%}
-          id: "{{ collection.label }}-{{ title | slugify }}",
-          title: '{{ title | escape | emojify | truncatewords: 13 }}',
-          description: "{{ item.description | strip_html | strip_newlines | escape | strip }}",
-          section: "{{ collection.label | capitalize }}",
-          {%- unless item.inline -%}
-            handler: () => {
-              window.location.href = "{{ item.url | relative_url }}";
-            },
-          {%- endunless -%}
-        },
-      {%- endfor -%}
-    {%- endif -%}
+  {%- assign projects = site.projects | sort: "importance" -%}
+  {%- for item in projects -%}
+    {
+      id: "project-{{ item.short_title | slugify }}",
+      title: {{ item.title | escape_once | jsonify }},
+      description: {{ item.venue | append: " " | append: item.summary | jsonify }},
+      section: "Projects",
+      handler: () => { window.location.href = {{ item.url | relative_url | jsonify }}; },
+    },
+  {%- endfor -%}
+  {%- for pair in site.data.papers -%}
+    {%- assign paper = pair[1] -%}
+    {
+      id: "paper-{{ pair[0] }}",
+      title: {{ paper.title | append: " · " | append: paper.venue | escape_once | jsonify }},
+      description: {{ paper.venue | append: " " | append: paper.authors | append: " " | append: paper.publication | append: " " | append: paper.doi | jsonify }},
+      section: "Publications",
+      handler: () => { window.location.href = {{ "/publications/#" | append: pair[0] | relative_url | jsonify }}; },
+    },
   {%- endfor -%}
   {%- if site.socials_in_search -%}
     {%- for social in site.data.socials -%}

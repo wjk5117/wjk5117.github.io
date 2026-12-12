@@ -18,4 +18,4 @@ announcements:
 
 I work with [Prof. Dongyao Chen](https://chendy.tech/) at [Singapore Management University](https://www.smu.edu.sg/) and with [Prof. Kang G. Shin](https://web.eecs.umich.edu/~kgshin/) and [Prof. Alanson Sample](https://midas.umich.edu/directory/alanson-sample/) at the University of Michigan. Our research spans wireless sensing, mobile robotics, and AIoT.
 
-I earned my Ph.D. in Computer Science from [Shanghai Jiao Tong University](https://www.sjtu.edu.cn/), advised by Prof. Chen at the Sensing Intelligence & System Lab. I received my B.E. in Software Engineering from [Xidian University](https://www.xidian.edu.cn/) in Xi’an in 2021.
+I earned my Ph.D. in Computer Science and Technology from [Shanghai Jiao Tong University](https://www.sjtu.edu.cn/), advised by Prof. Chen at the Sensing Intelligence & System Lab. I received my B.E. in Software Engineering from [Xidian University](https://www.xidian.edu.cn/) in Xi’an in 2021.

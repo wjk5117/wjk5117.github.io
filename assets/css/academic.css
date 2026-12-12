@@ -558,3 +558,130 @@ body.fixed-top-nav {
     padding: 18px 0;
   }
 }
+
+.publications .more-authors:focus-visible,
+.cv a:focus-visible,
+.news a:focus-visible {
+  outline: 2px solid var(--sea);
+  outline-offset: 3px;
+}
+.news tr[id],
+.cv .card-title[id] {
+  scroll-margin-top: 103px;
+}
+
+.post-header .cv-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0.5em;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--sea);
+  font-size: 16px;
+  letter-spacing: normal;
+}
+.post-header .cv-pdf:hover {
+  background: var(--wash);
+}
+.cv-updated {
+  margin-top: -22px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+.cv-profile {
+  line-height: 1.6;
+}
+.cv-profile h4 {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.cv-profile h4 span {
+  font-weight: 400;
+  font-size: 0.8em;
+  color: var(--quiet);
+}
+.cv-contact {
+  display: flex;
+  gap: 6px 20px;
+  flex-wrap: wrap;
+}
+.cv-profile p:first-of-type {
+  margin-bottom: 4px;
+}
+.cv .cv-row {
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr);
+  gap: 18px;
+}
+.cv .list-group-item {
+  padding: 16px 4px;
+}
+.cv .cv-row h4 {
+  font-size: 16px;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+.cv .cv-row p {
+  font-size: 15px;
+  margin: 3px 0 0;
+}
+.cv .cv-row .cv-note {
+  color: var(--quiet);
+}
+.cv .cv-row .items {
+  margin-block: 6px 0;
+  padding-left: 18px;
+}
+.cv .cv-row .date-column {
+  width: auto;
+  transform: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-self: start;
+  align-items: center;
+  gap: 6px 10px;
+}
+.cv .cv-date {
+  color: var(--sea);
+  background: var(--wash);
+  padding: 4px 7px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 5px;
+}
+.cv .cv-location {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.cv .card-title {
+  font-weight: 500;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.cv .card-title:target,
+.news td a strong,
+.home-updates a strong {
+  color: var(--sea);
+}
+.news a:hover,
+.home-updates a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 860px) {
+  .cv .cv-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+ninja-keys {
+  --ninja-width: min(94vw, 710px);
+  --ninja-text-color: var(--ink);
+  --ninja-selected-text-color: var(--ink);
+  --ninja-selected-background: var(--wash);
+  --ninja-secondary-text-color: var(--quiet);
+  --ninja-group-text-color: var(--quiet);
+  --ninja-actions-height: min(52dvh, 420px);
+}

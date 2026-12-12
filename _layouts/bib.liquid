@@ -1,6 +1,7 @@
 ---
 ---
-<div class="row">
+{% assign paper = site.data.papers[entry.key] %}
+<div class="row" data-authors="{{ paper.authors | escape }}">
   {% if site.enable_publication_thumbnails %}
     <div class="col col-sm-2 abbr">
       {%- if entry.abbr -%}
@@ -57,6 +58,11 @@
       {% assign author_array_limit = author_array_size %}
       {% if site.max_author_limit and author_array_size > site.max_author_limit %}
         {% assign author_array_limit = site.max_author_limit %}
+        {% for author in entry.author_array %}
+          {% if site.scholar.last_name contains author.last and site.scholar.first_name contains author.first %}
+            {% assign author_array_limit = author_array_limit | at_least: forloop.index %}
+          {% endif %}
+        {% endfor %}
       {% endif %}
 
       {%- for author in entry.author_array limit: author_array_limit -%}
@@ -104,38 +110,20 @@
       {% endfor %}
       {%- assign more_authors = author_array_size | minus: author_array_limit -%}
 
-      {%- assign more_authors_hide = more_authors | append: ' more author' -%}
-      {% if more_authors > 0 %}
-        {%- if more_authors > 1 -%}
-          {% assign more_authors_hide = more_authors_hide | append: 's' %}
-        {%- endif -%}
-        {% assign more_authors_show = '' %}
-        {%- for author in entry.author_array offset: author_array_limit -%}
-          {% assign more_authors_show = more_authors_show | append: author.first | append: ' ' | append: author.last %}
-          {% unless forloop.last %}
-            {% assign more_authors_show = more_authors_show | append: ', ' %}
-          {% endunless %}
-        {%- endfor -%}
-        {%- assign more_authors_show = more_authors_show | regex_replace: '([*∗†‡§¶‖&^]+)', '<sup>\1</sup>' -%}
-        , and
-        <span
-          class="more-authors"
-          title="click to view {{ more_authors_hide }}"
-          onclick="
-              var element = $(this);
-              element.attr('title', '');
-              var more_authors_text = element.text() == '{{ more_authors_hide }}' ? '{{ more_authors_show }}' : '{{ more_authors_hide }}';
-              var cursorPosition = 0;
-              var textAdder = setInterval(function(){
-                element.html(more_authors_text.substring(0, cursorPosition + 1));
-                if (++cursorPosition == more_authors_text.length){
-                  clearInterval(textAdder);
-                }
-            }, '{{ site.more_authors_animation_delay }}');
-          "
-        >
-          {{- more_authors_hide -}}
+      {%- if more_authors > 0 -%}
+        <span class="remaining-authors" id="authors-{{ entry.key }}" hidden>
+          {%- for author in entry.author_array offset: author_array_limit -%}
+            , {% if forloop.last %}and {% endif -%}
+            {{- author.first }}
+            {{ author.last }}
+          {%- endfor -%}
         </span>
+        <button type="button" class="more-authors" aria-expanded="false" aria-controls="authors-{{ entry.key }}">
+          <span
+            >+ {{ more_authors }} more author{% if more_authors > 1 %}s{% endif -%}
+          </span>
+          <span hidden>Show fewer</span>
+        </button>
       {% endif %}
       {% if entry.annotation %}
         <i
@@ -203,7 +191,7 @@
         <a href="https://doi.org/{{ entry.doi }}" class="btn btn-sm z-depth-0" role="button">DOI</a>
       {% endif %}
       {% if entry.arxiv %}
-        <a href="http://arxiv.org/abs/{{ entry.arxiv }}" class="btn btn-sm z-depth-0" role="button">arXiv</a>
+        <a href="https://arxiv.org/abs/{{ entry.arxiv }}" class="btn btn-sm z-depth-0" role="button">arXiv</a>
       {% endif %}
       {% if entry.bibtex_show %}
         <button type="button" class="bibtex btn btn-sm z-depth-0" data-panel="bibtex" aria-expanded="false">Bib</button>
@@ -228,6 +216,9 @@
         {% else %}
           <a href="{{ entry.supp | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button">Supp</a>
         {% endif %}
+      {% endif %}
+      {% if paper.project %}
+        <a href="{{ paper.project | relative_url }}" class="btn btn-sm z-depth-0">Project</a>
       {% endif %}
       {% if entry.video and site.enable_video_embedding %}
         <button type="button" class="video btn btn-sm z-depth-0" data-panel="video" aria-expanded="false">Video</button>
@@ -379,7 +370,7 @@
       <!-- Hidden bibtex block -->
       <div class="bibtex hidden">
         {% highlight bibtex %}
-        {{- entry.bibtex | hideCustomBibtex -}}
+        {{- paper.bibtex -}}
         {% endhighlight %}
       </div>
     {% endif %}

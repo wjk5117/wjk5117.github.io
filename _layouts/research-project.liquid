@@ -77,10 +77,10 @@ layout: default
     </nav>
     <div class="study-text">
       {{ content }}
-      {% if page.bibtex %}
+      {% if page.paper_key %}
         <details class="mt-2" id="cite">
           <summary><strong>Cite this paper (BibTeX)</strong></summary>
-          <pre>{{ page.bibtex | strip | escape }}</pre>
+          <pre>{{ site.data.papers[page.paper_key].bibtex | escape }}</pre>
           <button type="button" class="btn btn-sm btn-outline-primary">Copy BibTeX</button>
           <span class="ml-2" role="status"></span>
         </details>

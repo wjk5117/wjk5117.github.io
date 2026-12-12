@@ -1,3 +1,13 @@
+document.querySelectorAll("button.more-authors").forEach((button) => {
+  button.addEventListener("click", () => {
+    const names = document.getElementById(button.getAttribute("aria-controls"));
+    names.hidden = !names.hidden;
+    button.setAttribute("aria-expanded", String(!names.hidden));
+    button.firstElementChild.hidden = !names.hidden;
+    button.lastElementChild.hidden = names.hidden;
+  });
+});
+
 $(document).ready(function () {
   // Expand only one detail at a time within the current paper.
   $(".publications .links [data-panel]").on("click", function () {
@@ -22,7 +32,7 @@ $(document).ready(function () {
     Toc.init($myNav);
     $("body").scrollspy({
       target: navSelector,
-      offset: 100,
+      offset: 116,
     });
   }
 

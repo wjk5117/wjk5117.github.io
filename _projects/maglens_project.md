@@ -36,21 +36,7 @@ img: assets/img/maglens/overview.png
 importance: 0
 category: work
 related_publications: false
-bibtex: |-
-  @inproceedings{wang2026maglens,
-    author = {Wang, Jike and Iravantchi, Yasha and Wang, Mingke and Sample, Alanson and Shin, Kang Geun and Wang, Xinbing and Chen, Dongyao},
-    title = {MagLens: Bringing Mobile, Fine-Grained Imaging to Ferrous Building Structures},
-    booktitle = {Proceedings of the 2026 ACM/IEEE International Conference on Embedded Artificial Intelligence and Sensing Systems},
-    year = {2026},
-    publisher = {Association for Computing Machinery},
-    address = {New York, NY, USA},
-    pages = {347--361},
-    numpages = {15},
-    isbn = {9798400723094},
-    doi = {10.1145/3774906.3802749},
-    url = {https://doi.org/10.1145/3774906.3802749},
-    series = {SenSys '26}
-  }
+paper_key: wang2026maglens
 credits: "Figures adapted from Wang et al. (SenSys 2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The comparison above uses cropped panels from Figure 26."
 ---
 

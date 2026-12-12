@@ -5,11 +5,11 @@
 ## 更新入口
 
 - **首页与联系方式** — 编辑 `_pages/about.md`。头像在 `assets/img/`，社交链接在 `_data/socials.yml`。更新邮箱时一并核对网页版简历。
-- **新闻** — 在 `_news/` 新建下一个编号的 `announcement_N.md`。参考相邻文件，使用实际日期和时区。简短消息用 `inline: true`，核对首页和 `/news/`。
-- **论文** — 编辑 `_bibliography/papers.bib`，先按 DOI 和标题查重。核对作者顺序、会议或期刊、年份和发表状态。论文文件放在 `assets/pdf/`，缩略图放在 `assets/img/publication_preview/`。
+- **新闻** — 在 `_news/` 新建下一个编号的 `announcement_N.md`。参考相邻文件，使用实际日期和时区。简短消息用 `inline: true`，填写简洁的英文 title，核对首页、`/news/` 和 `/feed.xml`。
+- **论文** — 编辑 `_bibliography/papers.bib`，先按 DOI 和标题查重。核对作者顺序、会议或期刊、年份和发表状态。论文文件放在 `assets/pdf/`，缩略图放在 `assets/img/publication_preview/`。项目的 `paper_key` 对应论文键，项目引用、论文列表和全站搜索都使用同一份文献数据。
 - **首页精选** — `_includes/selected_papers.liquid` 逐项查询 `selected_order` 的 1 到 5。只设 `selected = {true}` 不会出现在首页。调整时保持序号唯一，核对首页顺序和完整论文页。
 - **研究项目** — 编辑 `_projects/` 下的 Markdown。项目列表使用 `_pages/projects.md` 的分类，按 `importance` 升序排列。核对项目卡片和详情页。
-- **简历** — 网页读取 `assets/json/resume.json`。下载文件由 `_pages/cv.md` 的 `cv_pdf` 指定，当前为 `assets/pdf/jikewang_cv_latest.pdf`。两者独立更新。说明本次更新了哪一版，保留下载链接的版本参数。
+- **简历** — 网页读取 `assets/json/resume.json`。下载文件由 `_pages/cv.md` 的 `cv_pdf` 指定，当前为 `assets/pdf/jikewang_cv_latest.pdf`。编辑同一份 JSON 后，更新 meta.lastModified，再用 `node bin/render_cv.cjs` 生成 PDF。该脚本使用 Playwright、Chromium、Open Sans 和 Noto Sans CJK SC，生成后逐页检查排版。说明本次更新了哪一版，保留下载链接的版本参数。
 
 以用户提供的材料或可核实的公开记录为准。对尚未确认的录用信息、作者顺序和个人联系方式，不自行补写。留意新增论文是否还需要在新闻、首页或简历中展示。
 

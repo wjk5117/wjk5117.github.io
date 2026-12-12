@@ -12,23 +12,7 @@ img: assets/img/illustration_polaris.png
 importance: 2
 category: work
 related_publications: false
-bibtex: |-
-  @inproceedings{Polaris_MobiCom24,
-    author = {Wang, Jike and Iravantchi, Yasha and Sample, Alanson and Shin, Kang G. and Wang, Xinbing and Chen, Dongyao},
-    title = {Polaris: Accurate, Vision-free Fiducials for Mobile Robots with Magnetic Constellation},
-    booktitle = {Proceedings of the 30th Annual International Conference on Mobile Computing and Networking},
-    year = {2024},
-    isbn = {9798400704895},
-    publisher = {Association for Computing Machinery},
-    address = {New York, NY, USA},
-    url = {https://doi.org/10.1145/3636534.3690711},
-    doi = {10.1145/3636534.3690711},
-    pages = {1560--1574},
-    numpages = {15},
-    keywords = {magnetic sensing, fiducial system, magnetometer},
-    location = {Washington D.C., DC, USA},
-    series = {ACM MobiCom '24}
-  }
+paper_key: wang2024polaris
 tagline: Landmarks a robot can read without a camera
 intro: A pattern of tiny magnets tells a robot which landmark it has reached, where it is relative to the marker, and which way it faces.
 paper: /assets/pdf/Polaris_MobiCom24-compressed.pdf

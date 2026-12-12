@@ -2,7 +2,7 @@
 layout: page
 permalink: /publications/
 title: Publications
-description:
+meta_description: Papers by Jike Wang and collaborators on magnetic sensing, robotics and mobile systems, with abstracts, full text, code and citations.
 nav: true
 nav_order: 2
 ---

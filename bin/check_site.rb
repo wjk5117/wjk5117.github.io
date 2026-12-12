@@ -2,6 +2,7 @@
 
 # Run with bundle exec ruby bin/check_site.rb after a Jekyll build.
 require "bibtex"
+require "json"
 require "nokogiri"
 require "uri"
 
@@ -18,6 +19,13 @@ end
 
 errors = []
 pages.each do |route, page|
+  description = page.at_css('meta[name="description"]')&.[]("content")
+  errors << "#{route} has no description" if description.to_s.strip.empty?
+  canonical = page.at_css('link[rel="canonical"]')&.[]("href")
+  errors << "#{route} has inconsistent sharing URL" unless canonical && canonical == page.at_css('meta[property="og:url"]')&.[]("content")
+  image = page.at_css('meta[property="og:image"]')&.[]("content")
+  errors << "#{route} lacks a sharing image" unless image&.start_with?("https://") && File.size?("_site#{URI(image).path}")
+
   # Only check site-local references. No external requests are made.
   links = page.css("a[href], link[href], img[src], script[src]").map { |node| node["href"] || node["src"] }
   links.concat(page.css("video.scene-clip[data-src]").map { |video| video["data-src"] })
@@ -25,23 +33,66 @@ pages.each do |route, page|
     links.concat(source["srcset"].split(",").filter_map { |item| item.split.first })
   end
   links.uniq.each do |link|
-    next if link.empty? || link.start_with?("#", "//") || link.match?(/\A[a-z][a-z0-9+.-]*:/i)
+    if link.strip.empty?
+      errors << "#{route} contains an empty URL"
+      next
+    end
+    next if link.start_with?("//") || link.match?(/\A[a-z][a-z0-9+.-]*:/i)
 
     path = URI::DEFAULT_PARSER.unescape(link.split(/[?#]/, 2).first)
     file = "_site" + File.expand_path(path, route)
+    fragment = link.split("#", 2)[1]
+    if fragment && !fragment.empty?
+      target = pages[path.empty? ? route : path]
+      if target && !target.at_xpath("//*[@id=$id]", nil, id: URI::DEFAULT_PARSER.unescape(fragment))
+        errors << "#{route} links to missing anchor #{link}"
+      end
+    end
     file = File.join(file, "index.html") if File.directory?(file)
     errors << "#{route} links to missing file #{link}" unless File.size?(file)
   end
 end
 
 papers = BibTeX.open("_bibliography/papers.bib").entries
-ids = ->(route) { pages.fetch(route).css(".publications .bibliography [id]").map { |node| node["id"] } }
+ids = ->(route) { pages.fetch(route).css(".publications .bibliography .row > [id]").map { |node| node["id"] } }
 featured = papers.values.select { |paper| paper[:selected_order] }.sort_by { |paper| paper[:selected_order].to_s.to_i }
 order = featured.map { |paper| paper[:selected_order].to_s }
 errors << "Duplicate selected_order in papers.bib" unless order == order.uniq
 errors << "Check homepage selected_order and selected_papers.liquid" unless ids.call("/") == featured.map(&:key)
 errors << "Publications page differs from papers.bib" unless ids.call("/publications/").sort == papers.keys.sort
 errors << "Missing CV download link" unless pages["/cv/"].at_css('a[href*=".pdf"]')
+
+search = File.read("_site/assets/js/search-data.js")
+publications = pages.fetch("/publications/")
+errors << "Missing publication search input" unless publications.at_css("input#bibsearch")
+papers.each do |key, paper|
+  errors << "Missing search link for #{key}" unless search.include?("/publications/##{key}")
+  entry = publications.at_css("##{key}")
+  next unless entry
+
+  errors << "Author hidden for #{key}" unless entry.at_css(".author > em")&.text&.strip == "Jike Wang"
+  errors << "Missing DOI link for #{key}" if paper[:doi] && !entry.at_css(%(a[href="https://doi.org/#{paper[:doi]}"]))
+  errors << "Missing code link for #{key}" if paper[:code] && !entry.at_css(%(a[href="#{paper[:code]}"]))
+  next unless paper[:bibtex_show]
+
+  citation = entry.at_css(".bibtex code")&.text&.strip
+  errors << "Wrong citation for #{key}" unless citation&.include?("{#{key},") && citation.include?("year = {#{paper[:year]}}")
+end
+
+pages.each do |route, page|
+  next unless route.start_with?("/projects/") && route != "/projects/"
+
+  project_citation = page.at_css("#cite pre")&.text&.strip
+  entry = publications.at_css(%(.links a[href="#{route}"]))&.parent&.parent
+  errors << "Missing project link or inconsistent citation for #{route}" unless project_citation && project_citation == entry&.at_css(".bibtex code")&.text&.strip
+end
+
+sitemap = Nokogiri::XML(File.read("_site/sitemap.xml"), &:strict).remove_namespaces!
+paths = sitemap.css("loc").map { |node| URI(node.text).path }
+errors << "Missing pages in sitemap" unless (routes - paths).empty?
+errors << "Template pages in build" if paths.grep(%r{^/(blog|books)/}).any? || Dir.glob("_site/{blog,books}/**/*.html").any?
+profile = JSON.parse(pages["/"].at_css('script[type="application/ld+json"]').content)
+errors << "Missing homepage profile" unless profile.dig("mainEntity", "@type") == "Person"
 
 # Every featured project must use the same video and still on both pages.
 covers = lambda do |cards|
@@ -60,6 +111,10 @@ end
 
 news = pages["/news/"].css(".news tr").size
 projects = pages["/projects/"].css(".projects .card").size
+feed = Nokogiri::XML(File.read("_site/feed.xml"), &:strict).remove_namespaces!
+feed_items = feed.css("entry link").map { |node| URI(node["href"]).fragment }
+errors << "News feed differs from the news page" unless feed_items == pages["/news/"].css(".news tr").map { |row| row["id"] }
+errors << "Placeholder news feed" if feed.at_css("title").text == "blank" || feed.css("summary").any? { |node| node.text.match?(/\A:\w+:/) }
 errors << "Empty news list" if news.zero?
 errors << "Empty project list" if projects.zero?
 abort errors.join("\n") unless errors.empty?

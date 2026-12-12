@@ -1,19 +1,16 @@
 <ul class="card-text font-weight-light list-group list-group-flush">
-  {% assign presentations = data[1] | sort: 'date' | reverse %}
+  {% assign presentations = data[1] %}
   {% for content in presentations %}
     <li class="list-group-item">
-      <div class="row">
-        <div class="col-xs-2 cl-sm-2 col-md-2 text-center date-column">
-          <span class="badge font-weight-bold danger-color-dark text-uppercase align-middle" style="min-width: 75px">
-            {{ content.date | replace: '-', '.' }}
-          </span>
-        </div>
-        <div class="col-xs-10 cl-sm-10 col-md-10 mt-2 mt-md-0">
-          <h6 class="title font-weight-bold ml-1 ml-md-4">{{ content.name }}</h6>
-          <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem">{{ content.event }}</h6>
-          <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem">{{ content.location }}</h6>
+      <div class="cv-row">
+        {% assign date = content.date | replace: '-', '.' %}
+        {% include resume/date.liquid date=date %}
+        <div>
+          <h4 class="title font-weight-bold" data-toc-skip>{% include resume/link.liquid url=content.url text=content.name %}</h4>
+          <p>{{ content.event }}</p>
+          <p>{{ content.location }}</p>
           {% if content.summary and content.summary != '' %}
-            <p class="ml-1 ml-md-4 mb-0">{{ content.summary }}</p>
+            <p class="mb-0">{{ content.summary }}</p>
           {% endif %}
         </div>
       </div>
