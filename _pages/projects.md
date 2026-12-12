@@ -1,4 +1,6 @@
 ---
+og_image: /assets/social/projects.jpg
+og_image_alt: Research projects by Jike Wang on magnetic sensing for roads, robots and buildings
 layout: default
 title: Projects
 permalink: /projects/

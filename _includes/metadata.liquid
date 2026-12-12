@@ -38,11 +38,16 @@
   <meta property="og:title" content="{{ page_title | escape_once }}">
   <meta property="og:url" content="{{ page.url | replace: 'index.html', '' | absolute_url }}">
   <meta property="og:description" content="{{ description | escape_once }}">
-  <meta name="twitter:card" content="{% if page.img %}summary_large_image{% else %}summary{% endif %}">
+  <meta name="twitter:card" content="{% if page.img or page.og_image %}summary_large_image{% else %}summary{% endif %}">
   <meta name="twitter:title" content="{{ page_title | escape_once }}">
   <meta name="twitter:description" content="{{ description | escape_once }}">
   {% if share_image %}
     <meta property="og:image" content="{{ share_image | absolute_url }}">
+    {% if page.og_image %}
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+      <meta property="og:image:type" content="image/jpeg">
+    {% endif %}
     <meta property="og:image:alt" content="{{ share_alt | escape }}">
     <meta name="twitter:image" content="{{ share_image | absolute_url }}">
     <meta name="twitter:image:alt" content="{{ share_alt | escape }}">
@@ -71,6 +76,32 @@
       }
     }
   </script>
+{% endif %}
+
+{% if page.permalink == '/publications/' %}
+  <script type="application/ld+json">
+    {{ site.data.article_index | jsonify | replace: '<', '\u003c' }}
+  </script>
+{% elsif page.layout == 'research-project' and page.paper_key %}
+  {% assign article = site.data.papers[page.paper_key].article %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": {{ page.title | jsonify }},
+      "url": {{ page.url | absolute_url | jsonify }},
+      "image": {{ page.og_image | default: page.img | absolute_url | jsonify }},
+      "mainEntity": {{ article | jsonify | replace: '<', '\u003c' }}
+    }
+  </script>
+  <meta name="citation_title" content="{{ article.name | escape }}">
+  {% for author in article.author %}
+    <meta name="citation_author" content="{{ author.name | escape }}">
+  {% endfor %}
+  <meta name="citation_publication_date" content="{{ article.datePublished | escape }}">
+  <meta name="citation_conference_title" content="{{ article.isPartOf.name | escape }}">
+  <meta name="citation_doi" content="{{ site.data.papers[page.paper_key].doi | escape }}">
+  {% if article.encoding %}<meta name="citation_pdf_url" content="{{ article.encoding.contentUrl | escape }}">{% endif %}
 {% endif %}
 
 {% if site.serve_schema_org %}

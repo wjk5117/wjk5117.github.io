@@ -1,0 +1,11 @@
+<div class="material-links">
+  {% for item in page.materials %}
+    <a href="{{ page.code }}/{{ item[2] }}">
+      <i aria-hidden="true" class="ti ti-{{ item[0] }}"></i>
+      <span
+        ><strong>{{ item[1] }}</strong>{{ item[3] -}}
+      </span>
+      <i aria-hidden="true" class="ti ti-arrow-up-right"></i>
+    </a>
+  {% endfor %}
+</div>

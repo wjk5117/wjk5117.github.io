@@ -1,4 +1,6 @@
 ---
+og_image: /assets/social/polaris.jpg
+og_image_alt: Polaris, a mobile robot reading a magnetic landmark
 layout: research-project
 short_title: Polaris
 venue: MobiCom 2024
@@ -29,11 +31,18 @@ facts:
     - [25.08 mW, Sensor array power]
 sections:
   - [overview, Overview]
+  - [recording, Sensor recording]
   - [method, Tag design]
   - [hardware, Hardware]
   - [results, Robot trials]
+  - [reproduce, Reproduction]
   - [demo, Demo]
   - [publication, Publication]
+materials:
+  - [chart-line, Offline evaluation, blob/main/Evaluation/README.md, Raw data and reference results for three experiments]
+  - [file-code, Offline decoder, blob/main/Evaluation/Codes/sensing_offline.py, Python entry point for recorded measurements]
+  - [cpu, Sensor hardware, tree/main/PCBs, Board layouts and fabrication notes]
+  - [circuit-resistor, Firmware, tree/main/Arduino, Wired and Bluetooth acquisition]
 credits: Figures from Wang et al. (ACM MobiCom 2024). The interactive magnet uses the eight symbols in Figure 6c.
 ---
 
@@ -47,6 +56,14 @@ Each passive marker, or _fiducial_, carries an identifier and a reference direct
    original="/assets/img/illustration_polaris.png" preview="/assets/img/illustration_polaris-1400.webp" width=1400 full_width=2348 height=863
    alt="A robot with a magnetic sensing bar, a miniature car, and examples of visual and magnetic tags with equal payloads"
    caption="The sensing module on two robots and examples of 16-, 25- and 36-bit tags. Figure 1 from our MobiCom 2024 paper." %}
+
+<h2 id="recording">One pass over a magnetic tag</h2>
+
+When the car crosses a tag, different sensors see the same magnets at different distances. The peaks in these traces show how the field changes as the tag passes under the array.
+
+{% include polaris-trace.liquid %}
+
+The first recording in the public default-tag dataset gives a position error of **1.42 mm**. The **0.58 mm** at the top of this page is the mean from a separate experiment with a miniature car and a three-sensor array.
 
 <h2 id="method">How a constellation stores an ID</h2>
 
@@ -98,9 +115,21 @@ The robot interpreted both tags and corrected its trajectory in all the reported
 
 The reader must pass close to the tag. A wider gap weakens the magnetic signal, so the sensor height and tag dimensions matter when fitting Polaris to another robot.
 
+<h2 id="reproduce">Reproduce a reading without a robot</h2>
+
+The [evaluation archive](https://github.com/wjk5117/Polaris/tree/main/Evaluation) includes ten recordings for each of three experiments. Start with the default tag to compare your output with the traces above.
+
+{% include project-resources.liquid %}
+
+1. Open `Evaluation/Codes` in a compatible environment with Python, NumPy and pandas. The script also loads two native libraries, `ddtw.so` and `localize.so`, from `Utils`.
+2. Keep the default input, `../Data/Default_Tag/RawData_1.csv`. Set `result_txt` to a new file so the reference output stays intact.
+3. Run `python3 sensing_offline.py`. Compare the tag ID, heading and position error with the first entry in `Results/Default_Tag_Exp.txt`.
+
+<div class="artifact-credit"><i class="ti ti-rosette-discount-check" aria-hidden="true"></i><span>ACM MobiCom 2024 · Artifacts Available · Artifacts Evaluated — Functional</span></div>
+
 ## Demo
 
-Watch the [Polaris robot demonstration](https://www.youtube.com/watch?v=gdAEeNdMJk0) or explore the [project code](https://github.com/wjk5117/Polaris).
+Watch the [Polaris robot demonstration](https://www.youtube.com/watch?v=gdAEeNdMJk0) to see the sensing hardware and the robot in motion.
 
 ## Publication
 

@@ -1,0 +1,35 @@
+<figure class="evidence road-tests">
+  <div class="snow-key"><strong>Correct readings out of 10</strong><span>Camera</span><span>METRO</span></div>
+  <div class="road-grid">
+    {% for weather in page.snow_trials %}
+      {% assign column = forloop.index0 %}
+      <div class="road-column">
+        <strong>{{ weather.label }}</strong>
+        {% for arrow in page.arrows %}
+          {% assign panel = forloop.index0 | times: 3 | plus: column | plus: 1 %}
+          {% assign count = arrow.camera[column] %}
+          <div>
+            <img
+              src="{{ '/assets/research/metro/trial-' | relative_url }}{{ panel }}.jpg"
+              width="351"
+              height="351"
+              alt="{{ arrow.name }} arrow, {{ weather.label | downcase }}"
+              loading="lazy"
+            >
+            <span class="road-count">
+              <span
+                ><span class="sr-only">Camera </span>{{ count -}}
+                <small>/10</small></span
+              >
+              <span><span class="sr-only">METRO </span>10<small>/10</small></span>
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  <figcaption>
+    Each row follows the same marking across three conditions. From top to bottom, the arrows indicate straight ahead, left, and straight or right.
+    <a href="{{ page.paper | relative_url }}#page=12">Fig. 19 and Table 3 <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </figcaption>
+</figure>

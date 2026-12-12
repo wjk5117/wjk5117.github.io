@@ -51,3 +51,26 @@ codeBlocks.forEach(function (codeBlock) {
     wrapper.append(copyButton);
   }
 });
+
+// Offer a direct action in each paper row as well as the expanded code block.
+document.querySelectorAll(".copy-reference").forEach((button) => {
+  const entry = button.closest(".links").parentElement;
+  const code = entry.querySelector("div.bibtex code");
+  const status = button.querySelector('[role="status"]');
+  let timer;
+  button.addEventListener("click", async () => {
+    clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText(code.textContent.trim());
+      status.textContent = "Copied";
+    } catch {
+      const toggle = entry.querySelector('[data-panel="bibtex"]');
+      if (toggle.getAttribute("aria-expanded") !== "true") toggle.click();
+      window.getSelection().selectAllChildren(code);
+      status.textContent = "Selected";
+    }
+    timer = setTimeout(() => {
+      status.textContent = "Copy";
+    }, 2500);
+  });
+});

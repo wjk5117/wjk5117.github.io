@@ -694,3 +694,27 @@
     padding: 3px;
   }
 }
+
+.home .home-profiles .home-papers-link {
+  display: none;
+}
+@media (max-width: 899px) {
+  .home .home-profiles .home-papers-link {
+    display: inline-flex;
+    width: auto;
+    font-size: 15px;
+    gap: 6px;
+    color: var(--sea);
+    font-weight: 500;
+    margin-right: 10px;
+  }
+  .home-papers-link i {
+    font-size: 19px;
+  }
+  .home-profiles {
+    flex-wrap: wrap;
+  }
+  .home .home-papers-link:hover {
+    text-decoration: underline;
+  }
+}

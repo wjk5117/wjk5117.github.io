@@ -1,4 +1,6 @@
 ---
+og_image: /assets/social/dualstrike.jpg
+og_image_alt: DualStrike, security of magnetic keyboard sensors
 layout: research-project
 short_title: DualStrike
 venue: NDSS 2026
@@ -32,7 +34,10 @@ sections:
   - [results, Findings]
   - [defense, Hardware defense]
   - [publication, Publication]
-credits: The interactive switch is a schematic illustration. The hardware photographs are from Chen et al. (NDSS 2026).
+shielding:
+  - [Full plate, plate, 100% of the material]
+  - [Individual shields, local, About 10% of the material]
+credits: The switch and shielding diagrams are schematic illustrations. The hardware photographs are from Chen et al. (NDSS 2026).
 ---
 
 <h2 id="overview">What a magnetic switch measures</h2>
@@ -43,26 +48,34 @@ That same physical signal raises two security questions. Can someone infer which
 
 <h2 id="results">What we found</h2>
 
+<div class="evidence-cohort">
+  <div><strong>6 models</strong><span>Input integrity</span><p>All six reported an unintended keypress in laboratory tests.</p></div>
+  <div><strong>2 models</strong><span>Key recognition</span><p>We measured recognition accuracy for individual keys.</p></div>
+  <div><strong>2 prototypes</strong><span>Hardware defense</span><p>We compared two ways to shield the sensors.</p></div>
+</div>
+
 ### Privacy of typed input
 
-In our end-to-end evaluation, the system identified individual keystrokes with **99.41% and 99.54% accuracy** on two keyboards. These numbers measure recognition of individual keys under the study conditions. They do not measure the probability of recognizing an entire typed sequence.
+In our end-to-end evaluation, the system identified individual keystrokes with **99.41% and 99.54% accuracy** on keyboards 1 and 6, respectively. An error on just one key can change an entire word. These percentages describe individual keystrokes. [Recognition study]({{ page.paper | relative_url }}#page=10)
 
 ### Integrity of reported input
 
-All six tested models registered unintended input in the lab. A keyboard could send a valid-looking event to the computer even when the user did not press the corresponding key. This puts the sensing hardware itself within the scope of an input security review.
+A keyboard could send a valid-looking event to the computer even when the user did not press the corresponding key. This puts the sensing hardware itself within the scope of an input security review.
 
 <h2 id="defense">Protecting the individual sensors</h2>
 
-We compared a plate that covers the back of the keyboard with small patches that shield individual Hall sensors. The placement of the shielding made a substantial difference.
+We compared a plate covering the back of the keyboard with small shields behind individual Hall sensors. The two prototypes in this experiment were keyboards 4 and 6.
+
+{% include dualstrike-defense.liquid %}
+
+With the full plate, some unintended key events still reached the computer. With the individual shields, we observed none. The protection also reduced the external signal associated with real keypresses below the study’s detection threshold.
 
 {% include research-figure.liquid
    image="/assets/research/dualstrike/shielding" ext=".jpg" width=1080 height=1621
    alt="A full shielding plate on the keyboard and individual shielding patches behind the Hall sensors"
    caption="A conventional shielding plate (top) and the per-sensor design (bottom). Figure 24 from our NDSS 2026 paper." %}
 
-In the two-keyboard defense evaluation, the per-sensor design used **about 10% of the shielding material** needed for full coverage. We observed **no successful injections** with this design across the tested conditions. The protection also reduced the external signal associated with real keypresses below the study’s detection threshold.
-
-These results describe the two shielded prototypes in Table VI of the paper. Different sensor packages and keyboard layouts would need their own validation.
+The zero rate applies to these two prototypes under the measured conditions. Different sensor packages and keyboard layouts would need their own validation.
 
 ## Publication
 

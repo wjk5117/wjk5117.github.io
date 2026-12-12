@@ -1,15 +1,28 @@
 {% if site.bib_search %}
   <script src="{{ '/assets/js/bibsearch.js' | relative_url | bust_file_cache }}" type="module"></script>
-  <div role="search" aria-label="Publications">
-    <input
-      type="search"
-      id="bibsearch"
-      aria-label="Filter publications"
-      spellcheck="false"
-      autocomplete="off"
-      class="search bibsearch-form-input"
-      placeholder="Filter by title, author, venue or year"
-    >
-    <p id="bib-results" class="sr-only" role="status"></p>
+  <div class="paper-tools" role="search" aria-label="Publications">
+    <div class="paper-search">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input
+        type="search"
+        id="bibsearch"
+        aria-label="Filter publications"
+        spellcheck="false"
+        autocomplete="off"
+        class="search bibsearch-form-input"
+        placeholder="Filter by title, author, venue or year"
+      >
+    </div>
+    <div role="group" class="resource-filters" aria-label="Filter by available material" hidden>
+      <button type="button" data-filter="" aria-pressed="true">All</button>
+      <button type="button" data-filter="project" aria-pressed="false">Project</button>
+      <button type="button" data-filter="code" aria-pressed="false">Code</button>
+      <button type="button" data-filter="video" aria-pressed="false">Video</button>
+      <button type="button" data-filter="pdf" aria-pressed="false">PDF</button>
+    </div>
+    <div class="paper-feedback">
+      <span id="bib-results" role="status"></span>
+      <button type="button" class="clear-search" hidden>Clear filters</button>
+    </div>
   </div>
 {% endif %}

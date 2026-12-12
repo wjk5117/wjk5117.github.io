@@ -1,4 +1,6 @@
 ---
+og_image: /assets/social/maglens.jpg
+og_image_alt: MagLens, a rotating sensor array imaging steel through concrete
 layout: research-project
 tagline: Imaging steel through concrete
 intro: Nine magnetic sensors on a rotating arm reveal the shape and depth of steel beneath the surface.

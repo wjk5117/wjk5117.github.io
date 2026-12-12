@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-<article class="research-study">
+<article class="research-study" id="study-top">
   <a class="project-back" href="{{ '/projects/' | relative_url }}"><i class="ti ti-arrow-left" aria-hidden="true"></i> All projects</a>
   <div class="study-intro">
     <header>
@@ -90,6 +90,23 @@ layout: default
       {% endif %}
     </div>
   </div>
+  {% assign projects = site.projects | sort: 'importance' %}
+  {% for item in projects %}
+    {% if item.url == page.url %}
+      {% assign index = forloop.index | modulo: projects.size %}
+      {% assign following = projects[index] %}
+    {% endif %}
+  {% endfor %}
+  {% if following and projects.size > 1 %}
+    <nav class="study-next" aria-label="Continue reading">
+      <a href="{{ '/projects/' | relative_url }}"><i class="ti ti-layout-grid" aria-hidden="true"></i> All projects</a>
+      <a class="study-return" href="#study-top" aria-label="Back to top" title="Back to top"><i class="ti ti-arrow-up" aria-hidden="true"></i></a>
+      <a href="{{ following.url | relative_url }}" aria-label="Next project, {{ following.short_title }}">
+        <small>Next project</small> {{ following.short_title }}
+        <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+    </nav>
+  {% endif %}
   <dialog aria-label="Expanded figure" class="study-dialog">
     <header>
       <button type="button" class="toggle-size">Full size</button>

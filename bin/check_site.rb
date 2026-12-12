@@ -65,8 +65,26 @@ errors << "Missing CV download link" unless pages["/cv/"].at_css('a[href*=".pdf"
 search = File.read("_site/assets/js/search-data.js")
 publications = pages.fetch("/publications/")
 errors << "Missing publication search input" unless publications.at_css("input#bibsearch")
+errors << "Missing mobile publications shortcut" unless pages["/"].at_css('.home-papers-link[href="/publications/"]')
+structured_data = ->(page) { JSON.parse(page.at_css('script[type="application/ld+json"]').content) }
+articles = structured_data.call(publications).fetch("itemListElement")
+index = articles.to_h { |article| [URI(article.fetch("url")).fragment, article] }
+errors << "Publication metadata differs from papers.bib" unless articles.size == papers.size && index.keys.sort == papers.keys.sort
+publications.css(".resource-filters button[data-filter]").each do |filter|
+  key = filter["data-filter"]
+  next if key.empty?
+
+  errors << "No resources match filter #{key}" unless publications.at_css(%(.links [data-resource="#{key}"]))
+end
 papers.each do |key, paper|
   errors << "Missing search link for #{key}" unless search.include?("/publications/##{key}")
+  article = index[key]
+  authors = paper.author.map { |author| [author.first, author.last].join(" ") }
+  unless article && article["@type"] == "ScholarlyArticle" && article["name"] == paper.title.to_s &&
+         article["author"].map { |author| author["name"] } == authors && article["datePublished"] == paper[:year].to_s
+    errors << "Incorrect structured publication data for #{key}"
+  end
+  errors << "Incorrect DOI metadata for #{key}" if paper[:doi] && article&.[]("@id") != "https://doi.org/#{paper[:doi]}"
   entry = publications.at_css("##{key}")
   next unless entry
 
@@ -75,6 +93,7 @@ papers.each do |key, paper|
   errors << "Missing code link for #{key}" if paper[:code] && !entry.at_css(%(a[href="#{paper[:code]}"]))
   next unless paper[:bibtex_show]
 
+  errors << "Missing BibTeX copy action for #{key}" unless entry.at_css("button.copy-reference")
   citation = entry.at_css(".bibtex code")&.text&.strip
   errors << "Wrong citation for #{key}" unless citation&.include?("{#{key},") && citation.include?("year = {#{paper[:year]}}")
 end
@@ -85,14 +104,20 @@ pages.each do |route, page|
   project_citation = page.at_css("#cite pre")&.text&.strip
   entry = publications.at_css(%(.links a[href="#{route}"]))&.parent&.parent
   errors << "Missing project link or inconsistent citation for #{route}" unless project_citation && project_citation == entry&.at_css(".bibtex code")&.text&.strip
+  article = structured_data.call(page).fetch("mainEntity")
+  errors << "Different publication metadata for #{route}" unless entry && article == index[entry["id"]]
+  errors << "Citation title differs for #{route}" unless page.at_css('meta[name="citation_title"]')&.[]("content") == article["name"]
 end
 
 sitemap = Nokogiri::XML(File.read("_site/sitemap.xml"), &:strict).remove_namespaces!
 paths = sitemap.css("loc").map { |node| URI(node.text).path }
 errors << "Missing pages in sitemap" unless (routes - paths).empty?
 errors << "Template pages in build" if paths.grep(%r{^/(blog|books)/}).any? || Dir.glob("_site/{blog,books}/**/*.html").any?
-profile = JSON.parse(pages["/"].at_css('script[type="application/ld+json"]').content)
+profile = structured_data.call(pages["/"])
 errors << "Missing homepage profile" unless profile.dig("mainEntity", "@type") == "Person"
+missing_page = Nokogiri::HTML(File.read("_site/404.html"))
+errors << "Check 404 indexing" if paths.include?("/404.html") || !missing_page.at_css('meta[name="robots"][content*="noindex"]')
+errors << "Unexpected 404 redirect" if missing_page.at_css('meta[http-equiv="refresh"]')
 
 # Every featured project must use the same video and still on both pages.
 covers = lambda do |cards|
@@ -103,6 +128,18 @@ covers = lambda do |cards|
   end
 end
 catalogue = covers.call(pages["/projects/"].css("a.work-entry"))
+catalogue.keys.each_with_index do |route, i|
+  next_route = pages.fetch(route).at_css(".study-next a:last-child")&.[]("href")
+  errors << "Unexpected next project on #{route}" unless next_route == catalogue.keys[(i + 1) % catalogue.size]
+end
+sharing = ["/projects/", "/publications/", *catalogue.keys].map do |route|
+  page = pages.fetch(route)
+  image = page.at_css('meta[property="og:image"]')&.[]("content")
+  errors << "Sharing cards differ for #{route}" unless image == page.at_css('meta[name="twitter:image"]')&.[]("content")
+  errors << "Missing sharing image description for #{route}" if page.at_css('meta[property="og:image:alt"]')&.[]("content").to_s.strip.empty?
+  image
+end
+errors << "Duplicate sharing image" unless sharing.uniq.size == sharing.size
 featured_covers = covers.call(pages["/"].css("a.home-project"))
 errors << "Missing featured project covers" if featured_covers.empty?
 featured_covers.each do |href, media|

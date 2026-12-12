@@ -685,3 +685,181 @@ ninja-keys {
   --ninja-group-text-color: var(--quiet);
   --ninja-actions-height: min(52dvh, 420px);
 }
+
+/* Compact filters and citation actions on the publication list. */
+.paper-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 18px 0 8px;
+}
+.paper-search {
+  position: relative;
+  flex: 1 1 360px;
+}
+.paper-search i {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 19px;
+  color: var(--quiet);
+}
+.post .paper-search .bibsearch-form-input {
+  width: 100%;
+  max-width: none;
+  padding: 12px 12px 12px 43px;
+  margin: 0;
+  font:
+    400 16px/1.4 "Roboto",
+    Arial,
+    sans-serif;
+}
+.resource-filters:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.resource-filters button,
+.paper-feedback button {
+  font:
+    500 15px/1.4 "Roboto",
+    Arial,
+    sans-serif;
+  background: none;
+  border: 0;
+  color: var(--quiet);
+  border-radius: 6px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+.resource-filters button:hover,
+.paper-feedback button:hover {
+  background: var(--wash);
+  color: var(--sea);
+}
+.resource-filters button[aria-pressed="true"] {
+  color: var(--global-bg-color);
+  background: var(--sea);
+}
+.paper-feedback {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 26px;
+}
+.paper-feedback span,
+.paper-feedback button {
+  font-size: 14px;
+  color: var(--quiet);
+  line-height: 1.4;
+}
+.paper-feedback button {
+  color: var(--sea);
+  padding: 3px 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.paper-tools button:focus-visible {
+  outline: 2px solid var(--sea);
+  outline-offset: 2px;
+}
+.post .paper-tools + .publications h2.bibliography:first-of-type {
+  margin-top: 12px;
+}
+body .publications ol.bibliography li .links :is(a, button).btn {
+  text-transform: none;
+  font-size: 14px;
+  letter-spacing: 0;
+  padding: 7px 11px;
+}
+body .publications .links button.copy-reference.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+body .publications .copy-reference span {
+  color: inherit;
+  min-width: 45px;
+}
+body .publications .copy-reference i {
+  font-size: 15px;
+}
+@media (max-width: 820px) {
+  .resource-filters:not([hidden]) {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .resource-filters button {
+    font-size: 14px;
+    padding: 9px clamp(5px, 2vw, 14px);
+  }
+  .post .paper-search .bibsearch-form-input {
+    font-size: 16px;
+  }
+  body .publications ol.bibliography li .links :is(a, button).btn {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+}
+.missing-page {
+  display: grid;
+  align-items: center;
+  gap: 5%;
+  grid-template-columns: 1fr 1fr;
+  min-height: 60vh;
+  color: var(--sea);
+}
+.missing-page svg {
+  width: 100%;
+}
+.missing-page span {
+  color: var(--sea);
+  font:
+    500 22px ui-monospace,
+    monospace;
+}
+.missing-page h1 {
+  font:
+    600 clamp(38px, 4.5vw, 60px) / 1.2 Roboto,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 14px 0;
+}
+.missing-page p {
+  font-size: 18px;
+  color: var(--quiet);
+  max-width: 39ch;
+  margin-bottom: 24px;
+}
+.missing-page nav {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.missing-page nav a {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 740px) {
+  .missing-page {
+    display: block;
+    text-align: center;
+  }
+  .missing-page svg {
+    max-width: 410px;
+    margin: 0 auto 24px;
+  }
+  .missing-page p {
+    margin-inline: auto;
+  }
+  .missing-page nav {
+    justify-content: center;
+  }
+}

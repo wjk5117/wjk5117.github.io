@@ -1,0 +1,26 @@
+<figure class="evidence clearance-study">
+  <div class="clearance-plot">
+    <div class="trace-header"><strong>Single magnet detection</strong><span>30 mph</span></div>
+    <div class="clearance-plot-area">
+      <svg viewBox="0 0 400 120" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M0 0H400M0 60H400M0 120H400M0 0V120M100 0V120M200 0V120M300 0V120M400 0V120" stroke="currentColor" opacity=".32" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
+        <path d="M0 0{% for reading in page.clearances %} L{{forloop.index0 | times:100}} {{100 | minus: reading[1] | times:2}}{% endfor %}" stroke="#ffc87d" stroke-width="3" vector-effect="non-scaling-stroke"/>
+        <path d="M0 0{% for reading in page.clearances %} L{{forloop.index0 | times:100}} {{100 | minus: reading[2] | times:2}}{% endfor %}" stroke="#91e9df" stroke-width="3" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <span class="axis-full">100%</span><span class="axis-mid">70%</span><span class="axis-low">40%</span>
+      {% for reading in page.clearances %}
+        <span class="clearance-tick" style="left:{{ forloop.index0 | times: 25 }}%">
+          <b>{{ reading[0] }}</b><span class="sr-only"> cm, line {{ reading[1] }}%, transverse {{ reading[2] }}%</span>
+          <i class="line-dot" style="top:{{ 100 | minus: reading[1] | times: 100.0 | divided_by: 60 }}%" aria-hidden="true"></i>
+          <i class="arrow-dot" style="top:{{ 100 | minus: reading[2] | times: 100.0 | divided_by: 60 }}%" aria-hidden="true"></i>
+        </span>
+      {% endfor %}
+    </div>
+    <div class="axis-title">Ground clearance (cm)</div>
+    <div class="clearance-key"><span>Line marking</span><span>Transverse marking</span></div>
+  </div>
+  <figcaption>
+    Fifteen passes per magnet orientation at each height. Values are rounded from
+    <a href="{{ page.paper | relative_url }}#page=10">Fig. 14b <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </figcaption>
+</figure>

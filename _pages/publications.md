@@ -1,4 +1,6 @@
 ---
+og_image: /assets/social/publications.jpg
+og_image_alt: Research publications by Jike Wang in sensing, mobile systems and robotics
 layout: page
 permalink: /publications/
 title: Publications
