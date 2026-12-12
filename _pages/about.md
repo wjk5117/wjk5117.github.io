@@ -6,7 +6,7 @@ role: Postdoctoral Researcher
 institution: Singapore Management University
 institution_url: https://www.smu.edu.sg/
 description: Jike Wang is a postdoctoral researcher at Singapore Management University working on magnetic sensing, mobile robotics, and AIoT.
-intro: How can machines make sense of a world they can only partly see? My collaborators and I build systems that use magnetic fields to read road markings under snow and map steel inside concrete.
+intro: Our research explores how intelligent platforms, from mobile robots to handheld devices, can achieve reliable perception in challenging environments. We use magnetic fields to sense features that cameras cannot directly observe, such as obscured road markings and embedded ferrous structures.
 profile:
   image: jike_photo.jpg
   office: SCIS 1, Level 3, SMU
