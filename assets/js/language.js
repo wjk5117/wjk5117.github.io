@@ -1,0 +1,1 @@
+(()=>{function n(){e.search=window.location.search,e.hash=window.location.hash}const e=document.querySelector(".language-link");e&&(n(),window.addEventListener("hashchange",n),e.addEventListener("click",n))})();
