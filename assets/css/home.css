@@ -85,6 +85,7 @@
   min-width: 0;
   color: var(--sea);
 }
+.field-portrait > canvas,
 .field-portrait > svg,
 .field-portrait img {
   grid-area: 1/1;
@@ -99,7 +100,11 @@
   border: 1px solid var(--line);
   position: relative;
 }
-/* The photo stays fixed. Only the surrounding SVG follows the pointer. */
+.field-portrait > canvas {
+  aspect-ratio: 500 / 404;
+  height: auto;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--sea) 9%, transparent), transparent 68%);
+}
 .field-toggle {
   position: absolute;
   right: 3%;
@@ -167,57 +172,7 @@
     stroke-width: 14;
   }
 }
-/* Start paused. The controller checks visibility, system preferences and the visitor's choice. */
-.field-tide {
-  animation: field-breathe 10s ease-in-out infinite;
-}
-.field-trace {
-  animation: field-travel 12.5s -2.2s linear infinite;
-}
-.field-orbit:nth-child(5) .field-trace {
-  animation-duration: 10s;
-  animation-delay: -5.2s;
-}
-.field-orbit:nth-child(12) .field-trace {
-  animation-duration: 15.5s;
-  animation-delay: -13s;
-}
-.field-dashes {
-  animation: field-ticks 9s linear infinite;
-}
-.field-portrait:not([data-running="true"]) :is(.field-trace, .field-tide, .field-dashes) {
-  animation-play-state: paused;
-}
-/* The SVG pathLength normalizes each circuit to 1000 units. */
-@keyframes field-travel {
-  to {
-    stroke-dashoffset: -1000;
-  }
-}
-@keyframes field-ticks {
-  to {
-    stroke-dashoffset: 45;
-  }
-}
-@keyframes field-breathe {
-  0%,
-  100% {
-    transform: rotate(-4deg) scale(0.988, 1.025);
-  }
-  50% {
-    transform: rotate(4deg) scale(1.018, 0.975);
-  }
-}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .field-portrait[data-running="true"] :is(.field-curves, .field-orbit) {
-    transition: transform 0.68s cubic-bezier(0.19, 0.8, 0.24, 1);
-  }
-  .field-curves {
-    transform: rotate(var(--tilt, 0deg));
-  }
-  .field-orbit {
-    transform: var(--offset, none);
-  }
   .home-project i,
   .home-heading i {
     transition: transform 0.35s ease;

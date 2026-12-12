@@ -27,7 +27,26 @@
       {% endif %}
     >
   </picture>
-  {% if scene %}
+  {% if scene and include.home %}
+    {% assign clip_path = scene_path | append: '.mp4' %}
+    {% assign clip = site.static_files | where: 'path', clip_path | first %}
+    {% if clip %}
+      <video
+        class="scene-clip"
+        width="800"
+        height="400"
+        muted
+        loop
+        playsinline
+        preload="none"
+        disablepictureinpicture
+        disableremoteplayback
+        tabindex="-1"
+        aria-hidden="true"
+        data-src="{{ clip_path | relative_url | bust_file_cache }}"
+      ></video>
+    {% endif %}
+  {% elsif scene %}
     <svg class="scene-field" viewBox="0 0 1440 720" aria-hidden="true" fill="none" stroke-linecap="round">
       {% case scene %}
         {% when 'maglens' %}

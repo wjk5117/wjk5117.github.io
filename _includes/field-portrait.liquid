@@ -1,4 +1,5 @@
 <div class="field-portrait">
+  {% comment %}A static version remains visible until the canvas is ready.{% endcomment %}
   <svg viewBox="0 0 500 404" aria-hidden="true" fill="none">
     <defs>
       <pattern id="sample-grid" width="17" height="17" patternUnits="userSpaceOnUse">
@@ -23,24 +24,18 @@
     <ellipse cx="250" cy="202" rx="220" ry="182" transform="rotate(-24 250 202)" fill="url(#field-halo)"/>
     <rect width="500" height="404" fill="url(#sample-grid)" mask="url(#field-fade)"/>
     <g transform="translate(250 202)" stroke="currentColor">
-      <g class="field-curves">
-        {% for n in (0..11) %}
-          {% assign scale = n | times: 0.037 | plus: 0.7 %}
-          {% assign angle = n | times: -3 | minus: 4 %}
-          {% assign opacity = n | times: 0.037 | minus: 0.62 | abs %}
-          <g class="field-orbit">
-            <g transform="rotate({{ angle }}) scale({{ scale }})">
-              <g class="field-tide" style="animation-delay: -{{ n | times: 0.54 }}s">
-                <use href="#field-loop" opacity="{{ opacity }}" stroke-width="1.15" class="field-line"/>
-                {% if n == 4 or n == 8 or n == 11 %}
-                  <use href="#field-signal" class="field-trace"/>
-                {% endif %}
-              </g>
-            </g>
-          </g>
-        {% endfor %}
-        <ellipse class="field-dashes" rx="231" ry="145" transform="rotate(-28)" stroke-dasharray="3 6" opacity=".54"/>
-      </g>
+      {% for n in (0..11) %}
+        {% assign scale = n | times: 0.037 | plus: 0.7 %}
+        {% assign angle = n | times: -3 | minus: 4 %}
+        {% assign opacity = n | times: 0.037 | minus: 0.62 | abs %}
+        <g transform="rotate({{ angle }}) scale({{ scale }})">
+          <use href="#field-loop" opacity="{{ opacity }}" stroke-width="1.15" class="field-line"/>
+          {% if n == 4 or n == 8 or n == 11 %}
+            <use href="#field-signal" stroke-dashoffset="{{ n | times: 82 }}"/>
+          {% endif %}
+        </g>
+      {% endfor %}
+      <ellipse rx="231" ry="145" transform="rotate(-28)" stroke-dasharray="3 6" opacity=".54"/>
       <path d="M-191 -102h14m-7 -7v14m347 101h14m-7 -7v14M-113 158h10m-5 -5v10" opacity=".55"/>
     </g>
   </svg>
@@ -51,7 +46,7 @@
     fetchpriority="high"
     alt="{{ site.first_name }} {{ site.last_name }}"
   >
-  <button type="button" class="field-toggle" aria-label="Play magnetic field animation" aria-pressed="false" hidden>
+  <button type="button" class="field-toggle" aria-label="Homepage animations" aria-pressed="false" hidden>
     <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
       <path class="field-pause" d="M5 4h3v12H5zm7 0h3v12h-3z"/>
       <path class="field-play" d="M5 3l12 7-12 7z"/>
