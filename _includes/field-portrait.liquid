@@ -1,42 +1,12 @@
 <div class="field-portrait">
   {% comment %}A static version remains visible until the canvas is ready.{% endcomment %}
-  <svg viewBox="0 0 500 404" aria-hidden="true" fill="none">
+  <svg viewBox="-250 -202 500 404" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.15" opacity=".4">
     <defs>
-      <pattern id="sample-grid" width="17" height="17" patternUnits="userSpaceOnUse">
-        <circle cx="3" cy="3" r="1.1" fill="currentColor" opacity=".29"/>
-      </pattern>
-      <radialGradient id="field-softness">
-        <stop offset="40%" stop-color="white"/>
-        <stop offset="100%" stop-color="white" stop-opacity="0"/>
-      </radialGradient>
-      <mask id="field-fade"><rect width="500" height="404" fill="url(#field-softness)"/></mask>
-      <radialGradient id="field-halo">
-        <stop offset="56%" stop-color="currentColor" stop-opacity=".085"/>
-        <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
-      </radialGradient>
-      <path id="field-loop" pathLength="1000" d="M-205 0 C-210 -71 -130 -148 -66 -150 C6 -152 39 -111 108 -98 C188 -82 224 -25 202 38 C181 97 119 150 51 149 C-9 148 -47 110 -109 98 C-167 87 -204 50 -205 0Z"/>
-      <g id="field-signal" stroke-linecap="round">
-        <use href="#field-loop" stroke-dasharray="0 1000" stroke-width="21" opacity=".13"/>
-        <use href="#field-loop" stroke-dasharray="0 943 57 0" stroke-width="3" opacity=".42"/>
-        <use href="#field-loop" stroke-dasharray="0 1000" stroke-width="9" class="field-dot"/>
-      </g>
+      <path id="field-arcs" d="M0 -108 A111.46 111.46 0 1 1 0 108 M0 -108 A113.64 113.64 0 1 1 0 108 M0 -108 A116.18 116.18 0 1 1 0 108 M0 -108 A119.01 119.01 0 1 1 0 108 M0 -108 A122.08 122.08 0 1 1 0 108 M0 -108 A125.36 125.36 0 1 1 0 108 M0 -108 A128.81 128.81 0 1 1 0 108 M0 -108 A132.4 132.4 0 1 1 0 108 M0 -108 A136.13 136.13 0 1 1 0 108 M0 -108 A139.19 139.19 0 1 1 0 108"/>
     </defs>
-    <ellipse cx="250" cy="202" rx="220" ry="182" transform="rotate(-24 250 202)" fill="url(#field-halo)"/>
-    <rect width="500" height="404" fill="url(#sample-grid)" mask="url(#field-fade)"/>
-    <g transform="translate(250 202)" stroke="currentColor">
-      {% for n in (0..11) %}
-        {% assign scale = n | times: 0.037 | plus: 0.7 %}
-        {% assign angle = n | times: -3 | minus: 4 %}
-        {% assign opacity = n | times: 0.037 | minus: 0.62 | abs %}
-        <g transform="rotate({{ angle }}) scale({{ scale }})">
-          <use href="#field-loop" opacity="{{ opacity }}" stroke-width="1.15" class="field-line"/>
-          {% if n == 4 or n == 8 or n == 11 %}
-            <use href="#field-signal" stroke-dashoffset="{{ n | times: 82 }}"/>
-          {% endif %}
-        </g>
-      {% endfor %}
-      <ellipse rx="231" ry="145" transform="rotate(-28)" stroke-dasharray="3 6" opacity=".54"/>
-      <path d="M-191 -102h14m-7 -7v14m347 101h14m-7 -7v14M-113 158h10m-5 -5v10" opacity=".55"/>
+    <g transform="rotate(-24.06)">
+      <use href="#field-arcs"/>
+      <use href="#field-arcs" transform="scale(-1 1)"/>
     </g>
   </svg>
   <img
@@ -46,7 +16,7 @@
     fetchpriority="high"
     alt="{{ site.first_name }} {{ site.last_name }}"
   >
-  <button type="button" class="field-toggle" aria-label="Homepage animations" aria-pressed="false" hidden>
+  <button type="button" class="field-toggle" aria-label="Site animations" aria-pressed="false" hidden>
     <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
       <path class="field-pause" d="M5 4h3v12H5zm7 0h3v12h-3z"/>
       <path class="field-play" d="M5 3l12 7-12 7z"/>

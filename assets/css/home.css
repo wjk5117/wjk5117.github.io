@@ -165,11 +165,10 @@
     right: 5%;
     bottom: 0;
   }
-  .field-line {
-    stroke-width: 2.1;
-  }
-  .field-dot {
-    stroke-width: 14;
+  .field-portrait > svg > g {
+    transform-origin: 0 0;
+    transform: scale(1.065) rotate(-24.06deg);
+    stroke-width: 1.85;
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -576,7 +575,7 @@
     line-height: 1.5;
   }
   .field-portrait {
-    margin-right: -10%;
+    margin-right: -9%;
     margin-left: -12%;
   }
   .field-portrait img {

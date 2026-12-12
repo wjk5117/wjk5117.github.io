@@ -1,6 +1,6 @@
 {% comment %}
-  The four scenes are illustrations. Their SVG overlays use the camera projection
-  of the 1440 × 720 renders. Leave cover_scene unset for a plain image.
+  A home demo may have its own still for reduced motion, blocked playback
+  and initial loading. The Projects page keeps its original camera and overlays.
 {% endcomment %}
 {% assign scene = include.project.cover_scene %}
 {% assign fallback = include.project.cover_art | default: include.project.img %}
@@ -8,17 +8,26 @@
   <picture>
     {% if scene %}
       {% assign scene_path = '/assets/research/covers/' | append: scene %}
-      {% assign compact = scene_path | append: '-640.webp' %}
-      {% assign large = scene_path | append: '.webp' %}
-      <source
-        type="image/webp"
-        srcset="{{ compact | relative_url | bust_file_cache }} 640w, {{ large | relative_url | bust_file_cache }} 1440w"
-        sizes="{% if include.home %}(min-width: 1101px) 260px, (min-width: 900px) 45vw, (min-width: 800px) 368px, 46vw{% else %}(max-width: 680px) 94vw, (min-width: 1200px) 535px, 46vw{% endif %}"
-      >
+      {% assign poster = null %}
+      {% if include.home %}
+        {% assign poster_path = scene_path | append: '-poster.webp' %}
+        {% assign poster = site.static_files | where: 'path', poster_path | first %}
+      {% endif %}
+      {% if poster %}
+        <source type="image/webp" srcset="{{ poster_path | relative_url | bust_file_cache }}">
+      {% else %}
+        {% assign compact = scene_path | append: '-640.webp' %}
+        {% assign large = scene_path | append: '.webp' %}
+        <source
+          type="image/webp"
+          srcset="{{ compact | relative_url | bust_file_cache }} 640w, {{ large | relative_url | bust_file_cache }} 1440w"
+          sizes="{% if include.home %}(min-width: 1101px) 260px, (min-width: 900px) 45vw, (min-width: 800px) 368px, 46vw{% else %}(max-width: 680px) 94vw, (min-width: 1200px) 535px, 46vw{% endif %}"
+        >
+      {% endif %}
     {% endif %}
     <img
       src="{{ fallback | relative_url }}"
-      alt=""
+      alt="{% if include.home %}{{ include.project.demo_alt | escape }}{% endif %}"
       width="1440"
       height="720"
       decoding="async"

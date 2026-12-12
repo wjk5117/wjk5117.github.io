@@ -68,15 +68,29 @@ body.fixed-top-nav {
   color: var(--sea);
   margin-right: 6px;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  #navbar .field-mark ellipse {
-    transition: rotate 0.55s ease;
+#navbar .field-pulse {
+  stroke-width: 5.6;
+  stroke-dasharray: 0.1 100;
+  animation: field-flow 3.2s linear -0.8s infinite paused;
+}
+#navbar .field-pulse:last-of-type {
+  animation-delay: -2.4s;
+}
+.field-playing #navbar .field-pulse {
+  animation-play-state: running;
+}
+@keyframes field-flow {
+  from {
+    stroke-dashoffset: 0;
+    opacity: 0;
   }
-  #navbar .navbar-brand:is(:hover, :focus-visible) .field-mark ellipse:nth-child(even) {
-    rotate: -23deg;
+  10%,
+  90% {
+    opacity: 1;
   }
-  #navbar .navbar-brand:is(:hover, :focus-visible) .field-mark ellipse:nth-child(odd) {
-    rotate: 16deg;
+  to {
+    stroke-dashoffset: -100;
+    opacity: 0;
   }
 }
 #navbar .navbar-nav {

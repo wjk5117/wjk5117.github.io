@@ -4,6 +4,7 @@ short_title: METRO
 venue: SenSys 2023
 summary: Magnetic road markings help vehicles read lane information through rain, snow and dust.
 cover_scene: metro
+demo_alt: Snow obscures the road markings and sign. In this illustration, the dashboard displays “SLOW DOWN” after the car reads a magnetic tag.
 cover_art: /assets/research/covers/metro.svg
 title: METRO — Magnetic Road Markings for All-weather Perception
 description: A robust road surface marking system using passive magnetic tags and a low-cost magnetometer array.
