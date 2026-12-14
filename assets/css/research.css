@@ -886,12 +886,18 @@ body:has(.study-dialog[open]) {
 .trajectory {
   --sketch-top: #effbf8;
   --sketch-side: #aeddd1;
+  --sketch-edge: #7fbaaf;
+  --sketch-glass: #cef3e5;
+  --flux-line: #61dcc3;
   margin: -12px 0 36px;
   border-block: 1px solid var(--line);
 }
 html[data-theme="dark"] .trajectory {
   --sketch-top: #133934;
   --sketch-side: #21584e;
+  --sketch-edge: #164139;
+  --sketch-glass: #0a4641;
+  --flux-line: #91ffe2;
 }
 .trajectory-path {
   display: grid;
@@ -914,7 +920,7 @@ html[data-theme="dark"] .trajectory {
   position: absolute;
   top: 18px;
   width: 100%;
-  height: 114px;
+  height: 132px;
   z-index: -1;
 }
 .trace-pulse {
@@ -950,7 +956,7 @@ html[data-theme="dark"] .trajectory {
 .trajectory-sketch {
   color: var(--sea);
   stroke-width: 1.4;
-  height: 114px;
+  height: 132px;
   width: 100%;
   overflow: visible;
 }

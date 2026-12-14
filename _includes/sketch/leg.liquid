@@ -1,0 +1,37 @@
+{% comment %}
+  One right-angle bracket in the scanner's coordinate system. The top and
+  the two visible sides share the same 68 × 10 footprint, 54 units high.
+  Project (x,y,z) to (x,0.4y-z). Mirror the left bracket about the shaft.
+{% endcomment %}
+{% assign c = include.cos %}
+{% assign s = include.sin %}
+{% assign dy = s | times: 0.4 %}
+{% assign dx = s | times: -1 %}
+{% assign vy = c | times: 0.4 %}
+{% if s > 0 %}
+  {% assign edge = 68 %}
+  {% assign upper = -54 %}
+{% else %}
+  {% assign edge = 58 %}
+  {% assign upper = -44 %}
+{% endif %}
+<g class="tripod-leg" transform="scale({{ include.mirror | default: 1 }} 1)">
+  <rect transform="scale(1 .4) rotate({{ include.angle }})" x="55" y="-8" width="16" height="16" rx="3" fill="#063b36" stroke="none" opacity=".17" />
+  <g transform="translate({{ edge | times: c }} {{ edge | times: dy }}) matrix({{ dx }} {{ vy }} 0 1 0 0)">
+    <path d="M-5 {{ upper }}H5V0H-5Z" fill="#104c49" />
+    <path d="M-5 -6H5V-4H-5Z" fill="#a4dfcd" stroke="none" />
+  </g>
+  <g transform="matrix({{ c }} {{ dy }} 0 1 {{ dx | times: 5 }} {{ vy | times: 5 }})">
+    <path d="M10 -54H68V0H58V-44H10Z" fill="url(#leg-face)" />
+    <path d="M11 -52H66V-8" stroke="#89cfc1" stroke-width=".85" opacity=".8" />
+    <path d="M58 -6H68V-4H58Z" fill="#bcf7de" stroke="none" />
+    <path d="M58 -4H68V0H58Z" fill="#103e40" />
+    <circle cx="63" cy="-49" r="1.25" fill="#d4fff5" stroke-width=".7" />
+  </g>
+  <g transform="translate(0 -54) scale(1 .4) rotate({{ include.angle }})">
+    <path d="M10 -5H68V5H10Z" fill="url(#rail-top)" />
+    <path d="M19 -2H56" stroke="#fff" opacity=".65" stroke-width="1.6" />
+    <circle cx="63" cy="0" r="2.5" fill="#225b59" />
+    <path d="M61.6 0h2.8" stroke="#d9fbf6" stroke-width="1" />
+  </g>
+</g>

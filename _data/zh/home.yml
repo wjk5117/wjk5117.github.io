@@ -7,7 +7,7 @@
 "A sensor array rotates over concrete to reveal the steel bars beneath the surface.": "传感器阵列沿混凝土表面旋转，墙内钢筋的轮廓逐渐显现。"
 "An electromagnet below the keyboard activates the K key while the keycap stays still.": "键帽没有动，键盘却在下方电磁铁的作用下记录了一次 K 键输入。"
 "The sensor array reads a pattern of magnets. A ring and an arrow show the robot’s position and heading.": "机器人驶过磁性标记。图中的圆环标出它的位置，箭头表示航向。"
-"Snow obscures the road markings and sign. In this illustration, the dashboard displays “SLOW DOWN” after the car reads a magnetic tag.": "积雪盖住了路面标线和路牌。车上的传感器读到磁性标记后，仪表盘亮起减速提示。"
+"Snow obscures the road markings and sign. The car detects three magnets in sequence along its path. After the third, the dashboard displays “SLOW DOWN”.": "积雪遮住了路面标线和路牌。车辆依次驶过纵向排列的三枚磁体，仪表盘上的黄灯逐一亮起。读到第三枚后，仪表盘显示减速提示。"
 "Read the abstract": "查看中文导读和英文摘要"
 "Open the publication via its DOI": "通过 DOI 查看论文"
 "View the BibTeX citation": "查看 BibTeX 引用"
