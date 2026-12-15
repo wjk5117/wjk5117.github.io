@@ -931,7 +931,7 @@ html[lang="zh-Hans"] :is(.home h1, .home h2, .home-institution, .post h1, .resea
   line-height: 1.35;
 }
 html[lang="zh-Hans"] .home h1 {
-  font-size: clamp(54px, 6.2vw, 80px);
+  font-size: clamp(48px, 5.1vw, 60px);
   line-height: 1.2;
   letter-spacing: 0.015em;
 }
@@ -1003,13 +1003,12 @@ html[lang="zh-Hans"] .post .news th {
     display: none;
   }
   html[lang="zh-Hans"] .home h1 {
-    font-size: clamp(36px, 10.7vw, 55px);
+    font-size: clamp(32px, 9.7vw, 48px);
   }
   html[lang="zh-Hans"] .home-position {
     font-size: 13px;
   }
   html[lang="zh-Hans"] .home h1 span {
-    font-size: 21px;
     margin-top: 5px;
   }
   html[lang="zh-Hans"] .home-updates li {

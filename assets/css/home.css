@@ -40,18 +40,18 @@
 }
 .home h1 {
   display: flex;
-  gap: 22px;
+  gap: clamp(12px, 1.35vw, 17px);
   align-items: baseline;
-  font-size: clamp(62px, 6.8vw, 92px);
+  font-size: clamp(48px, 5.6vw, 68px);
   font-weight: 700;
-  letter-spacing: -0.056em;
-  line-height: 1.06;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
   margin: 0;
 }
 .home h1 span {
   font-weight: 400;
   letter-spacing: 0.05em;
-  font-size: 0.38em;
+  font-size: 0.42em;
   color: var(--quiet);
 }
 .home-intro {
@@ -123,6 +123,12 @@ html[data-theme="dark"] .field-portrait {
   background: var(--global-bg-color);
   border-color: var(--halo-ink);
   outline-color: var(--halo-ink);
+}
+@media (min-width: 761px) {
+  .field-portrait {
+    width: min(100%, 436px);
+    justify-self: center;
+  }
 }
 @media (min-width: 901px) {
   .field-toggle[aria-pressed="false"]:not([hidden]) {
@@ -454,10 +460,6 @@ html[data-theme="dark"] .field-portrait {
   .home-name {
     align-self: end;
   }
-  .home h1 {
-    font-size: clamp(52px, 7vw, 66px);
-    gap: 14px;
-  }
   .home-contact {
     grid-column: 1/-1;
   }
@@ -499,12 +501,12 @@ html[data-theme="dark"] .field-portrait {
     align-self: center;
   }
   .home h1 {
-    font-size: clamp(42px, 8vw, 58px);
+    font-size: clamp(32px, 9.7vw, 48px);
     display: block;
   }
   .home h1 span {
     display: block;
-    font-size: 23px;
+    font-size: 20px;
     margin-top: 10px;
   }
   .field-portrait {
@@ -535,11 +537,7 @@ html[data-theme="dark"] .field-portrait {
     grid-template-columns: minmax(0, 1fr) 38%;
     padding-bottom: 26px;
   }
-  .home h1 {
-    font-size: clamp(35px, 10.8vw, 54px);
-  }
   .home h1 span {
-    font-size: 21px;
     margin-top: 8px;
   }
   .home-position {
