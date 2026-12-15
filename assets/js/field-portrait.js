@@ -2,7 +2,7 @@
 (() => {
   const portrait = document.querySelector(".field-portrait");
   if (!portrait) return;
-  const field = magneticPortrait(portrait);
+  const field = portraitHalo(portrait);
   let visible = !("IntersectionObserver" in window);
 
   function update() {
@@ -21,17 +21,14 @@
   }
   update();
 
-  function magneticPortrait(portrait) {
+  function portraitHalo(portrait) {
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
-    // Work in the plane of a bar magnet, N above S. Its return path is behind the photo.
-    const tilt = -0.42;
-    const cos = Math.cos(tilt),
-      sin = Math.sin(tilt);
     const pointer = { x: 0, y: 0, strength: 0 };
+    const turn = Math.PI * 2;
     let x = 0,
       y = 0,
       influence = 0,
@@ -39,155 +36,90 @@
       animation,
       previous,
       narrow,
-      ink,
-      paper,
-      pole,
-      lines;
-    let momentX = 0,
-      momentY = 0;
-    const core = 38;
+      dark,
+      tint;
 
-    // The 2D external field of a pair of opposite line poles is proportional to
-    // rN / |rN|² - rS / |rS|². Add a soft dipole aligned with the local field
-    // at the cursor. The finite core keeps the field continuous across its center.
-    function field(u, v) {
-      const k = (pole * pole) / Math.max(1, (u * u + (v + pole) ** 2) * (u * u + (v - pole) ** 2));
-      let bx = -2 * u * v * k;
-      let by = (u * u - v * v + pole * pole) * k;
-      if (influence) {
-        const dx = u - x,
-          dy = v - y;
-        const r2 = dx * dx + dy * dy;
-        const projection = 2 * (dx * momentX + dy * momentY);
-        const scale = (influence * core ** 2) / (r2 + core ** 2) ** 2;
-        bx += scale * (dx * projection + (core * core - r2) * momentX);
-        by += scale * (dy * projection + (core * core - r2) * momentY);
-      }
-      const length = Math.sqrt(bx * bx + by * by) || 1;
-      return { x: bx / length, y: by / length };
+    // Project a twisted ribbon onto the portrait plane. Its depth controls
+    // perspective, filament brightness and the radius of the travelling lights.
+    function ribbon(angle, offset) {
+      const twist = angle * 2 - time * 0.32 + 0.55;
+      const radius = 186 + 16 * Math.cos(2 * angle) + 5 * Math.sin(3 * angle + time * 0.32) + offset * 26 * Math.cos(twist);
+      const height = 15 * Math.sin(2 * angle + time * 0.38) + offset * 32 * Math.sin(twist);
+      const pitch = 0.49 + 0.035 * Math.sin(time * 0.47) + influence * y * 0.00056;
+      const roll = -0.39 + 0.05 * Math.sin(time * 0.32) + influence * x * 0.00064;
+      const u = radius * Math.cos(angle);
+      const v = radius * Math.sin(angle);
+      const depth = v * Math.sin(pitch) + height * Math.cos(pitch);
+      const projected = v * Math.cos(pitch) - height * Math.sin(pitch);
+      const scale = 1 / (1 - depth / 2400);
+      const px = (u * Math.cos(roll) - projected * Math.sin(roll)) * scale;
+      const projectedY = (u * Math.sin(roll) + projected * Math.cos(roll)) * scale;
+      // Keep a continuous arc over the crown as the ribbon twists behind the photo.
+      const clearance = 11 * Math.exp(-(px * px) / 12500);
+      const py = projectedY - clearance * Math.max(0, -projectedY / 145);
+      const dx = x - px,
+        dy = y - py;
+      const pull = 0.66 * influence * Math.exp(-(dx * dx + dy * dy) / 12800);
+      const lift = 0.11 + 0.035 * Math.sin(2.6 * time - 3 * angle);
+      const horizontal = px + pull * (dx + px * lift);
+      const vertical = py + pull * (dy + py * lift);
+      return { x: softLimit(horizontal, 218, 239), y: softLimit(vertical, 171, 192), depth };
     }
 
-    // Launch rays at angles giving even spacing across the equator in the
-    // unperturbed field. Trace the combined field with midpoint integration.
-    function trace(span, side) {
-      const step = 2.5;
-      const angle = 2 * Math.atan(span / pole);
-      let u = side * step * Math.sin(angle),
-        v = -pole + step * Math.cos(angle);
-      const path = new Path2D(),
-        samples = [{ x: 0, y: -pole }];
-      path.moveTo(0, -pole);
-      while (samples.length < 360 && u * u + (v - pole) ** 2 > step ** 2) {
-        samples.push({ x: u, y: v });
-        path.lineTo(u, v);
-        const a = field(u, v);
-        const b = field(u + (a.x * step) / 2, v + (a.y * step) / 2);
-        u += step * b.x;
-        v += step * b.y;
-      }
-      path.lineTo(0, pole);
-      samples.push({ x: 0, y: pole });
-      return { path, samples };
+    // Leave space for the bloom even when the pointer reaches the canvas edge.
+    function softLimit(value, start, limit) {
+      const extra = Math.abs(value) - start;
+      if (extra <= 0) return value;
+      return Math.sign(value) * (start + (limit - start) * Math.tanh(extra / (limit - start)));
     }
 
-    function rebuild() {
-      // Couple the cursor magnet to the background field, limiting its
-      // strength near either pole so lines still return to S.
-      const ax = -2 * x * y,
-        ay = x * x - y * y + pole * pole;
-      const magnitude = Math.max(1, Math.hypot(ax, ay));
-      // Taper the probe at the photo and canvas edges to keep each arc in view.
-      const radius = Math.hypot(x, y);
-      const inset = Math.min(250 - Math.abs(x * cos - y * sin), 202 - Math.abs(y * cos + x * sin));
-      const nearestPole = Math.hypot(x, Math.abs(y) - pole);
-      const fade = Math.max(0, Math.min(1, inset / 72, nearestPole / 130, 0.085 + Math.max(0, radius - pole - 5) / 45));
-      const gain = (fade * Math.min(1.28, (2.7 * pole * pole) / magnitude)) / magnitude;
-      momentX = ax * gain;
-      momentY = ay * gain;
-      lines = [];
-      const last = narrow ? 5 : 9;
-      for (const side of [-1, 1]) {
-        for (let i = 0; i <= last; i++) {
-          const f = i / last;
-          const span = (narrow ? 155 : 137) * (1 - f) + 224 * f;
-          lines.push({ ...trace(span, side), side, i, f });
-        }
-      }
-    }
-
-    function circle(u, v, r, alpha, color = ink) {
-      ctx.fillStyle = color;
-      ctx.globalAlpha = alpha;
+    function glint(angle, offset, color) {
+      const p = ribbon(angle, offset);
+      const tail = ribbon(angle - 0.48, offset);
+      const gradient = ctx.createLinearGradient(tail.x, tail.y, p.x, p.y);
+      gradient.addColorStop(0, color + "00");
+      gradient.addColorStop(1, color);
+      const scale = (narrow ? 1.32 : 1) * (1 + p.depth / 500);
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 2.5 * scale;
       ctx.beginPath();
-      ctx.arc(u, v, r, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-    // Fade each pulse as the line slips behind the edge of the portrait.
-    function pulse(samples, phase) {
-      const end = phase * (samples.length - 1);
-      const i = Math.floor(end),
-        frac = end - i;
-      const a = samples[i],
-        b = samples[i + 1];
-      const u = a.x + (b.x - a.x) * frac,
-        v = a.y + (b.y - a.y) * frac;
-      const fade = Math.max(0, Math.min(1, (Math.hypot(u, v) - (narrow ? 144 : 127)) / 13));
-      const size = narrow ? 1.55 : 1;
-      let px = u,
-        py = v;
-      for (let j = 0; j < Math.min(25, i); j += 2) {
-        const q = samples[i - j];
-        ctx.globalAlpha = fade * (1 - j / 25) * 0.9;
-        ctx.lineWidth = (2.9 - j * 0.075) * size;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
+      for (let j = 24; j >= 0; j--) {
+        const q = ribbon(angle - j * 0.02, offset);
         ctx.lineTo(q.x, q.y);
-        ctx.stroke();
-        px = q.x;
-        py = q.y;
       }
-      circle(u, v, 10 * size, fade * 0.085);
-      circle(u, v, 6.25 * size, fade * 0.14);
-      circle(u, v, 3.4 * size, fade);
-      circle(u, v, 1.2 * size, fade * 0.88, paper);
-    }
-    function compassGrid() {
-      const step = narrow ? 31 : 20;
-      for (let u = -220; u <= 220; u += step) {
-        for (let v = -180; v <= 180; v += step) {
-          const r = (u / 251) ** 2 + (v / 208) ** 2;
-          if (r > 1 || u * u + v * v < 129 ** 2) continue;
-          const dir = field(u * cos + v * sin, v * cos - u * sin);
-          const dx = (dir.x * cos - dir.y * sin) * 3.7;
-          const dy = (dir.y * cos + dir.x * sin) * 3.7;
-          ctx.globalAlpha = 0.27 * (1 - r);
-          ctx.lineWidth = narrow ? 1.6 : 1;
-          ctx.beginPath();
-          ctx.moveTo(u - dx, v - dy);
-          ctx.lineTo(u + dx, v + dy);
-          ctx.stroke();
-        }
-      }
+      ctx.stroke();
+      const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 11 * scale);
+      glow.addColorStop(0, "#ffffff");
+      glow.addColorStop(0.16, color);
+      glow.addColorStop(0.32, color + "66");
+      glow.addColorStop(1, color + "00");
+      ctx.fillStyle = glow;
+      ctx.fillRect(p.x - 24 * scale, p.y - 24 * scale, 48 * scale, 48 * scale);
     }
 
     function draw() {
       ctx.setTransform(canvas.width / 500, 0, 0, canvas.height / 404, canvas.width / 2, canvas.height / 2);
       ctx.clearRect(-250, -202, 500, 404);
-      ctx.lineCap = ctx.lineJoin = "round";
-      ctx.strokeStyle = ink;
-      compassGrid();
-      ctx.rotate(tilt);
-      for (const { path, f } of lines) {
-        ctx.lineWidth = narrow ? 2.4 : 1.2;
-        ctx.globalAlpha = 0.6 - 0.39 * f;
-        ctx.stroke(path);
-      }
-      for (const { samples, i, side } of lines) {
-        if (narrow ? i === 2 || i === 4 : i === 2 || i === 5 || i === 8) {
-          pulse(samples, (time / (4.8 + i * 0.15) + i * 0.123 + (side < 0 ? 0.05 : 0.26)) % 1);
+      ctx.lineJoin = ctx.lineCap = "round";
+      const count = narrow ? 8 : 14;
+      ctx.strokeStyle = tint;
+      for (let i = 0; i <= count; i++) {
+        const offset = (2 * i) / count - 1;
+        ctx.beginPath();
+        for (let j = 0; j < 144; j++) {
+          const p = ribbon((turn * j) / 144, offset);
+          ctx.lineTo(p.x, p.y);
         }
+        ctx.closePath();
+        const edge = i === 0 || i === count;
+        ctx.globalAlpha = edge ? 0.47 : i === count / 2 ? 0.65 : 0.12 + 0.09 * Math.cos(offset * 3);
+        ctx.lineWidth = (narrow ? 2.15 : 1.22) * (edge ? 1 : 1.15);
+        ctx.stroke();
       }
       ctx.globalAlpha = 1;
+      glint(0.48 * time - 0.7, 0, dark ? "#94caff" : "#225de9");
+      glint(0.48 * time + 3.52, -1, dark ? "#d2aeff" : "#794cdc");
+      glint(0.48 * time + 1.39, 1, dark ? "#ffe3ae" : "#ee9357");
     }
     function refresh() {
       const width = portrait.clientWidth;
@@ -195,11 +127,10 @@
       narrow = width < 270;
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round((width * scale * 404) / 500);
-      ink = getComputedStyle(portrait).color;
-      paper = getComputedStyle(portrait).getPropertyValue("--global-bg-color").trim();
-      // Place both poles just inside the photo, so the arcs emerge from behind it.
-      pole = narrow ? 127 : 108;
-      rebuild();
+      dark = document.documentElement.dataset.theme === "dark";
+      tint = ctx.createLinearGradient(-184, -100, 169, 116);
+      const colors = dark ? ["#b8bcff", "#659aff", "#c1a3ff", "#ffbaa8"] : ["#7760e4", "#2574ee", "#9662dd", "#f8a25d"];
+      colors.forEach((color, i) => tint.addColorStop(i / 3, color));
       draw();
     }
     function frame(now) {
@@ -209,12 +140,11 @@
       previous = now;
       time += elapsed * 0.001;
       if (influence !== pointer.strength || (influence && Math.abs(x - pointer.x) + Math.abs(y - pointer.y) > 0.2)) {
-        const ease = 1 - Math.exp(-elapsed / 90);
+        const ease = 1 - Math.exp(-elapsed / (pointer.strength ? 64 : 210));
         x += ease * (pointer.x - x);
         y += ease * (pointer.y - y);
         influence += ease * (pointer.strength - influence);
         if (Math.abs(pointer.strength - influence) < 0.002) influence = pointer.strength;
-        rebuild();
       }
       draw();
     }
@@ -231,10 +161,8 @@
     function follow(e) {
       if (!animation || e.target.closest("button")) return;
       const box = canvas.getBoundingClientRect();
-      const u = ((e.clientX - box.left) * 500) / box.width - 250;
-      const v = ((e.clientY - box.top) * 404) / box.height - 202;
-      pointer.x = u * cos + v * sin;
-      pointer.y = v * cos - u * sin;
+      pointer.x = ((e.clientX - box.left) * 500) / box.width - 250;
+      pointer.y = ((e.clientY - box.top) * 404) / box.height - 202;
       if (!influence) {
         x = pointer.x;
         y = pointer.y;

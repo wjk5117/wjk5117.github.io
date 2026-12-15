@@ -1,12 +1,20 @@
 <div class="field-portrait">
   {% comment %}A static version remains visible until the canvas is ready.{% endcomment %}
-  <svg viewBox="-250 -202 500 404" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.15" opacity=".4">
+  <svg viewBox="-250 -202 500 404" aria-hidden="true" fill="none" stroke="url(#portrait-spectrum)" stroke-width="1.6">
     <defs>
-      <path id="field-arcs" d="M0 -108 A111.46 111.46 0 1 1 0 108 M0 -108 A113.64 113.64 0 1 1 0 108 M0 -108 A116.18 116.18 0 1 1 0 108 M0 -108 A119.01 119.01 0 1 1 0 108 M0 -108 A122.08 122.08 0 1 1 0 108 M0 -108 A125.36 125.36 0 1 1 0 108 M0 -108 A128.81 128.81 0 1 1 0 108 M0 -108 A132.4 132.4 0 1 1 0 108 M0 -108 A136.13 136.13 0 1 1 0 108 M0 -108 A139.19 139.19 0 1 1 0 108"/>
+      <linearGradient id="portrait-spectrum" x2="1" y2=".5">
+        <stop stop-color="#8874ef"/>
+        <stop offset=".4" stop-color="#518aff"/>
+        <stop offset=".8" stop-color="#a17aee"/>
+        <stop offset="1" stop-color="#eea26f"/>
+      </linearGradient>
     </defs>
-    <g transform="rotate(-24.06)">
-      <use href="#field-arcs"/>
-      <use href="#field-arcs" transform="scale(-1 1)"/>
+    <g transform="rotate(-22)" opacity=".32">
+      {% for i in (0..6) %}
+        {% assign width = i | times: 7 | plus: 179 %}
+        {% assign height = 167 | minus: i | minus: i | minus: i %}
+        <ellipse rx="{{ width }}" ry="{{ height }}"/>
+      {% endfor %}
     </g>
   </svg>
   <img
