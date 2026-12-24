@@ -1120,7 +1120,7 @@ body:has(.tour-dialog[open]) {
 .chapter-view .chapter > p {
   text-wrap: pretty;
 }
-.research-study:has(.study-intro:not(.tour-moving)) :is(.study-instrument *, .field-filaments use) {
+.research-study:not(:has(.tour-moving)) :is(.study-instrument *, .field-filaments use) {
   animation-play-state: paused;
 }
 .study-text .scan-repeat {

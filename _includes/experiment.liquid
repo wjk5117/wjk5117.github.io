@@ -1,0 +1,32 @@
+{% assign experiment = site.data.experiments[page.cover_scene] %}
+<div class="experiment">
+  <div class="ex-views" role="group" aria-label="Choose a view" hidden>
+    <button type="button" aria-pressed="true" aria-controls="ex-model"><i class="ti ti-cube" aria-hidden="true"></i> Interactive model</button>
+    <button type="button" aria-pressed="false" aria-controls="ex-tour"><i class="ti ti-focus-2" aria-hidden="true"></i> Parts &amp; video</button>
+  </div>
+  <div class="ex-mount">
+    <div id="ex-model" hidden>
+      <div class="ex-display">
+        <canvas role="img" width="900" height="500" aria-label="{{ experiment.description }}"></canvas>
+        <div class="ex-hint" aria-hidden="true"><i class="ti ti-hand-finger"></i>{{ experiment.hint }}</div>
+      </div>
+      <div class="ex-bar">
+        <button type="button" class="ex-play" aria-label="Play animation"><i class="ti ti-player-play-filled" aria-hidden="true"></i></button>
+        <input type="range" min="0" max="1000" step="1" value="0" aria-label="{{ experiment.value }}" aria-describedby="ex-caption">
+        <span class="ex-meter" aria-hidden="true"></span>
+        <button type="button" class="ex-inspect" aria-label="Magnifying glass" aria-pressed="false">
+          <i class="ti ti-zoom-in" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="ex-expand" aria-label="Enlarge model"><i class="ti ti-maximize" aria-hidden="true"></i></button>
+      </div>
+      <div class="ex-choices" role="group" aria-label="{{ experiment.name }}">
+        {% for choice in experiment.modes %}
+          <button type="button" aria-pressed="false"><i class="ti ti-{{ choice[0] }}" aria-hidden="true"></i>{{ choice[1] }}</button>
+        {% endfor %}
+      </div>
+      <div id="ex-caption" role="status"></div>
+    </div>
+  </div>
+  <div id="ex-tour">{% include study-tour.liquid %}</div>
+  <dialog class="ex-wide" aria-label="{{ experiment.name }}"></dialog>
+</div>

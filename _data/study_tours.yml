@@ -1,6 +1,6 @@
 # Coordinates on the 800 × 400 stills. Each callout connects a part to its numbered pin.
 maglens:
-  action: Reveal the rebar
+  action: See real scans
   still: 0.30
   caption: One rotation scans a circle 32 cm across.
   points:
@@ -39,7 +39,7 @@ polaris:
   anchor: method
   source: Magnet orientation · Fig. 6c
 metro:
-  action: Adjust snow cover
+  action: Compare sensors
   still: 1.15
   caption: The dashboard shows a warning after the car passes the third magnet.
   points:

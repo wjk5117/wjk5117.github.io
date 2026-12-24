@@ -377,7 +377,7 @@
   }
   organizeChapters();
 
-  const dialog = study.querySelector("dialog");
+  const dialog = study.querySelector(".study-dialog");
   if (!dialog?.showModal) return;
   const image = dialog.querySelector("img");
   const toggle = dialog.querySelector(".toggle-size");

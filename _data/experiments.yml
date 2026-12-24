@@ -1,0 +1,24 @@
+maglens:
+  name: Rotating scanner
+  modes: [[layers-subtract, Surface], [radar, Scan], [box, Cutaway]]
+  description: A rotating arm with nine sensors traces a circular patch of concrete above three rebars.
+  value: Scanner angle
+  hint: Drag to turn the sensor arm
+dualstrike:
+  name: Hall switch
+  modes: [[hand-finger, Keypress], [wave-sine, Interference], [shield-check, Shielded]]
+  description: Compare the motion of a magnetic switch and the key event reported with and without a local shield.
+  value: Key event timeline
+  hint: Hold to test the switch
+polaris:
+  name: Heading correction
+  modes: [[angle, 30°], [angle, 45°], [angle, 60°]]
+  description: A robot reads two magnetic tags a meter apart and corrects its path from three different starting angles.
+  value: Robot travel
+  hint: Drag to move the robot
+metro:
+  name: Snow cover
+  modes: [[sun, Clear], [cloud-snow, Light snow], [snowflake, Heavy snow]]
+  description: A car reads three magnets along its path to identify a straight-or-right arrow under snow.
+  value: Vehicle travel
+  hint: Drag to move the car

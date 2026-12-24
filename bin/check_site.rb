@@ -168,6 +168,13 @@ catalogue.keys.each_with_index do |route, i|
     errors << "Project order differs on #{path}" unless links.map { |link| link["href"] } == catalogue.keys.map { |key| prefix + key }
     errors << "Incorrect project selected on #{path}" unless page.at_css(".study-switcher [aria-current]")&.[]("href") == path
     errors << "Animation differs from catalogue on #{path}" unless page.at_css(".tour video")&.[]("data-src") == catalogue[route].first
+    experiment = page.at_css("#ex-model")
+    painter = "/assets/js/field-#{page.at_css(".research-study")["data-project"]}.js"
+    errors << "Missing scene on #{path}" unless page.at_css(%(script[src^="#{painter}"])) && experiment&.at_css("canvas[aria-label]")
+    errors << "Incomplete scene controls on #{path}" unless page.css(".ex-choices button").size == 3 && page.css(".ex-views button").size == 2
+    if prefix == "/zh"
+      errors << "Untranslated scene on #{path}" unless experiment&.at_css("canvas")&.[]("aria-label")&.match?(/\p{Han}/)
+    end
     labels = page.css(".tour-parts button")
     pins = page.css(".tour-pins button")
     captions = page.css(".tour figcaption > span")
