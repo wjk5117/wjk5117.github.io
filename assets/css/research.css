@@ -206,7 +206,7 @@
   object-fit: cover;
 }
 .study-split .scan-result {
-  object-position: right center;
+  object-position: center;
   object-fit: contain;
   background: black;
 }

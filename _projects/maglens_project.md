@@ -2,8 +2,9 @@
 og_image: /assets/social/maglens.jpg
 og_image_alt: MagLens, a rotating sensor array imaging steel through concrete
 layout: research-project
-tagline: Imaging steel through concrete
-intro: Nine magnetic sensors on a rotating arm reveal the shape and depth of steel beneath the surface.
+more_label: Scanner components and calibration
+featured_section: hardware
+intro: A handheld scanner maps the shape and depth of steel through concrete.
 paper: /assets/pdf/MagLens_SenSys26.pdf
 demo: https://www.youtube.com/watch?v=kVdnaYOYC8w
 doi: https://doi.org/10.1145/3774906.3802749
@@ -14,7 +15,7 @@ comparison:
   result_alt: The stitched magnetic image reveals three vertical steel bars in the wall.
   caption: Two views of the same wall experiment (Fig. 26c–d).
   context: Wall experiment
-  setup: A 60 × 60 cm test wall with three rebars under 3 cm of concrete.
+  setup: 60 × 60 cm wall · 3 rebars
   results:
     - [0.94, Contour IoU]
     - ["< 3.5 mm", Depth error]
@@ -52,7 +53,7 @@ importance: 0
 category: work
 related_publications: false
 paper_key: wang2026maglens
-credits: "Figures adapted from Wang et al. (SenSys 2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The opening comparison and building wall images use cropped panels from Figures 26 and 27."
+credits: "Figures adapted from Wang et al. (SenSys 2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The interactive comparison and building wall images use cropped panels from Figures 26 and 27."
 ---
 
 <h2 id="overview">Beyond locating a bar</h2>
@@ -63,11 +64,11 @@ Steel retains a weak magnetic field. Its pattern depends on the shape of the obj
 
 <h2 id="hardware">Why rotate nine sensors?</h2>
 
-A full grid of sensors would add weight and draw more power. We placed nine sensors 2 cm apart in a single row. How much of the wall could we cover by moving that row?
+Nine sensors, spaced 2 cm apart, can sweep a larger area by rotating.
 
 {% include maglens-coverage.liquid %}
 
-Rotation comes at a cost. The outer sensors travel farther between readings, and the sensor axes turn with the arm. We correct for orientation and interpolate between the rings before reconstructing an image.
+As the arm turns, sensor axes rotate and the outer sensors travel farther between readings. We correct for orientation and interpolate between rings.
 
 The prototype weighs **922.4 g**. A stepper motor turns a **21.4 × 1.8 cm** board carrying nine RM3100 magneto-inductive sensors. Bluetooth Low Energy streams the readings to a computer.
 

@@ -15,8 +15,8 @@ importance: 2
 category: work
 related_publications: false
 paper_key: wang2024polaris
-tagline: Landmarks a robot can read without a camera
-intro: A pattern of tiny magnets tells a robot which landmark it has reached, where it is relative to the marker, and which way it faces.
+featured_section: recording
+intro: Robots read magnetic landmarks to find their position and heading without a camera.
 paper: /assets/pdf/Polaris_MobiCom24-compressed.pdf
 demo: https://www.youtube.com/watch?v=gdAEeNdMJk0
 code: https://github.com/wjk5117/Polaris
@@ -24,7 +24,7 @@ doi: https://doi.org/10.1145/3636534.3690711
 interactive: research-polaris.liquid
 facts:
   context: Miniature car
-  setup: A three-sensor array reads a 1.6 × 1.6 cm marker with three magnets.
+  setup: 3 sensors · 1.6 cm square tag
   results:
     - [0.58 mm, Mean position error]
     - ["0.997°", Mean heading error]
@@ -59,17 +59,17 @@ Each passive marker, or _fiducial_, carries an identifier and a reference direct
 
 <h2 id="recording">One pass over a magnetic tag</h2>
 
-When the car crosses a tag, different sensors see the same magnets at different distances. The peaks in these traces show how the field changes as the tag passes under the array.
+Replay the same pass across three sensors. Each peak marks a change in the magnetic field.
 
 {% include polaris-trace.liquid %}
 
-The first recording in the public default-tag dataset gives a position error of **1.42 mm**. The **0.58 mm** at the top of this page is the mean from a separate experiment with a miniature car and a three-sensor array.
+This run had **1.42 mm** of position error. The **0.58 mm** mean above comes from a separate miniature car experiment.
 
 <h2 id="method">How a constellation stores an ID</h2>
 
 A disc magnet has a north and a south pole. With the poles on opposite sides of the disc, rotating it changes the direction of the magnetic field. We call this encoding scheme **magnetic orientation-shift keying (MOSK)**.
 
-Try rotating the disc at the top of this page. Each 45° step selects one of eight directions, so a single magnet can represent three bits. Eight magnets in this configuration can carry **24 bits** through orientation alone. The positions of the magnets can encode additional information.
+Each 45° step selects one of eight directions, so a single magnet can represent three bits. Eight magnets in this configuration can carry **24 bits** through orientation alone. The positions of the magnets can encode additional information.
 
 ### Reading a tag in motion
 

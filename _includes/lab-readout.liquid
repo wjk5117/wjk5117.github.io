@@ -1,0 +1,54 @@
+{% case page.cover_scene %}
+  {% when 'maglens' %}
+    <div class="lab-readout lab-plan">
+      <svg viewBox="-7 -7 74 74" fill="none" aria-hidden="true">
+        <rect width="60" height="60" rx="1" stroke="currentColor" opacity=".5"/>
+        <path d="M20 0V60 M30 0V60 M40 0V60" stroke="currentColor" stroke-width="1.4"/>
+        {% for row in (0..2) %}
+          {% for col in (0..2) %}
+            <g transform="translate({{ col | times: 20 | plus: 10 }} {{ row | times: 20 | plus: 10 }})">
+              <circle r="16" stroke="currentColor" stroke-width=".55" stroke-dasharray="1.2 1.2"/>
+              <circle r=".9" fill="currentColor"/>
+              <path d="M0 0 L0 -16 A16 16 0 1 0 16 0Z" fill="currentColor" opacity=".3"/>
+            </g>
+          {% endfor %}
+        {% endfor %}
+      </svg>
+      <div>
+        <strong>3 × 3</strong><span>Scan positions</span>
+        <button type="button" hidden><i class="ti ti-refresh" aria-hidden="true"></i> <span>Animate coverage</span></button>
+      </div>
+    </div>
+  {% when 'dualstrike' %}
+    <div class="lab-readout lab-travel">
+      <div><span>Key travel</span><strong>0%</strong></div>
+      <div class="lab-meter" aria-hidden="true"></div>
+    </div>
+  {% when 'polaris' %}
+    <div class="lab-readout lab-bits">
+      <span>One full turn</span>
+      <div>
+        {% for i in (0..7) -%}
+          <button type="button">{{ i | times: 45 }}°</button>
+        {%- endfor %}
+      </div>
+    </div>
+  {% when 'metro' %}
+    <div class="lab-readout lab-passes">
+      <span>Correct readings in ten passes</span>
+      {% assign readers = 'METRO,Camera' | split: ',' -%}
+      {%- for reader in readers %}
+        <div>
+          <b>{{ reader }}</b>
+          <div aria-hidden="true">
+            {% for i in (1..10) -%}
+              <i></i>
+            {%- endfor %}
+          </div>
+          <strong>
+            {%- if forloop.first %}10{% else %}7{% endif %}/10</strong
+          >
+        </div>
+      {% endfor %}
+    </div>
+{% endcase %}

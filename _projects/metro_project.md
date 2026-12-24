@@ -15,8 +15,9 @@ importance: 3
 category: work
 related_publications: false
 paper_key: wang2023metro
-tagline: Reading road markings through snow
-intro: A vehicle can read an arrow even when snow hides the paint. METRO encodes road markings in passive magnets and reads them with a sensor array under the bumper.
+more_label: Single magnets and complete tags
+featured_section: results
+intro: A car reads magnets in the road even when snow hides the painted arrows.
 paper: /assets/pdf/METRO_SenSys23.pdf
 code: https://github.com/wjk5117/METRO
 doi: https://doi.org/10.1145/3625687.3625809
@@ -50,10 +51,10 @@ materials:
   - [player-play, Bench demo, blob/main/Quick_Demo/README.md, Read a magnet with one array segment and a controller]
 facts:
   context: On-road evaluation
-  setup: Field tests of magnetic lane markings and road symbols on a test vehicle.
+  setup: Lane lines and road symbols
   results:
     - ["> 96%", Overall accuracy]
-    - ["$0.17/m", Estimated marking cost]
+    - ["$0.17/m", Lane line materials (est.)]
     - [1 month, Field deployment]
 sections:
   - [overview, Overview]
@@ -63,7 +64,7 @@ sections:
   - [results, Road tests]
   - [reproduce, Bench demo]
   - [publication, Publication]
-credits: Figures from Wang et al. (SenSys 2023). The opening comparison uses panels G–I from Figure 19. The snow grid pairs all nine panels with Table 3.
+credits: Figures from Wang et al. (SenSys 2023). Both snow comparisons pair the nine panels of Figure 19 with Table 3.
 ---
 
 <h2 id="overview">When the paint disappears</h2>
@@ -118,11 +119,11 @@ Rotating wheels produce a periodic magnetic signal that can obscure the brief pe
 
 <h2 id="results">Road tests and operating limits</h2>
 
-Across our road tests, METRO interpreted more than **96%** of markings correctly. The distance between the reader and the road mattered. To isolate its effect, we raised the reader and measured whether it could detect a single magnet.
+How high can a sensor sit above the road and still detect a single magnet? Drag across the five measured heights.
 
 {% include metro-clearance.liquid %}
 
-At 30 cm, the reader detected 93% of the magnets oriented for lane lines and 87% of those oriented for transverse markings. At 35 cm, both rates dropped sharply.
+At 35 cm, detection fell to **67%** for lane-line magnets and **47%** for transverse markings.
 
 ### Reading a complete tag
 

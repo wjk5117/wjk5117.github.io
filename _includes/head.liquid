@@ -83,6 +83,11 @@
 {% elsif page.layout == 'research-project' or page.permalink == '/projects/' %}
   <link rel="stylesheet" href="{{ '/assets/css/research.css' | relative_url | bust_file_cache }}">
 {% endif %}
+{% if page.layout == 'research-project' %}
+  <link rel="stylesheet" href="{{ '/assets/css/study-tour.css' | relative_url | bust_file_cache }}">
+  <link rel="stylesheet" href="{{ '/assets/css/study-plots.css' | relative_url | bust_file_cache }}">
+  <link rel="stylesheet" href="{{ '/assets/css/study-controls.css' | relative_url | bust_file_cache }}">
+{% endif %}
 <link rel="alternate" type="application/atom+xml" title="Jike Wang · News" href="{{ '/feed.xml' | relative_url }}">
 <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
 

@@ -1,0 +1,48 @@
+{% assign scene = '/assets/research/covers/' | append: page.cover_scene | append: '.mp4' %}
+{% assign still = '/assets/research/tour/' | append: page.cover_scene | append: '.webp' %}
+<figure class="tour" data-still="{{ tour.still }}" aria-label="Explore the animation">
+  <div class="tour-screen">
+    <img src="{{ still | relative_url | bust_file_cache }}" width="800" height="400" alt="{{ page.demo_alt | escape }}" fetchpriority="high">
+    <video
+      class="scene-clip"
+      muted
+      playsinline
+      loop
+      preload="none"
+      tabindex="-1"
+      aria-hidden="true"
+      disablepictureinpicture
+      data-src="{{ scene | relative_url | bust_file_cache }}"
+    ></video>
+    <div class="tour-pins" hidden>
+      {% for point in tour.points %}
+        <svg viewBox="0 0 800 400" aria-hidden="true">
+          <path d="M{{ point[1] }} {{ point[2] }} L{{ point[3] }} {{ point[4] }}" />
+          <circle cx="{{ point[1] }}" cy="{{ point[2] }}" r="6"/>
+        </svg>
+        <button type="button" style="left:{{ point[3] | divided_by: 8.0 }}%;top:{{ point[4] | divided_by: 4.0 }}%" aria-label="{{ point[0] }}">
+          {{ forloop.index }}
+        </button>
+      {% endfor %}
+    </div>
+    <button type="button" class="tour-play" aria-label="Play animation" hidden>
+      <i class="ti ti-player-play-filled" aria-hidden="true"></i>
+      <span aria-hidden="true"></span>
+    </button>
+    <button type="button" class="tour-expand" aria-label="Expand animation" hidden><i class="ti ti-maximize" aria-hidden="true"></i></button>
+    <input type="range" class="tour-time" aria-label="Animation timeline" min="0" max="1000" step="1" value="0" hidden>
+  </div>
+  <div class="tour-parts" role="group" aria-label="Inspect a component" hidden>
+    {% for point in tour.points %}
+      <button type="button" aria-pressed="false">
+        <span aria-hidden="true">{{ forloop.index }}</span>{{ point[0] }}
+      </button>
+    {% endfor %}
+  </div>
+  <figcaption aria-live="polite" aria-atomic="true">
+    <span>{{ tour.caption }}</span>
+    {% for point in tour.points %}
+      <span hidden>{{ point[5] }}</span>
+    {% endfor %}
+  </figcaption>
+</figure>

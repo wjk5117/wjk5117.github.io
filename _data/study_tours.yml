@@ -1,0 +1,53 @@
+# Coordinates on the 800 × 400 stills. Each callout connects a part to its numbered pin.
+maglens:
+  action: Reveal the rebar
+  still: 0.30
+  caption: One rotation scans a circle 32 cm across.
+  points:
+    - [Motor, 398, 85, 265, 65, Three feet hold the frame steady as the motor turns the sensor board.]
+    - [Sensor array, 337, 238, 145, 189, Nine sensors spaced 2 cm apart sample the field at different radii.]
+    - [Rebar, 539, 220, 687, 191, The magnetic field at the surface varies with rebar shape and depth.]
+  lab: What’s inside the wall?
+  note: Nine overlapping scans reveal three vertical bars beneath 3 cm of concrete.
+  link: See the scan plan
+  anchor: wall
+  source: Wall experiment · Fig. 26
+dualstrike:
+  action: Press a key
+  still: 1.25
+  caption: The keyboard registers a K even as the keycap stays still.
+  points:
+    - [Keycap, 373, 63, 195, 64, "In normal use, pressing the keycap moves a small magnet beneath it."]
+    - [Hall sensor, 383, 157, 606, 119, The keyboard estimates key travel from changes in the magnetic field.]
+    - [Coil, 414, 322, 611, 282, The coil represents the external magnetic field source in the experiment.]
+  lab: How does a key sense motion?
+  note: "As the magnet approaches the sensor, the field gets stronger."
+  link: See the shielding tests
+  anchor: defense
+  source: Hall switch · Illustration
+polaris:
+  action: Turn the magnet
+  still: 0.10
+  caption: The robot reads a magnetic tag to estimate its position and heading.
+  points:
+    - [Tag, 697, 138, 589, 57, Magnet positions and orientations encode an ID without a power supply.]
+    - [Sensor array, 265, 254, 105, 154, Front-mounted sensors record changes in the magnetic field as the robot passes.]
+    - [Heading, 139, 335, 335, 350, Three reference magnets define the coordinate system for estimating the robot’s heading.]
+  lab: One magnet, eight symbols
+  note: "Each 45° step changes just one bit, even from 315° to 0°."
+  link: See how tags store an ID
+  anchor: method
+  source: Magnet orientation · Fig. 6c
+metro:
+  action: Adjust snow cover
+  still: 1.15
+  caption: The dashboard shows a warning after the car passes the third magnet.
+  points:
+    - [Road sign, 514, 93, 618, 80, Snow hides the road sign and paint but leaves the magnetic signal detectable.]
+    - [Magnets, 400, 185, 182, 135, Magnet polarity and relative spacing encode the direction of a turn arrow.]
+    - [Dashboard, 400, 348, 583, 322, The slowdown warning illustrates one possible dashboard response.]
+  lab: Can you still see the arrow?
+  note: Compare METRO and camera readings across ten passes per condition at 15 mph.
+  link: Compare all nine conditions
+  anchor: snow
+  source: Simulated snow · Fig. 19

@@ -9,15 +9,27 @@
       </svg>
       <span class="axis-full">100%</span><span class="axis-mid">70%</span><span class="axis-low">40%</span>
       {% for reading in page.clearances %}
-        <span class="clearance-tick" style="left:{{ forloop.index0 | times: 25 }}%">
+        <span class="clearance-tick" style="left:{{ forloop.index0 | times: 25 }}%" data-line="{{ reading[1] }}" data-transverse="{{ reading[2] }}">
           <b>{{ reading[0] }}</b><span class="sr-only"> cm, line {{ reading[1] }}%, transverse {{ reading[2] }}%</span>
           <i class="line-dot" style="top:{{ 100 | minus: reading[1] | times: 100.0 | divided_by: 60 }}%" aria-hidden="true"></i>
           <i class="arrow-dot" style="top:{{ 100 | minus: reading[2] | times: 100.0 | divided_by: 60 }}%" aria-hidden="true"></i>
         </span>
       {% endfor %}
+      <input
+        type="range"
+        class="clearance-probe"
+        aria-label="Ground clearance (cm)"
+        min="0"
+        max="{{ page.clearances.size | minus: 1 }}"
+        value="3"
+        hidden
+      >
     </div>
     <div class="axis-title">Ground clearance (cm)</div>
-    <div class="clearance-key"><span>Line marking</span><span>Transverse marking</span></div>
+    <div class="clearance-key">
+      <span>Line marking<b></b></span>
+      <span>Transverse marking<b></b></span>
+    </div>
   </div>
   <figcaption>
     Fifteen passes per magnet orientation at each height. Values are rounded from

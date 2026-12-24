@@ -161,6 +161,28 @@ catalogue = covers.call(pages["/projects/"].css("a.work-entry"))
 catalogue.keys.each_with_index do |route, i|
   next_route = pages.fetch(route).at_css(".study-next a:last-child")&.[]("href")
   errors << "Unexpected next project on #{route}" unless next_route == catalogue.keys[(i + 1) % catalogue.size]
+  ["", "/zh"].each do |prefix|
+    path = prefix + route
+    page = pages.fetch(path)
+    links = page.css(".study-switcher div a")
+    errors << "Project order differs on #{path}" unless links.map { |link| link["href"] } == catalogue.keys.map { |key| prefix + key }
+    errors << "Incorrect project selected on #{path}" unless page.at_css(".study-switcher [aria-current]")&.[]("href") == path
+    errors << "Animation differs from catalogue on #{path}" unless page.at_css(".tour video")&.[]("data-src") == catalogue[route].first
+    labels = page.css(".tour-parts button")
+    pins = page.css(".tour-pins button")
+    captions = page.css(".tour figcaption > span")
+    errors << "Incomplete animation labels on #{path}" unless labels.size == 3 && pins.size == labels.size && captions.size == labels.size + 1
+    errors << "Missing hands-on figure on #{path}" unless page.at_css("#interactive .study-compare") && page.at_css("#interactive .lab-readout")
+    chapter_id = page.at_css(".study-body")&.[]("data-featured")
+    chapters = page.css(".study-text > h2").map { |heading| "#" + heading["id"].to_s }
+    errors << "Missing featured chapter on #{path}" unless chapters.include?("##{chapter_id}")
+    errors << "Project navigation differs from article on #{path}" unless chapters == page.css(".study-body nav a").map { |link| link["href"] }
+    if prefix == "/zh"
+      (captions + labels + page.css(".lab-guide h2, .lab-guide p, .study-lead, .chapter-heading h2, .chapter-more, .chapter-mode")).each do |node|
+        errors << "Untranslated tour text on #{path}: #{node.text}" unless node.text.match?(/\p{Han}/)
+      end
+    end
+  end
 end
 sharing = ["/projects/", "/publications/", *catalogue.keys].map do |route|
   page = pages.fetch(route)

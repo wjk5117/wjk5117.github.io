@@ -1,27 +1,72 @@
 <figure class="study-compare">
-  <div class="snow-results" aria-live="polite" aria-atomic="true">
-    {% for trial in page.snow_trials %}
-      <div
-        id="trial-{{ trial.photo }}"
-        class="snow-trial"
-        {% unless forloop.first %}
-          hidden
-        {% endunless %}
-      >
-        <img src="{{ '/assets/research/metro/' | append: trial.photo | append: '.jpg' | relative_url }}" alt="{{ trial.alt }}">
-        <div class="snow-score">
-          <div>Arrow accuracy</div>
-          <div>METRO <strong>100%</strong></div>
-          <div>
-            Camera <strong>{{ trial.camera }}%</strong>
+  <div role="group" class="arrow-controls" aria-label="Road marking">
+    {% for arrow in page.arrows %}
+      <button type="button" data-arrow="{{ forloop.index0 }}" aria-pressed="{{ forloop.last }}" aria-controls="snow-comparison">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          {% case forloop.index %}
+            {% when 1 %}<path d="M12 21V3m-6 6 6-6 6 6"/>
+            {% when 2 %}<path d="M17 21v-7q0-6-6-6H4m5-5L4 8l5 5"/>
+            {% when 3 %}<path d="M8 21V3M3 8l5-5 5 5M8 19q0-6 6-6h7m-4-4 4 4-4 4"/>
+          {% endcase %}
+        </svg>
+        <span>{{ arrow.name }}</span>
+      </button>
+    {% endfor %}
+  </div>
+  <div id="snow-comparison" class="snow-results" aria-live="polite" aria-atomic="true">
+    {% for arrow in page.arrows %}
+      {% assign row = forloop.index0 %}
+      {% for trial in page.snow_trials %}
+        {% assign column = forloop.index0 %}
+        {% assign panel = row | times: 3 | plus: column | plus: 1 %}
+        {% assign accuracy = arrow.camera[column] | times: 10 %}
+        <div
+          class="snow-trial"
+          data-arrow="{{ row }}"
+          data-weather="{{ trial.photo }}"
+          data-camera="{{ accuracy }}"
+          {% unless row == 2 and trial.photo == 'light' %}
+            hidden
+          {% endunless %}
+        >
+          {% if row == 2 %}
+            <img src="{{ '/assets/research/metro/' | append: trial.photo | append: '.jpg' | relative_url }}" alt="{{ trial.alt }}" loading="lazy">
+          {% else %}
+            <img
+              src="{{ '/assets/research/metro/trial-' | relative_url }}{{ panel }}.jpg"
+              alt="{{ arrow.name }} arrow, {{ trial.label | downcase }}"
+              loading="lazy"
+            >
+          {% endif %}
+          <div class="snow-score">
+            <div>Arrow accuracy</div>
+            <div>METRO <strong>100%</strong></div>
+            <div>
+              Camera <strong>{{ accuracy }}%</strong>
+            </div>
           </div>
         </div>
-      </div>
+      {% endfor %}
     {% endfor %}
   </div>
   <div role="group" class="snow-controls" aria-label="Simulated snow cover">
     {% for trial in page.snow_trials %}
-      <button type="button" aria-pressed="{{ forloop.first }}" aria-controls="trial-{{ trial.photo }}">{{ trial.label }}</button>
+      <button
+        type="button"
+        data-weather="{{ trial.photo }}"
+        aria-pressed="{% if trial.photo == 'light' %}true{% else %}false{% endif %}"
+        aria-controls="snow-comparison"
+      >
+        {{ trial.label }}
+      </button>
     {% endfor %}
   </div>
   <figcaption>Simulated snow · 10 passes per condition at 15 mph</figcaption>

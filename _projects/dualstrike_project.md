@@ -15,8 +15,9 @@ importance: 1
 category: work
 related_publications: false
 paper_key: chen2026dualstrike
-tagline: Can a keyboard keep a keypress private?
-intro: A Hall-effect keyboard reads the motion of a tiny magnet under each key. We studied what this means for the privacy and integrity of typing.
+more_label: Hardware photos and limitations
+featured_section: defense
+intro: Can a magnetic keyboard register a keypress when nobody touches the key?
 paper: /assets/pdf/DualStrike_NDSS26.pdf
 project_site: https://sites.google.com/view/magkey-anonymous?usp=sharing
 code: https://github.com/blankchenxm/DualStrike
@@ -24,7 +25,7 @@ doi: https://doi.org/10.14722/ndss.2026.230046
 interactive: research-switch.liquid
 facts:
   context: Lab evaluation
-  setup: We evaluated six keyboard models and tested a hardware defense on two of them.
+  setup: Shielding tested on 2 prototypes
   results:
     - [6, Keyboard models]
     - ["99.54%", Best key recognition accuracy]
@@ -42,9 +43,9 @@ credits: The switch and shielding diagrams are schematic illustrations. The hard
 
 <h2 id="overview">What a magnetic switch measures</h2>
 
-Press a key and the magnet in its stem moves closer to a sensor on the circuit board. The sensor measures the changing magnetic field, giving the keyboard a continuous reading of the key’s travel. The user can choose how far a key should move before it registers.
+A Hall sensor tracks the magnet in the key stem. The user can choose how far the key travels before it registers.
 
-That same physical signal raises two security questions. Can someone infer which keys a person pressed? Can a keyboard report a keypress the user never made? We investigated both questions in **DualStrike**, a study of six commercially available Hall-effect keyboard models.
+We tested six Hall-effect keyboard models. Could the magnetic field reveal which key was pressed, or cause the keyboard to report a keypress that never happened?
 
 <h2 id="results">What we found</h2>
 
@@ -64,7 +65,7 @@ A keyboard could send a valid-looking event to the computer even when the user d
 
 <h2 id="defense">Protecting the individual sensors</h2>
 
-We compared a plate covering the back of the keyboard with small shields behind individual Hall sensors. The two prototypes in this experiment were keyboards 4 and 6.
+On keyboards 4 and 6, we compared a full shielding plate with small shields behind each sensor.
 
 {% include dualstrike-defense.liquid %}
 

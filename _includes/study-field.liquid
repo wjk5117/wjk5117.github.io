@@ -1,0 +1,33 @@
+{% comment %}Decorative field lines. The low point sits behind the headline, away from the instrument controls.{% endcomment %}
+<div class="study-field" aria-hidden="true">
+  <svg viewBox="0 0 1600 506" fill="none" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="field-fade">
+        <stop stop-color="currentColor" stop-opacity="0" />
+        <stop offset=".09" stop-color="currentColor" stop-opacity=".32" />
+        <stop offset=".16" stop-color="currentColor" stop-opacity=".05" />
+        <stop offset=".29" stop-color="currentColor" stop-opacity=".03" />
+        <stop offset=".405" stop-color="currentColor" stop-opacity=".48" />
+        <stop offset=".5" stop-color="var(--spectrum)" stop-opacity=".68" />
+        <stop offset=".81" stop-color="var(--spectrum)" stop-opacity=".44" />
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g stroke="url(#field-fade)" stroke-width="0.9">
+      {% for i in (0..27) %}
+        {% assign rise = i | times: 5 %}
+        {% assign fall = i | times: 3 %}
+        <path
+          {% if i == 3 or i == 13 or i == 21 %}id="sweep-{{ i }}"{% endif %}
+          d="M0 {{ 222 | plus: rise }} C205 {{ -100 | plus: rise }} 385 {{ 695 | minus: rise }} 588 {{ 227 | plus: fall }} S870 {{ 50 | plus: rise }} 1030 {{ 280 | minus: fall }} S1330 {{ 625 | minus: rise }} 1600 {{ 120 | plus: rise }}"
+          pathLength="1000"
+        />
+      {% endfor %}
+    </g>
+    <g stroke="currentColor" stroke-linecap="round" stroke-width="1.8" class="field-filaments">
+      <use href="#sweep-3" />
+      <use href="#sweep-13" />
+      <use href="#sweep-21" />
+    </g>
+  </svg>
+</div>

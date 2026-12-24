@@ -1,31 +1,44 @@
 ---
 layout: default
 ---
-<article class="research-study" id="study-top">
-  <a class="project-back" href="{{ '/projects/' | relative_url }}"><i class="ti ti-arrow-left" aria-hidden="true"></i> All projects</a>
+{% assign projects = site.projects | sort: 'importance' %}
+{% assign tour = site.data.study_tours[page.cover_scene] %}
+{% assign compare = page.comparison %}
+<article class="research-study" id="study-top" data-project="{{ page.cover_scene }}">
+  <nav class="study-switcher" aria-label="Research projects">
+    <a class="project-back" href="{{ '/projects/' | relative_url }}"><i class="ti ti-arrow-left" aria-hidden="true"></i> All projects</a>
+    <div>
+      {% for project in projects %}
+        <a
+          href="{{ project.url | relative_url }}"
+          {% if project.url == page.url %}
+            aria-current="page"
+          {% endif %}
+        >
+          {{- project.short_title -}}
+        </a>
+      {% endfor %}
+    </div>
+  </nav>
   <div class="study-intro">
+    {% include study-field.liquid %}
     <header>
       <div class="study-venue">{{ page.venue }}</div>
       <h1>{{ page.short_title }}</h1>
-      <p class="study-tagline">{{ page.tagline }}</p>
       <p class="study-lead">{{ page.intro }}</p>
-      <div class="study-links{% if page.code %} with-code{% endif %}">
+      <div class="study-links">
+        <a href="#interactive" class="lab-shortcut watch"
+          ><i class="ti ti-hand-finger" aria-hidden="true"></i>{{ tour.action }}
+          <i class="ti ti-arrow-down" aria-hidden="true"></i
+        ></a>
+        <a href="{{ page.paper | relative_url }}"><i class="ti ti-file-text" aria-hidden="true"></i> Paper</a>
+      </div>
+      <div class="study-tools">
         {% if page.demo -%}
-          <a href="{{ page.demo }}" class="watch"
-            ><i class="ti ti-player-play-filled"></i>
-            {% if page.code %}Demo{% else %}Watch demo{% endif -%}
-          </a>
+          <a href="{{ page.demo }}"><i class="ti ti-player-play-filled" aria-hidden="true"></i> Demo</a>
         {% elsif page.project_site -%}
-          <a href="{{ page.project_site }}" class="watch"><i class="ti ti-world"></i> Project site</a>
+          <a href="{{ page.project_site }}"><i class="ti ti-world" aria-hidden="true"></i> Project site</a>
         {%- endif %}
-        <a
-          href="{{ page.paper | relative_url }}"
-          {% unless page.demo or page.project_site %}
-            class="watch"
-          {% endunless %}
-        >
-          <i class="ti ti-file-text"></i> Paper{% unless page.code and page.project_site %} (PDF){% endunless %}
-        </a>
         {% if page.code -%}
           <a href="{{ page.code }}"><i class="ti ti-brand-github"></i> Code</a>
         {%- endif %}
@@ -34,12 +47,43 @@ layout: default
         {%- endif %}
       </div>
     </header>
+    {% include study-tour.liquid %}
+  </div>
+  {% assign facts = page.facts | default: compare %}
+  {% if facts.results %}
+    <section class="study-facts" aria-label="{{ facts.context }}">
+      <div class="study-sample">
+        {% include study-instrument.liquid %}
+        <div>
+          <strong>{{ facts.context }}</strong>
+          <p>{{ facts.setup }}</p>
+        </div>
+      </div>
+      {% for metric in facts.results %}
+        <div>
+          <strong>{{ metric[0] | escape }}</strong>
+          <p>{{ metric[1] }}</p>
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+  <section class="study-lab" id="interactive" aria-labelledby="lab-title">
+    <div class="lab-guide">
+      <span class="lab-credit">{{ tour.source }}</span>
+      <h2 id="lab-title">{{ tour.lab }}</h2>
+      <p>{{ tour.note }}</p>
+      {% include lab-readout.liquid %}
+      <a href="#{{ tour.anchor }}">
+        {{- tour.link }}
+        <i class="ti ti-arrow-down" aria-hidden="true"></i
+      ></a>
+    </div>
     {% if page.comparison %}
-      {% assign compare = page.comparison %}
       <figure class="study-compare">
         <div class="study-split">
-          <img class="scan-result" src="{{ compare.result | relative_url }}" alt="{{ compare.result_alt | escape }}">
-          <img class="scan-photo" src="{{ compare.photo | relative_url }}" alt="{{ compare.photo_alt | escape }}" fetchpriority="high">
+          <img class="scan-result" loading="lazy" src="{{ compare.result | relative_url }}" alt="{{ compare.result_alt | escape }}">
+          <img class="scan-photo" src="{{ compare.photo | relative_url }}" alt="{{ compare.photo_alt | escape }}" loading="lazy">
+          {% include lab-sweep.liquid %}
           <span class="study-handle" aria-hidden="true"><i class="ti ti-arrows-horizontal"></i></span>
           <input type="range" min="0" max="100" value="52" aria-label="Compare scanning photo and reconstruction" aria-describedby="split-hint">
         </div>
@@ -51,28 +95,26 @@ layout: default
         <figcaption class="sr-only">{{ compare.caption }}</figcaption>
       </figure>
     {% elsif page.interactive %}
+      <!-- prettier-ignore -->
       {% include {{ page.interactive }} %}
     {% endif %}
-  </div>
-  {% assign facts = page.facts | default: compare %}
-  {% if facts.results %}
-    <section class="study-facts" aria-label="{{ facts.context }}">
-      <div>
-        <strong>{{ facts.context }}</strong>
-        <p>{{ facts.setup }}</p>
-      </div>
-      {% for metric in facts.results %}
-        <div>
-          <strong>{{ metric[0] | escape }}</strong>
-          <p>{{ metric[1] }}</p>
-        </div>
-      {% endfor %}
-    </section>
-  {% endif %}
-  <div class="study-body">
+  </section>
+  <div class="study-body" data-featured="{{ page.featured_section }}">
+    {% if page.more_label -%}
+      <span class="chapter-more" hidden>{{ page.more_label }}</span>
+    {%- endif %}
+    <div class="chapter-heading" hidden>
+      <h2>Inside {{ page.short_title }}</h2>
+      <button type="button" class="chapter-mode" aria-pressed="false">
+        <i class="ti ti-align-left" aria-hidden="true"></i> <span>Show all sections</span>
+      </button>
+    </div>
     <nav aria-label="On this page">
       {% for section in page.sections -%}
-        <a href="#{{ section[0] }}">{{ section[1] }}</a>
+        <a href="#{{ section[0] }}"
+          ><span aria-hidden="true">{{ forloop.index | prepend: '0' }}</span>{{ section[1] -}}
+          <i class="ti ti-chevron-right" aria-hidden="true"></i
+        ></a>
       {%- endfor %}
     </nav>
     <div class="study-text">
@@ -90,7 +132,6 @@ layout: default
       {% endif %}
     </div>
   </div>
-  {% assign projects = site.projects | sort: 'importance' %}
   {% for item in projects %}
     {% if item.url == page.url %}
       {% assign index = forloop.index | modulo: projects.size %}
@@ -117,4 +158,6 @@ layout: default
     <p></p>
   </dialog>
 </article>
+<script src="{{ '/assets/js/study-tour.js' | relative_url | bust_file_cache }}" defer></script>
+<script src="{{ '/assets/js/study-plots.js' | relative_url | bust_file_cache }}" defer></script>
 <script src="{{ '/assets/js/research.js' | relative_url | bust_file_cache }}" defer></script>

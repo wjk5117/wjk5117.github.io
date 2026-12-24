@@ -3,7 +3,7 @@
     {% for strategy in page.shielding %}
       <div>
         <strong>{{ strategy[0] }}</strong>
-        <svg viewBox="0 0 300 158" fill="none" aria-hidden="true">
+        <svg viewBox="0 -35 300 193" fill="none" aria-hidden="true">
           <g transform="matrix(1 0.18 -0.44 0.8 57 9)" stroke-linejoin="round">
             <rect y="10" width="231" height="114" rx="9" fill="#062d2c"/>
             <rect y="5" width="231" height="114" rx="9" fill="#287369" stroke="#123d39"/>
@@ -16,19 +16,24 @@
                   <rect x="-9" y="-9" width="18" height="18" rx="3" stroke="#a5d6c6" stroke-width=".65"/>
                   <rect x="-5" y="-5" width="10" height="10" rx="2" fill="#092a27"/>
                   {% if strategy[1] == 'local' %}
-                    <rect x="-5" y="-5" width="10" height="10" rx="2" fill="#ffca81" stroke="#fff0cb"/>
+                    <rect x="-5" y="-5" width="10" height="10" rx="2" class="protective-layer" fill="#ffca81" stroke="#fff0cb"/>
                   {% endif %}
                 </g>
               {% endfor %}
             {% endfor %}
             {% if strategy[1] == 'plate' %}
-              <rect width="231" height="114" rx="9" y="-5" fill="#efae60" fill-opacity=".73" stroke="#ffe1ae" stroke-width="2"/>
+              <rect class="protective-layer" width="231" height="114" rx="9" y="-5" fill="#efae60" fill-opacity=".73" stroke="#ffe1ae" stroke-width="2"/>
             {% endif %}
           </g>
         </svg>
         <span>{{ strategy[2] }}</span>
       </div>
     {% endfor %}
+  </div>
+  <div class="shield-controls">
+    <button class="figure-action shield-reveal" type="button" aria-pressed="false" hidden>
+      <i class="ti ti-stack-2" aria-hidden="true"></i> <span>Lift shields</span>
+    </button>
   </div>
   <div class="defense-result">
     <strong>0%</strong><span>Unintended input with individual shields on both prototypes across all tested settings.</span>

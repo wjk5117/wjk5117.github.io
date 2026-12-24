@@ -27,7 +27,7 @@
         <path d="M156 240 193 223 230 240 193 258Z" fill="#374c51" stroke="#152d34"/>
         <ellipse cx="193" cy="240" rx="9" ry="4.5" fill="#ffdb78"/>
         <path d="M171 138V230M215 138V230" stroke="#925844" stroke-dasharray="3 5"/>
-        <g class="switch-key" transform="translate(0 23)">
+        <g class="switch-key" transform="translate(0 8)">
           <path d="M169 75H217V129H169Z" fill="#774735"/>
           <path d="M164 109H222V147a29 12 0 0 1-58 0Z" fill="#547dab"/>
           <path d="M164 109H222V128a29 12 0 0 1-58 0Z" fill="#cd4427"/>
@@ -36,7 +36,7 @@
           <path d="M88 65 105 32 193 2 281 32 298 65 193 116Z" fill="#d8532e"/>
           <path d="M281 32 298 65 193 116V74Z" fill="#ae391d"/>
           <path d="M105 32 193 2 281 32 193 74Z" fill="#fd8452"/>
-          <path d="M170 32 193 21 216 32 193 43Z" fill="#fff4de"/>
+          <path d="M0 0V25 M21 0L1 14 M10 8L22 25" transform="matrix(1.26 .54 -1.26 .54 195 21)" fill="none" stroke="#fff4de" stroke-width="5"/>
           <g stroke="#995735" fill="none">
             <path d="M276 47H350M220 132H350"/>
           </g>
@@ -52,8 +52,8 @@
   </div>
   <div class="model-controls">
     <button type="button" data-travel="0">Released</button>
-    <input type="range" class="switch-travel" min="0" max="100" value="30" aria-label="Key travel" aria-describedby="switch-hint">
+    <input type="range" class="switch-travel" min="0" max="100" value="0" aria-label="Key travel" aria-describedby="switch-hint">
     <button type="button" data-travel="100">Pressed</button>
   </div>
-  <figcaption id="switch-hint">Drag to see how a Hall-effect switch senses motion.</figcaption>
+  <figcaption id="switch-hint">Hold the keycap or drag the slider.</figcaption>
 </figure>

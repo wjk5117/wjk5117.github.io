@@ -1,0 +1,28 @@
+{% comment %}Illustrate the coverage in Fig. 26b over the published composite, not raw per-scan data.{% endcomment %}
+<div class="wall-replay" hidden aria-hidden="true">
+  <svg viewBox="0 0 60 60" fill="none">
+    <defs>
+      <mask id="wall-coverage" maskUnits="userSpaceOnUse" x="0" y="0" width="60" height="60">
+        {% for row in (0..2) %}
+          {% for col in (0..2) %}
+            <circle cx="{{ col | times: 20 | plus: 10 }}" cy="{{ row | times: 20 | plus: 10 }}" r="16" fill="white"/>
+          {% endfor %}
+        {% endfor %}
+      </mask>
+      <pattern id="wall-dots" width="2" height="2" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r=".09" fill="#90e5d1" opacity=".7"/>
+      </pattern>
+    </defs>
+    <rect width="60" height="60" fill="url(#wall-dots)"/>
+    <image href="{{ compare.result | relative_url }}" width="60" height="60" preserveAspectRatio="none" mask="url(#wall-coverage)"/>
+    <g class="wall-probe" stroke="#7effde" stroke-width=".2">
+      <circle r="16" stroke-dasharray=".45 .5"/>
+      <g class="wall-arm">
+        <path d="M0 0V-16" stroke-width=".36"/>
+        <path d="M0 0V-16A16 16 0 0 0 -11.31 -11.31Z" fill="#62ffda" opacity=".25" stroke="none"/>
+        {% for sensor in (0..8) %}<circle cy="{{ sensor | times: -2 }}" r=".28" fill="#ffdf7f" stroke="none"/>{% endfor %}
+      </g>
+    </g>
+  </svg>
+  <span>Coverage illustration <b></b></span>
+</div>
