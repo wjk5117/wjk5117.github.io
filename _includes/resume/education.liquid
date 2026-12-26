@@ -8,11 +8,11 @@
         {% assign date = start_date | append: ' – ' | append: end_date %}
         {% include resume/date.liquid date=date location=content.location %}
         <div>
-          <h4 class="title font-weight-bold" data-toc-skip>
+          <h3 class="title font-weight-bold" data-toc-skip>
             {% include resume/link.liquid url=content.url text=content.studyType %}
-          </h4>
+            <span class="cv-area">{{ content.area }}</span>
+          </h3>
           <p>{{ content.institution }}</p>
-          <p class="cv-note">{{ content.area }}</p>
           <ul class="items">
             {% if content.summary and content.summary != '' %}
               <li>

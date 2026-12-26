@@ -292,11 +292,11 @@ body:has(.ex-wide[open]) {
     left: 14px;
     transform: none;
   }
-  .study-intro:has(.ex-views:not([hidden])) {
+  .study-intro:has(.experiment) {
     padding-top: 0;
     padding-bottom: 69px;
   }
-  .study-switcher:has(~ .study-intro .ex-views:not([hidden])) {
+  .study-switcher:has(~ .study-intro .experiment) {
     margin-bottom: 10px;
   }
   .study-intro .ex-mount #ex-caption {
@@ -315,7 +315,7 @@ body:has(.ex-wide[open]) {
   .ex-choices {
     border-radius: 0;
   }
-  .study-intro:has(.ex-views:not([hidden])) header {
+  .study-intro:has(.experiment) header {
     padding-bottom: 10px;
   }
 }
@@ -423,5 +423,39 @@ body:has(.ex-wide[open]) {
   }
   .experiment #ex-tour[hidden] {
     display: block !important;
+  }
+}
+
+/* Reserve the final footprint for the model and controls while scripts load.
+   Place the accessible, functional video fallback in the very same grid cell. */
+.experiment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.experiment > .ex-head {
+  grid-row: 1;
+}
+.experiment > .ex-mount,
+.experiment > #ex-tour {
+  grid-area: 2/1;
+}
+.experiment > #ex-tour {
+  align-self: center;
+}
+@media (scripting: enabled) {
+  .experiment:has(.ex-views[hidden]) .ex-views[hidden] {
+    display: flex !important;
+    visibility: hidden;
+  }
+  .experiment:has(.ex-views[hidden]) .ex-mount #ex-model[hidden] {
+    display: block !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@media (max-width: 899px) {
+  .ex-mount #ex-caption {
+    min-height: calc(2.76em + 23px);
   }
 }

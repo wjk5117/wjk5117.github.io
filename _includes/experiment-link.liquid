@@ -1,0 +1,55 @@
+{% assign scene = include.project.cover_scene %}
+{% assign sample = site.data.quick_demos[scene] | first %}
+{% if sample %}
+  <a class="work-demo" href="{{ include.project.url | relative_url }}#{{ sample[0] }}">
+    <svg
+      aria-hidden="true"
+      width="42"
+      height="32"
+      viewBox="0 0 42 32"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="1.7"
+    >
+      {% case scene %}
+        {% when 'maglens' %}
+          {% comment %}The two diameter series at the centre of the bar. Faint line shows the reconstructed diameter.{% endcomment %}
+          {% assign readings = site.data.maglens_corrosion.measurements %}
+          <path d="M3 4V28H39" opacity=".3"/>
+          <polyline opacity=".5" stroke-dasharray="2 3" points="{% for r in readings %}{{ forloop.index0 | times: 8 | plus: 6 }},{{ r.image[1] | times: -2.5 | plus: 36 }} {% endfor %}"/>
+          <polyline points="{% for r in readings %}{{ forloop.index0 | times: 8 | plus: 6 }},{{ r.caliper[1] | times: -2.5 | plus: 36 }} {% endfor %}"/>
+          {% for r in readings %}
+            <circle cx="{{ forloop.index0 | times: 8 | plus: 6 }}" cy="{{ r.caliper[1] | times: -2.5 | plus: 36 }}" r="2.3" stroke="none" fill="currentColor" class="demo-symbol" style="--i:{{ forloop.index0 }}"/>
+          {% endfor %}
+        {% when 'dualstrike' %}
+          <path d="M2 23H40M4 26H38" opacity=".5"/>
+          {% for i in (0..2) %}
+            <g transform="translate({{ i | times: 13 | plus: 8 }} 0)">
+              <rect x="-3" y="16" width="6" height="4" rx="1" fill="currentColor" stroke="none"/>
+              <path class="demo-shield" style="--i:{{ i }}" d="M-5 17V12Q-5 10 -3 10H3Q5 10 5 12V17"/>
+            </g>
+          {% endfor %}
+        {% when 'polaris' %}
+          <g transform="translate(21 25)">
+            <path d="M-18 0A18 18 0 0 1 18 0" opacity=".32"/>
+            {% for route in site.data.polaris_headings %}
+              <path d="M-18 0H-15" transform="rotate({{ route.angle }})"/>
+            {% endfor %}
+            <g class="demo-heading">
+              <path d="M0 0L11-11M6-11H11V-6"/>
+              <circle r="3.5" fill="currentColor" stroke="none"/>
+            </g>
+          </g>
+        {% when 'metro' %}
+          <path d="M2 28L6 4M18 28L14 4" opacity=".5"/>
+          {% for i in (0..2) %}
+            <circle class="demo-symbol" style="--i:{{ i }}" cx="10" cy="{{ i | times: -9 | plus: 25 }}" r="2.4" fill="currentColor" stroke="none"/>
+          {% endfor %}
+          <path d="M26 27V5M21 10L26 5L31 10M26 22L32 16H40L36 12M40 16L36 20"/>
+      {% endcase %}
+    </svg>
+    <span>{{ sample[1] }}</span><i class="ti ti-arrow-right" aria-hidden="true"></i>
+  </a>
+{% endif %}

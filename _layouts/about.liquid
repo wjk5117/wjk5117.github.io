@@ -16,11 +16,17 @@ layout: default
           {{- page.institution }}
           <i class="ti ti-arrow-up-right" aria-hidden="true"></i
         ></a>
-        <p>{{ page.intro }}</p>
+        {{ page.intro | markdownify }}
       </div>
       {% assign contacts = site.data.socials %}
       <div class="home-contact">
-        <a class="home-email" href="mailto:{{ contacts.email }}"> <i class="ti ti-mail" aria-hidden="true"></i> {{ contacts.email }} </a>
+        <div class="home-mail">
+          <a class="home-email" href="mailto:{{ contacts.email }}"> <i class="ti ti-mail" aria-hidden="true"></i> {{ contacts.email }} </a>
+          <button type="button" class="mail-copy" hidden title="Copy email address" aria-label="Copy email address">
+            <i class="ti ti-copy" aria-hidden="true"></i>
+          </button>
+          <span class="mail-status" role="status"></span>
+        </div>
         <a class="home-scholar" href="https://scholar.google.com/citations?user={{ contacts.scholar_userid }}">
           <i class="ti ti-school" aria-hidden="true"></i> Google Scholar
         </a>
@@ -42,7 +48,10 @@ layout: default
   <section class="home-section" aria-labelledby="projects">
     <div class="home-heading">
       <h2 id="projects">Research projects</h2>
-      <a href="{{ '/projects/' | relative_url }}">All projects <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+      <div class="home-paths">
+        <a href="{{ '/projects/experiments/' | relative_url }}"><i class="ti ti-hand-click" aria-hidden="true"></i> Interactive demos</a>
+        <a href="{{ '/projects/' | relative_url }}">All projects <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+      </div>
     </div>
     <div class="home-projects">
       {% assign projects = site.projects | where: 'category', 'work' | sort: 'importance' %}
@@ -69,7 +78,10 @@ layout: default
         <a href="{{ '/cv/' | relative_url }}">View CV <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
       </div>
       {{ content }}
-      <p class="home-office"><i class="ti ti-map-pin" aria-hidden="true"></i> {{ page.profile.office }}</p>
+      <div class="home-office">
+        <span><i class="ti ti-map-pin" aria-hidden="true"></i> {{ page.profile.office }}</span>
+        <time title="Local time in Singapore" hidden></time>
+      </div>
     </section>
 
     {% if page.announcements.enabled %}
@@ -99,10 +111,16 @@ layout: default
     <section class="home-section" aria-labelledby="papers">
       <div class="home-heading">
         <h2 id="papers">Selected publications</h2>
-        <a href="{{ '/publications/' | relative_url }}">All publications <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        <div class="home-paths">
+          <a class="home-gallery" href="{{ '/publications/' | relative_url }}?view=gallery"
+            ><i class="ti ti-cube" aria-hidden="true"></i> 3D gallery</a
+          >
+          <a href="{{ '/publications/' | relative_url }}">All publications <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        </div>
       </div>
       {% include selected_papers.liquid %}
     </section>
   {% endif %}
 </article>
+<script defer src="{{ '/assets/js/contact.js' | relative_url | bust_file_cache }}"></script>
 <script defer src="{{ '/assets/js/field-portrait.js' | relative_url | bust_file_cache }}"></script>

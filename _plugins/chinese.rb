@@ -35,6 +35,9 @@ module Jekyll
       @pages = data.fetch("pages")
       @papers = data.fetch("papers")
       @catalog = data.reject { |key, _| %w[pages papers].include?(key) }.values.reduce({}, :merge)
+      site.data.fetch("quick_demos").each_value do |examples|
+        examples.each { |_, english, chinese| @catalog[english] = chinese }
+      end
       @origin = site.config.fetch("url") + site.config["baseurl"].to_s
       @footer = site.time.strftime("© %Y 王纪科 · 更新于 %Y 年 %-m 月 %-d 日")
     end
@@ -49,8 +52,7 @@ module Jekyll
       localize_papers
       keep_measurements_together
       localize_links
-      @doc.at_css("footer .container").content = @footer
-      @doc.at_css("ninja-keys")&.add_child('<div class="search-shortcuts" slot="footer">↑ ↓ 选择　 Enter 打开　 Esc 关闭</div>')
+      @doc.at_css("footer .footer-date").content = @footer
       @doc.to_html
     end
 
@@ -61,11 +63,15 @@ module Jekyll
       title = "#{meta.fetch("title")} | 王纪科（Jike Wang）"
       @doc.at_css("title").content = title
       @doc.at_css('link[rel="canonical"]')["href"] = @origin + "/zh" + @url
+      # Each social card has its own short copy. Keep Person.image as the portrait.
+      card = @doc.at_css('meta[property="og:image"]')&.[]("content")
+      chinese_card = card&.sub(%r{/assets/social/([^/]+)\z}, '/assets/social/zh-\1')
       @doc.css("meta").each do |tag|
         case tag["property"] || tag["name"]
         when "og:url" then tag["content"] = @origin + "/zh" + @url
         when "og:title", "twitter:title" then tag["content"] = title
         when "description", "og:description", "twitter:description" then tag["content"] = meta.fetch("description")
+        when "og:image", "twitter:image" then tag["content"] = chinese_card
         when "og:image:alt", "twitter:image:alt" then tag["content"] = title
         when "og:locale" then tag["content"] = "zh_CN"
         when "og:locale:alternate" then tag["content"] = "en_US"
@@ -78,6 +84,7 @@ module Jekyll
         data["url"] = @origin + "/zh" + @url
         data["inLanguage"] = "zh-Hans"
         data["name"] = title
+        data["image"] = chinese_card if data["image"] && chinese_card
         script.content = JSON.generate(data).gsub("<", '\u003c')
       end
     end
@@ -106,13 +113,14 @@ module Jekyll
       when /\A\+ (\d+) more authors?/ then "另有 #{$1} 位作者"
       when /\A[A-Z][a-z]{2} \d{2}, \d{4}\z/ then Date.strptime(text, "%b %d, %Y").strftime("%Y 年 %-m 月 %-d 日")
       when /\A[A-Z][a-z]{2} \d{4}\z/ then Date.strptime(text, "%b %Y").strftime("%Y 年 %-m 月")
+      when /\A(\d+) h\z/ then "#{$1} 小时"
       when /\AUpdated (\w+ \d{4})\z/ then Date.strptime($1, "%B %Y").strftime("更新于 %Y 年 %-m 月")
       when /\A(\d{4}\.\d{2}) – Present\z/ then "#{$1} 至今"
       end
     end
 
     def localize_text
-      @doc.css(".home-bio > p, .home-updates li p, .news td, .study-text > p, .study-text > ol > li, .study-text > ul > li").each do |node|
+      @doc.css(".home-intro p, .home-bio > p, .home-updates li p, .news .news-text, .study-text > p, .study-text > ol > li, .study-text > ul > li").each do |node|
         next unless node.at_css("strong, em, a, code")
 
         chinese = @catalog[node.text.split.join(" ")]
@@ -135,7 +143,10 @@ module Jekyll
         text = node.text.sub(/\S.*\S|\S/m) { translation }
         node.content = text.sub(/\A\s+(?=[，、（])/, "").sub(/、\s+\z/, "、")
       end
-      @doc.css(".home-name h1, .cv-profile h4").each do |heading|
+      @doc.css(".news-item time").each do |day|
+        day.content = Date.iso8601(day["datetime"]).strftime("%-m 月 %-d 日")
+      end
+      @doc.css(".home-name h1, .cv-profile h2").each do |heading|
         heading.inner_html = '王纪科 <span lang="en">Jike Wang</span>'
       end
       brand = @doc.at_css(".navbar-brand")
@@ -148,7 +159,7 @@ module Jekyll
     def localize_cv
       @doc.css(".cv-pdf").each { |link| link.children.last.content = " 英文 PDF" }
       # Keep formal paper and talk titles. Use the shorter project names in the project list.
-      @doc.css("#projects + div h4 a").each do |link|
+      @doc.css("#projects + div h3 a").each do |link|
         title = @pages.dig(link["href"], "title")
         link.content = title if title
       end

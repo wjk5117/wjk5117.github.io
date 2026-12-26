@@ -9,9 +9,9 @@ if (searchTheme === "dark") {
 
 const openSearchModal = () => {
   // collapse navbarNav if expanded on mobile
-  const $navbarNav = $("#navbarNav");
-  if ($navbarNav.hasClass("show")) {
-    $navbarNav.collapse("hide");
-  }
+  const toggle = document.querySelector('[aria-controls="navbarNav"]');
+  if (toggle?.getAttribute("aria-expanded") === "true") toggle.click();
   ninjaKeys.open();
 };
+
+document.getElementById("search-toggle")?.addEventListener("click", openSearchModal);

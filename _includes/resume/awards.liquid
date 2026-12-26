@@ -5,9 +5,9 @@
         {% assign date = content.date | replace: '-', '.' %}
         {% include resume/date.liquid date=date %}
         <div>
-          <h4 class="title font-weight-bold" data-toc-skip>
+          <h3 class="title font-weight-bold" data-toc-skip>
             {% include resume/link.liquid url=content.url text=content.title %}
-          </h4>
+          </h3>
           <p>{{ content.awarder }}</p>
           {% if content.summary != blank %}
             <p class="mb-0">{{ content.summary }}</p>

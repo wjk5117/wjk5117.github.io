@@ -20,6 +20,7 @@ layout: default
       {% endfor %}
     </div>
   </nav>
+  <p class="static-note" hidden>Static view. Enable JavaScript to try the interactive figures.</p>
   <div class="study-intro">
     {% include study-field.liquid %}
     <header>
@@ -61,15 +62,28 @@ layout: default
       </div>
       {% for metric in facts.results %}
         <div>
-          <strong>{{ metric[0] | escape }}</strong>
-          <p>{{ metric[1] }}</p>
+          <a class="fact-link" href="#{{ metric[2] }}">
+            <strong>{{ metric[0] | escape }}</strong>
+            <p>
+              {{ metric[1] }}
+              <i class="ti ti-arrow-down-right" aria-hidden="true"></i>
+            </p>
+          </a>
         </div>
       {% endfor %}
     </section>
   {% endif %}
   <section class="study-lab" id="interactive" aria-labelledby="lab-title">
     <div class="lab-guide">
-      <span class="lab-credit">{{ tour.source }}</span>
+      <div class="lab-byline">
+        <span class="lab-credit">{{ tour.source }}</span>
+        <div class="lab-actions">
+          <button class="lab-share" type="button" hidden title="Copy link with current settings" aria-label="Copy link with current settings">
+            <i class="ti ti-link" aria-hidden="true"></i>
+          </button>
+          <span class="share-feedback" role="status"></span>
+        </div>
+      </div>
       <h2 id="lab-title">{{ tour.lab }}</h2>
       <p>{{ tour.note }}</p>
       {% include lab-readout.liquid %}
@@ -77,6 +91,13 @@ layout: default
         {{- tour.link }}
         <i class="ti ti-arrow-down" aria-hidden="true"></i
       ></a>
+      {% if page.cover_scene == 'maglens' %}
+        <a class="lab-deeper" href="#corrosion">Track corrosion <i class="ti ti-arrow-down" aria-hidden="true"></i></a>
+      {% elsif page.cover_scene == 'polaris' %}
+        <a class="lab-deeper" href="#headings">Change direction <i class="ti ti-arrow-down" aria-hidden="true"></i></a>
+      {% elsif page.cover_scene == 'metro' %}
+        <a class="lab-deeper" href="#decoder">Try a magnetic tag <i class="ti ti-arrow-down" aria-hidden="true"></i></a>
+      {% endif %}
     </div>
     {% if page.comparison %}
       <figure class="study-compare">
@@ -105,17 +126,32 @@ layout: default
     {%- endif %}
     <div class="chapter-heading" hidden>
       <h2>Inside {{ page.short_title }}</h2>
+      <div class="chapter-actions">
+        <button class="chapter-share" type="button" hidden title="Copy section link and figure settings" aria-label="Copy section link">
+          <i class="ti ti-link" aria-hidden="true"></i>
+        </button>
+        <span class="share-feedback" role="status"></span>
+      </div>
       <button type="button" class="chapter-mode" aria-pressed="false">
         <i class="ti ti-align-left" aria-hidden="true"></i> <span>Show all sections</span>
       </button>
     </div>
     <nav aria-label="On this page">
-      {% for section in page.sections -%}
-        <a href="#{{ section[0] }}"
-          ><span aria-hidden="true">{{ forloop.index | prepend: '0' }}</span>{{ section[1] -}}
-          <i class="ti ti-chevron-right" aria-hidden="true"></i
-        ></a>
-      {%- endfor %}
+      <div class="chapter-picker" hidden>
+        <button type="button" class="chapter-prev" aria-label="Previous section"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+        <button type="button" class="chapter-choose" aria-expanded="false" aria-controls="chapter-options">
+          <span></span><b></b><i class="ti ti-chevron-down" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="chapter-next" aria-label="Next section"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div id="chapter-options">
+        {% for section in page.sections -%}
+          <a href="#{{ section[0] }}"
+            ><span aria-hidden="true">{{ forloop.index | prepend: '0' }}</span>{{ section[1] -}}
+            <i class="ti ti-chevron-right" aria-hidden="true"></i
+          ></a>
+        {%- endfor %}
+      </div>
     </nav>
     <div class="study-text">
       {{ content }}
@@ -140,7 +176,13 @@ layout: default
   {% endfor %}
   {% if following and projects.size > 1 %}
     <nav class="study-next" aria-label="Continue reading">
-      <a href="{{ '/projects/' | relative_url }}"><i class="ti ti-layout-grid" aria-hidden="true"></i> All projects</a>
+      {% if site.data.quick_demos[page.cover_scene] %}
+        <a href="{{ '/projects/experiments/' | relative_url }}#demo-{{ page.cover_scene }}"
+          ><i class="ti ti-layout-grid" aria-hidden="true"></i> More demos</a
+        >
+      {% else %}
+        <a href="{{ '/projects/' | relative_url }}"><i class="ti ti-layout-grid" aria-hidden="true"></i> All projects</a>
+      {% endif %}
       <a class="study-return" href="#study-top" aria-label="Back to top" title="Back to top"><i class="ti ti-arrow-up" aria-hidden="true"></i></a>
       <a href="{{ following.url | relative_url }}" aria-label="Next project, {{ following.short_title }}">
         <small>Next project</small> {{ following.short_title }}
@@ -150,16 +192,32 @@ layout: default
   {% endif %}
   <dialog aria-label="Expanded figure" class="study-dialog">
     <header>
+      <div class="figure-turn">
+        <button type="button" class="figure-back" aria-label="Previous figure"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+        <span aria-live="polite"></span>
+        <button type="button" class="figure-forward" aria-label="Next figure"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+      </div>
       <button type="button" class="toggle-size">Full size</button>
-      <a href="{{ page.paper | relative_url }}" target="_blank" rel="noopener">Open original <i class="ti ti-external-link"></i></a>
+      <a class="figure-file" href="{{ page.paper | relative_url }}" target="_blank" rel="noopener" aria-label="Open original"
+        ><span>Open original</span> <i class="ti ti-external-link" aria-hidden="true"></i
+      ></a>
       <button type="button" class="close-figure" aria-label="Close figure"><i class="ti ti-x"></i></button>
     </header>
-    <div tabindex="0"><img alt=""></div>
-    <p></p>
+    <div tabindex="0" class="figure-frame"><img alt="" draggable="false"></div>
+    <footer class="figure-caption">
+      <p aria-live="polite"></p>
+      <a class="figure-section" href="#overview"><span></span><i class="ti ti-arrow-down-right" aria-hidden="true"></i></a>
+    </footer>
   </dialog>
 </article>
 <script src="{{ '/assets/js/study-tour.js' | relative_url | bust_file_cache }}" defer></script>
 <script src="{{ '/assets/js/study-plots.js' | relative_url | bust_file_cache }}" defer></script>
 <script src="{{ '/assets/js/research.js' | relative_url | bust_file_cache }}" defer></script>
+{% if page.cover_scene == 'dualstrike' %}
+  <script src="{{ '/assets/js/key-travel.js' | relative_url | bust_file_cache }}" defer></script>
+{% elsif page.cover_scene == 'metro' or page.cover_scene == 'polaris' or page.cover_scene == 'maglens' %}
+  <script src="{{ '/assets/js/drive-study.js' | relative_url | bust_file_cache }}" defer></script>
+{% endif %}
 <script src="{{ '/assets/js/field-' | append: page.cover_scene | append: '.js' | relative_url | bust_file_cache }}" defer></script>
 <script src="{{ '/assets/js/experiment.js' | relative_url | bust_file_cache }}" defer></script>
+<script src="{{ '/assets/js/study-links.js' | relative_url | bust_file_cache }}" defer></script>

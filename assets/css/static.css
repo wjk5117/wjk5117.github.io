@@ -1,0 +1,117 @@
+/* Loaded only when scripting is disabled. Keep ordinary links, all paper
+   authors and native disclosures. The header can scroll away on small screens. */
+#navbar :is(.navbar-toggler, .appearance, #search-toggle),
+#navbar li:has(#search-toggle),
+.paper-tools,
+.home-heading .home-gallery,
+.publications .links button,
+.publications .more-authors,
+.plate-badge,
+.plate-launch .sr-only,
+.plate-project .plate-launch > :not(.plain-figure),
+#cite button,
+.lab-actions,
+.lab-travel,
+.lab-bits,
+.lab-passes,
+.study-split input,
+.study-handle,
+.study-controls,
+.model-controls,
+.arrow-controls,
+.snow-controls,
+#switch-hint,
+#disc-hint {
+  display: none !important;
+}
+#navbar .language-picker {
+  margin-right: 0;
+}
+@media (max-width: 767px) {
+  body.fixed-top-nav {
+    padding-top: 0;
+  }
+  #navbar {
+    position: static;
+  }
+  #navbar #navbarNav {
+    display: block !important;
+    order: 4;
+    flex-basis: 100%;
+  }
+  #navbar .navbar-nav {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    gap: 1px;
+    padding: 0 0 7px;
+  }
+  #navbar .navbar-nav .nav-link {
+    font-size: clamp(14px, 4vw, 16px);
+    padding: 8px 2px;
+  }
+}
+.static-note[hidden] {
+  display: block !important;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--quiet);
+  margin: 12px 0;
+}
+.publications li .remaining-authors[hidden],
+.plate-project .plain-figure[hidden] {
+  display: inline !important;
+}
+.publications .paper-disclosure {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.publications .paper-disclosure summary {
+  display: list-item;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sea);
+  padding: 10px 0 2px;
+}
+.publications ol.bibliography li .paper-disclosure div.hidden {
+  transition: none;
+}
+.publications ol.bibliography li .paper-disclosure[open] div.hidden {
+  visibility: visible;
+  max-height: none;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-top: 8px;
+  text-align: left;
+}
+.study-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 2.25;
+}
+.study-split .scan-photo,
+.study-split .scan-result {
+  position: static;
+  clip-path: none;
+  min-width: 0;
+}
+.study-split .scan-photo {
+  order: -1;
+}
+.study-lab :is(.switch-panel, .disc-panel),
+.study-text button:disabled,
+.lab-plan .scan-hit {
+  pointer-events: none;
+}
+.study-lab .study-compare .key-plate[hidden] {
+  display: block !important;
+}
+.study-lab .key-plate canvas,
+.study-lab .switch-sketch {
+  display: none !important;
+}

@@ -1,0 +1,180 @@
+# Interpretive models and viewing angles. Each part indexes a group in the mesh.
+# Camera presets are [azimuth, elevation, zoom, x, y, z] in the model frame.
+wang2026maglens:
+  id: maglens
+  name: MagLens
+  color: "15534f"
+  alt: A three-legged scanner over a cutaway of three parallel steel bars.
+  source: The handheld scanner, its nine sensors and a reconstruction of three bars.
+  takeaway: A rotating array of nine magnetic sensors maps the shape and depth of steel beneath concrete.
+  separate: [[0, 0, 0], [0, 0, 1.4], [0, 0, 0.47]]
+  parts:
+    - [1, Rebar, The bars affect the field at the surface. Their contours and depth are what we want to recover., 48, 21, 1.28, 0, -0.25, 0.42]
+    - [3, Sensor arm, The arm turns about the center. Each of the nine sensors samples a different radius., -27, 49, 1.72, 0, -0.84, 0.94]
+    - [2, Frame, Three feet keep the axis fixed as the arm sweeps a circle 32 cm across., 39, 25, 1.18, 0, 0, 1.42]
+chen2026dualstrike:
+  id: dualstrike
+  name: DualStrike
+  color: "d1b9a2"
+  alt: A cutaway of a K key with its magnet suspended above a Hall sensor.
+  source: The laboratory setup shows a Hall-effect keyboard on a desk and the test apparatus underneath.
+  takeaway: A Hall-effect keyboard can report a keystroke even when the key stays still. We tested two ways to shield the sensors.
+  separate: [[0, 0, 0], [0, 0, 0.64], [0, 0, 1.24]]
+  parts:
+    - [3, Keycap, Pressing the cap moves the stem. A spring returns it when the finger lifts., 32, 42, 1.62, 0, 0, 2.36]
+    - [2, Magnet, A small magnet moves with the stem. That motion changes the field at the sensor., -23, 12, 2.1, 0, 0, 1.22]
+    - [
+        1,
+        Hall sensor,
+        The sensor measures the field as a proxy for key travel. Shielding helps distinguish a real press from interference.,
+        11,
+        16,
+        2.4,
+        0,
+        -0.23,
+        0.72,
+      ]
+wang2024polaris:
+  id: polaris
+  name: Polaris
+  color: "17294f"
+  alt: A wheeled robot approaches a small square of magnets with a row of sensors across its front.
+  source: Printed fiducials and magnetic tags of the same capacity shown at 16, 25 and 36 bits.
+  takeaway: A robot can correct its position and heading as it passes over a magnetic tag, even when the tag is out of sight.
+  separate: [[0, -0.35, 0], [0, 0.27, 0.56], [0, -0.19, 0.27]]
+  parts:
+    - [
+        1,
+        Magnetic tag,
+        The positions and orientations of the magnets encode the tag’s identity. The tag needs no battery.,
+        9,
+        72,
+        2.2,
+        0,
+        -2.17,
+        0.18,
+      ]
+    - [3, Sensor array, Sensors along the front edge measure the field at several points as the robot crosses the tag., 26, 25, 1.96, 0, -1.22, 0.6]
+    - [2, Robot, The robot uses reference magnets to estimate its heading and correct its path toward the next tag., 55, 45, 1.21, 0, 0.49, 0.7]
+wang2023metro:
+  id: metro
+  name: METRO
+  color: "8facc4"
+  alt: A car on a snow-covered road with three magnetic markers highlighted in its path.
+  source: Road markers in rain, snow and dust, and the reader attached to the bumper of the test vehicle.
+  takeaway: Magnetic road markings let a car read lane information when snow hides the paint.
+  separate: [[0, 0, 0], [0, 0, 0.56], [0, 0, 1.04]]
+  parts:
+    - [
+        1,
+        Snow cover,
+        The painted arrow disappears under snow. The three highlighted markers show what the driver cannot see.,
+        24,
+        57,
+        1.03,
+        0,
+        -0.65,
+        0.59,
+      ]
+    - [
+        2,
+        Markers,
+        The car encounters the magnets in sequence. Their polarities and relative spacing encode a road symbol.,
+        77,
+        42,
+        1.84,
+        0,
+        -1.55,
+        0.62,
+      ]
+    - [3, Reader, The array under the front bumper reads the pattern as the car passes over it., 24, 13, 2.02, 0, -0.08, 0.99]
+chen2026oralsense:
+  id: oralsense
+  name: OralSense
+  color: "92c9c5"
+  alt: A toothbrush with a magnetic attachment next to the wearable sensor board.
+  source: The wearable module and magnetic attachments for monitoring brushing and recognizing silent speech.
+  takeaway: One wearable tracks different magnetic attachments to recognize which teeth are being brushed or to interpret silent speech.
+  separate: [[0, 0.38, 0.7], [0, -0.12, 0], [0, -0.12, 0.33]]
+  parts:
+    - [2, Toothbrush, The position and orientation of the brush help distinguish the tooth surfaces being cleaned., -14, 46, 1.17, -0.23, -0.99, 0.45]
+    - [
+        3,
+        Attachment,
+        A small magnet moves with the brush. A different magnetic attachment lets the same wearable sense another oral movement.,
+        34,
+        11,
+        2.19,
+        0.81,
+        -0.92,
+        0.54,
+      ]
+    - [
+        1,
+        Wearable,
+        Sensors on the wearable pick up the changing field. The board is shown separately here for clarity.,
+        -4,
+        61,
+        1.58,
+        0.99,
+        1.42,
+        0.64,
+      ]
+wang2026mutouch:
+  id: mutouch
+  name: μTouch
+  color: "b49dcf"
+  alt: Magnetic rings and a miniature sensing board mounted on the temple of a pair of glasses.
+  source: Two prototypes for detecting facial touches and scratching, including a sensor inside an adhesive patch.
+  takeaway: Magnetic rings and wearable sensors can distinguish subtle gestures, such as touching the face or scratching the skin.
+  separate: [[0, 0.28, 0], [0.25, 0.28, 0.88], [0, -0.21, 0.3]]
+  parts:
+    - [3, Rings, Passive magnetic rings move with the fingers. They need no charging or wiring., 13, 28, 1.97, 0.45, -1.57, 0.59]
+    - [2, Sensors, A small board on the glasses measures changes in the field near the face., 61, 51, 2.28, 2.34, 0.81, 1.59]
+    - [1, Glasses, The frame keeps the sensors in a consistent position relative to the face as the wearer moves., -26, 28, 1.02, 0, 0.75, 1]
+wang2026freeloop:
+  id: freeloop
+  name: FreeLoop
+  color: "b1c9b7"
+  alt: Two routes through the same intersection, a dashed left turn and three right turns around the block.
+  source: The dashed orange route turns left directly. The teal route goes straight and makes three right turns. Both reach the same northbound street.
+  diagram: true
+  takeaway: In traffic simulations, three right turns around a block sometimes took less time than waiting to turn left.
+  separate: [[0, 0, 0], [0, 0, 0.51], [0, 0, 0.98]]
+  parts:
+    - [1, Street plan, A route planner can consider nearby blocks without changing the layout of the intersection., 18, 45, 1.01, 0, 0, 0.48]
+    - [3, Left turn, The dashed orange path is shorter. Waiting for oncoming traffic can make it slower., -22, 66, 1.7, -1.288, 1.152, 0.357]
+    - [
+        2,
+        Right turns,
+        The teal path continues straight and turns right three times. Both routes reach the same street.,
+        0,
+        78,
+        0.89,
+        -0.21,
+        0.16,
+        0.28,
+      ]
+wang2024demo:
+  id: demo
+  name: Mobile tracking
+  short: Tracking
+  color: "344e6b"
+  alt: A phone beside a magnetic sensor array, with a small magnet shown above the array.
+  source: An Android phone connected to the magnetic sensing prototype used for benchmarking.
+  takeaway: We moved magnetic tracking from a laptop to an Android phone and measured its performance and energy use.
+  separate: [[-0.24, 0, 0.14], [0.19, 0, 0.34], [0.19, 0, 1.09]]
+  parts:
+    - [3, Magnet, A small permanent magnet marks the object being tracked., 52, 28, 2.23, 1.48, 0.16, 1.58]
+    - [
+        2,
+        Array,
+        Each sensor measures the field from a different position. The set of readings changes as the magnet moves.,
+        -22,
+        63,
+        1.31,
+        1.26,
+        -0.21,
+        0.32,
+      ]
+    - [1, Phone, An Android phone runs the tracking algorithm. The curve on the display illustrates the idea., 7, 63, 1.1, -1.46, 0, 0.21]

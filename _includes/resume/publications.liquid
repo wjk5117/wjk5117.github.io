@@ -3,14 +3,19 @@
   {% for content in publications %}
     <li class="list-group-item">
       <div class="cv-row">
-        {% assign date = content.releaseDate | replace: '-', '.' %}
+        {% assign paper_id = content.url | split: '#' | last %}
+        {% assign date = site.data.papers[paper_id].venue | default: content.releaseDate %}
         {% include resume/date.liquid date=date %}
         <div>
-          <h4 class="title font-weight-bold" data-toc-skip>
+          <h3 class="title font-weight-bold" data-toc-skip>
             {% include resume/link.liquid url=content.url text=content.name %}
-          </h4>
-          <p>{{ content.publisher }}</p>
-          <p class="cv-note">{{ content.summary }}</p>
+          </h3>
+          <p class="cv-note" lang="en">
+            {{- content.summary | escape | replace: 'Jike Wang', '<strong>Jike Wang</strong>' -}}
+          </p>
+          {% unless site.data.papers[paper_id] %}
+            <p>{{ content.publisher }}</p>
+          {% endunless %}
         </div>
       </div>
     </li>

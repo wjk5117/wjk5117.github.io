@@ -1,13 +1,12 @@
-{% assign profile = data[1] %}
+{% assign profile = site.data.resume.basics %}
 <div class="cv-profile">
-  <h4 data-toc-skip>
+  <h2>
     {{ profile.name }}
     <span lang="zh">{{ profile.name_zh }}</span>
-  </h4>
+  </h2>
   <p>{{ profile.label }} at {{ site.data.resume.work.first.name }}</p>
-  <p class="cv-contact">
-    <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
-    <a href="{{ profile.url }}">{{ profile.url | remove: 'https://' | remove: '/' }}</a>
-  </p>
-  <p class="mb-0">{{ profile.summary }}</p>
+  <div class="cv-contact">
+    <a href="mailto:{{ profile.email }}"><i class="ti ti-mail" aria-hidden="true"></i> {{ profile.email }}</a>
+    <a href="{{ profile.url }}"><i class="ti ti-world" aria-hidden="true"></i> {{ profile.url | remove: 'https://' | remove: '/' }}</a>
+  </div>
 </div>

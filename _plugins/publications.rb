@@ -14,6 +14,7 @@ module Jekyll
         names = entry.author.map { |name| [name.first, name.last].join(" ") }
         paper = {
           "title" => entry.title.to_s,
+          "preview" => entry[:preview].to_s,
           "venue" => entry[:abbr].to_s,
           "authors" => names.join(", "),
           "publication" => (entry[:journal] || entry[:booktitle]).to_s,

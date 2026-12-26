@@ -2,9 +2,12 @@
 
 # Run with bundle exec ruby bin/check_site.rb after a Jekyll build.
 require "bibtex"
+require "csv"
 require "json"
 require "nokogiri"
 require "uri"
+require "yaml"
+require "zlib"
 
 Dir.chdir(File.expand_path("..", __dir__))
 abort "AGENTS.md is present in the public output" if File.exist?("_site/AGENTS.md")
@@ -15,7 +18,7 @@ localized = routes.map { |route| "/zh#{route}" }
 pages = (routes + localized + %w[/404.html /zh/404.html]).to_h do |route|
   file = "_site#{route}" + (route.end_with?("/") ? "index.html" : "")
   abort "Missing #{file}. Run bundle exec jekyll build first." unless File.size?(file)
-  [route, Nokogiri::HTML(File.read(file), nil, "UTF-8")]
+  [route, Nokogiri::HTML5(File.read(file), nil, "UTF-8")]
 end
 
 errors = []
@@ -38,7 +41,7 @@ pages.each do |route, page|
       path = link["href"].split(/[?#]/, 2).first
       errors << "#{route} switches language at #{link["href"]}" if routes.include?(path)
     end
-    page.css(".news td, .home-intro p, .study-lead, .work-entry p, .home-project p").each do |node|
+    page.css(".news .news-text, .home-intro p, .study-lead, .work-entry p, .work-demo, .home-project p, .plate-lead, .plate-figure, .plate-scene, .plate-notes [data-piece]").each do |node|
       errors << "Missing Chinese text on #{route}: #{node.text.strip[0, 55]}" unless node.text.match?(/\p{Han}/)
     end
     citations = ->(doc) { doc.css(".bibtex code, #cite pre").map { |node| node.text.strip } }
@@ -47,11 +50,41 @@ pages.each do |route, page|
   image = page.at_css('meta[property="og:image"]')&.[]("content")
   errors << "#{route} lacks a sharing image" unless image&.start_with?("https://") && File.size?("_site#{URI(image).path}")
 
+  ids = page.css("[id]").map { |node| node["id"] }
+  ids.tally.each { |id, count| errors << "Duplicate id #{id} on #{route}" if count > 1 }
+  %w[aria-controls aria-labelledby aria-describedby].each do |attribute|
+    referenced = page.css("[#{attribute}]").flat_map { |node| node[attribute].split }
+    (referenced - ids).each { |id| errors << "#{route} references missing #{attribute} target #{id}" }
+  end
+  errors << "Missing skip destination for #{route}" unless page.css("main#main-content").size == 1 && page.at_css('a.skip-content[href="#main-content"]')
+  errors << "Missing search dialog on #{route}" unless page.at_css("dialog#site-search input#find-query")
+  errors << "Image without alt on #{route}" if page.at_css("img:not([alt])")
+  page.css(".plate-entry").each do |card|
+    model = card.at_css(".plate-launch")
+    name = model["data-plate"]
+    parts = card.css("[data-piece]")
+    errors << "Check selectable parts of #{name} on #{route}" unless parts.map { |piece| piece["data-piece"] }.sort == %w[1 2 3]
+    parts.each do |piece|
+      view = piece["data-view"].to_s.split(",")
+      errors << "Invalid camera preset on #{route} for #{name}" unless view.size == 6 && view.all? { |s| Float(s, exception: false)&.finite? }
+    end
+    offsets = JSON.parse(model["data-unpack"])
+    errors << "Invalid layer offsets for #{name}" unless offsets.size == 3 && offsets.all? { |v| v.size == 3 && v.all?(Numeric) }
+    errors << "Missing 3D viewer on #{route}" unless page.at_css("dialog.plate-viewer[data-engine]")
+    errors << "Missing fixed-angle views for #{name} on #{route}" unless model["data-views"] == "/assets/research/views/#{name}"
+    %w[thumb still geometry].each do |key|
+      errors << "Missing #{name} #{key} on #{route}" if model["data-#{key}"].to_s.empty?
+    end
+  end
+
   # Only check site-local references. No external requests are made.
-  links = page.css("a[href], link[href], img[src], script[src]").map { |node| node["href"] || node["src"] }
-  links.concat(page.css("video.scene-clip[data-src]").map { |video| video["data-src"] })
-  page.css("source[srcset]").each do |source|
-    links.concat(source["srcset"].split(",").filter_map { |item| item.split.first })
+  links = page.css("a[href], link[href], img[src], image[href], script[src]").map { |node| node["href"] || node["src"] }
+  links.concat(page.css(".plate-launch[data-still]").map { |node| node["data-still"] })
+  %w[data-src data-engine data-photo data-scan data-thumb data-geometry data-atlas data-recording data-frames].each do |key|
+    links.concat(page.css("[#{key}]").map { |node| node[key] })
+  end
+  page.css("source[srcset], img[srcset], img[data-srcset]").each do |source|
+    links.concat((source["srcset"] || source["data-srcset"]).split(",").filter_map { |item| item.split.first })
   end
   links.uniq.each do |link|
     if link.strip.empty?
@@ -72,6 +105,86 @@ pages.each do |route, page|
     file = File.join(file, "index.html") if File.directory?(file)
     errors << "#{route} links to missing file #{link}" unless File.size?(file)
   end
+end
+
+# Models are gzip-compressed regardless of the HTTP transfer encoding. Check
+# the actual section IDs, camera and buffer lengths against model-renderer.js.
+def valid_mesh?(file)
+  bytes = Zlib.gunzip(File.binread(file))
+  return false unless bytes.start_with?("JW02") && bytes.bytesize >= 32
+
+  count, *camera = bytes.unpack("@4Ve6")
+  return false unless count.positive? && camera.all?(&:finite?) && camera.last.positive?
+
+  pos = 32
+  vertices = 4
+  indices = 6
+  layers = []
+  count.times do
+    return false if pos + 12 > bytes.bytesize
+
+    copies, points, faces = bytes.unpack("V3", offset: pos)
+    return false if copies.zero? || points.zero? || faces.zero? || !(faces % 3).zero?
+
+    pos += 12 + points * 10 + faces * 2
+    return false if pos + copies * 56 > bytes.bytesize
+
+    copies.times { |i| layers << bytes.getbyte(pos + i * 56 + 54) }
+    pos += copies * 56
+    vertices += copies * points
+    indices += copies * faces
+  end
+  pos == bytes.bytesize && layers.uniq.sort == [1, 2, 3] && vertices <= 600_000 && indices <= 2_000_000
+rescue Zlib::Error, SystemCallError
+  false
+end
+
+models = YAML.safe_load_file("_data/plates.yml").values.map { |plate| plate.fetch("id") }.sort
+["/publications/", "/zh/publications/"].each do |route|
+  gallery = pages.fetch(route).css(".plate-launch").map { |link| link["data-plate"] }.sort
+  errors << "3D gallery differs from plates.yml on #{route}" unless gallery == models
+end
+# Every preset and exploded view must also work without GPU acceleration.
+view_ids = %w[1 2 3 0-split 1-split 2-split 3-split]
+models.each do |name|
+  errors << "Invalid model for #{name}" unless valid_mesh?("_site/assets/research/plates/#{name}.bin")
+  views = view_ids.filter_map do |suffix|
+    file = "_site/assets/research/views/#{name}-#{suffix}.webp"
+    headers = File.binread(file, 12) if File.size?(file)
+    if headers&.start_with?("RIFF") && headers.end_with?("WEBP") && headers[4, 4].unpack1("V") + 8 == File.size(file)
+      File.binread(file)
+    else
+      errors << "Missing or invalid camera view #{file}"
+      nil
+    end
+  end
+  errors << "Camera presets repeat for #{name}" unless views.uniq.size == views.size
+end
+# Some CSS minifiers mangle a custom property inside calc() into var( -  - name).
+Dir.glob("_site/assets/css/*.css").each do |file|
+  errors << "Broken CSS variable in #{file}" if File.read(file).match?(/var\(\s*-\s+-/)
+end
+
+# Compare the embedded three-line fallback with the same real recording used
+# by the nine-sensor viewer. A new CSV must not silently change these units.
+csv_path = pages.fetch("/projects/polaris_project/").at_css("[data-recording]")["data-recording"]
+recording = CSV.read("_site#{URI(csv_path).path}", headers: true)
+fallback = YAML.safe_load_file("_data/polaris_trace.yml").fetch("traces")
+samples = recording.map do |row|
+  (1..9).map { |s| row["Sensor #{s}"].delete("()").split(",").map { |v| Float(v) } }
+end
+valid_samples = recording.size == 310 && recording.each_with_index.all? do |row, i|
+  (row["Time Stamp"].to_f - i / 100.0).abs < 1e-6 &&
+    samples[i].all? { |axes| axes.size == 3 && axes.all? { |v| (-40..100).cover?(v) } }
+end
+errors << "Invalid Polaris recording or change of plotting range" unless valid_samples
+fallback.each do |trace|
+  points = trace.fetch("points").split
+  matches = points.size == samples.size && points.each_with_index.all? do |point, i|
+    x, y = point.split(",").map(&:to_f)
+    x == i && (100 - y - samples[i][trace.fetch("sensor") - 1][2]).abs <= 0.0051
+  end
+  errors << "Polaris fallback differs from CSV, sensor #{trace["sensor"]}" unless matches
 end
 
 papers = BibTeX.open("_bibliography/papers.bib").entries
@@ -128,7 +241,7 @@ papers.each do |key, paper|
 end
 
 pages.each do |route, page|
-  next unless route.start_with?("/projects/") && route != "/projects/"
+  next unless route.start_with?("/projects/") && page.at_css(".research-study")
 
   project_citation = page.at_css("#cite pre")&.text&.strip
   entry = publications.at_css(%(.links a[href="#{route}"]))&.parent&.parent
@@ -180,6 +293,9 @@ catalogue.keys.each_with_index do |route, i|
     captions = page.css(".tour figcaption > span")
     errors << "Incomplete animation labels on #{path}" unless labels.size == 3 && pins.size == labels.size && captions.size == labels.size + 1
     errors << "Missing hands-on figure on #{path}" unless page.at_css("#interactive .study-compare") && page.at_css("#interactive .lab-readout")
+    unless page.at_css("button.lab-share") && page.at_css("button.chapter-share") && page.at_css('script[src^="/assets/js/study-links.js"]')
+      errors << "Missing share controls for the interactive figures on #{path}"
+    end
     chapter_id = page.at_css(".study-body")&.[]("data-featured")
     chapters = page.css(".study-text > h2").map { |heading| "#" + heading["id"].to_s }
     errors << "Missing featured chapter on #{path}" unless chapters.include?("##{chapter_id}")
@@ -191,7 +307,43 @@ catalogue.keys.each_with_index do |route, i|
     end
   end
 end
-sharing = ["/projects/", "/publications/", *catalogue.keys].map do |route|
+# An experiment should open in the current language from the catalogue and
+# remain discoverable through search even if it is inside a folded chapter.
+examples = YAML.safe_load_file("_data/quick_demos.yml")
+examples.each do |scene, items|
+  route = catalogue.keys.find { |key| pages[key].at_css(".research-study")["data-project"] == scene }
+  unless route && items.any?
+    errors << "Missing project or demos for #{scene}"
+    next
+  end
+  ["", "/zh"].each do |prefix|
+    gallery = pages.fetch("#{prefix}/projects/experiments/")
+    return_url = "#{prefix}/projects/experiments/#demo-#{scene}"
+    unless gallery.at_css("#demo-#{scene}") && pages[prefix + route].at_css(%(.study-next a[href="#{return_url}"]))
+      errors << "Missing return link for #{scene} demos on #{prefix}#{route}"
+    end
+    featured_demo = "#{prefix}#{route}##{items.first.first}"
+    errors << "Missing link to #{featured_demo}" unless pages["#{prefix}/projects/"].at_css(%(.work-demo[href="#{featured_demo}"]))
+    items.each do |anchor, title, chinese|
+      tile = gallery.at_css(%(a.demo-tile[href="#{prefix}#{route}##{anchor}"]))
+      media = "/assets/research/previews/#{scene}-#{anchor}"
+      expected = prefix.empty? ? title : chinese
+      unless tile && tile.text.include?(expected) && tile["data-frames"].to_s.start_with?(media + "-steps.webp") && tile.at_css("img")&.[]("src")&.start_with?(media + ".webp")
+        errors << "Missing or inconsistent preview for #{scene} #{anchor} in #{prefix}/projects/experiments/"
+      end
+      errors << "Incomplete search entry for #{scene} #{anchor}" unless search.include?(route + "#" + anchor) && search.include?(title) && search.include?(chinese)
+      errors << "Missing #{anchor} on #{prefix}#{route}" unless pages[prefix + route].at_css("##{anchor}")
+    end
+  end
+end
+
+["", "/zh"].each do |prefix|
+  ["#{prefix}/", "#{prefix}/projects/"].each do |page|
+    errors << "Missing experiment index link on #{page}" unless pages.fetch(page).at_css(%(a[href="#{prefix}/projects/experiments/"]))
+  end
+end
+
+sharing = (routes + localized).map do |route|
   page = pages.fetch(route)
   image = page.at_css('meta[property="og:image"]')&.[]("content")
   errors << "Sharing cards differ for #{route}" unless image == page.at_css('meta[name="twitter:image"]')&.[]("content")
@@ -205,13 +357,15 @@ featured_covers.each do |href, media|
   errors << "Project cover differs from homepage for #{href}" unless catalogue[href] == media
 end
 
-news = pages["/news/"].css(".news tr").size
+news = pages["/news/"].css(".news .news-item").size
 projects = pages["/projects/"].css(".projects .card").size
 feed = Nokogiri::XML(File.read("_site/feed.xml"), &:strict).remove_namespaces!
 feed_items = feed.css("entry link").map { |node| URI(node["href"]).fragment }
-errors << "News feed differs from the news page" unless feed_items == pages["/news/"].css(".news tr").map { |row| row["id"] }
+errors << "News feed differs from the news page" unless feed_items == pages["/news/"].css(".news .news-item").map { |row| row["id"] }
 errors << "Placeholder news feed" if feed.at_css("title").text == "blank" || feed.css("summary").any? { |node| node.text.match?(/\A:\w+:/) }
+feed_items.each { |id| errors << "Missing news search link for #{id}" unless search.include?("/news/##{id}") }
 errors << "Empty news list" if news.zero?
 errors << "Empty project list" if projects.zero?
 abort errors.join("\n") unless errors.empty?
 puts "Checked #{routes.size} pages and 404 in English and Chinese, #{papers.size} papers (#{featured.size} featured), #{news} news items and #{projects} projects."
+puts "Checked #{models.size} models, #{models.size * view_ids.size} fixed views, #{examples.values.sum(&:size)} interactive exhibits and #{sharing.size} sharing images."

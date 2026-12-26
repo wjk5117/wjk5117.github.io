@@ -1,0 +1,7 @@
+# Straight passes of the nine-sensor robot. Mean errors from the text of
+# Polaris §8.3.2 / Fig. 19. The position error refers to a magnet, not the car.
+- { angle: 0, mm: 1.93, degrees: 1.35 }
+- { angle: 45, mm: 2.33, degrees: 1.25 }
+- { angle: 90, mm: 2.07, degrees: 1.35 }
+- { angle: 135, mm: 2.49, degrees: 1.39 }
+- { angle: 180, mm: 2.01, degrees: 1.07 }

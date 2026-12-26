@@ -1,0 +1,30 @@
+# Figures 19 and 20, §7.3.5–6 in Wang et al., SenSys 2026. IoU scores are
+# quoted from the paper, not calculated from the pictures or interpolated.
+- id: "30"
+  name: 30°
+  overlap: "0.92"
+  symbol: M9 24V14L15 4
+  photo: Rebar with a 30° bend
+  scan: Reconstructed outline of the 30° bend
+  note: The model had never seen a 30° bend during training.
+- id: "60"
+  name: 60°
+  overlap: "0.94"
+  symbol: M8 24V13L19 6.65
+  photo: Rebar with a 60° bend
+  scan: Reconstructed outline of the 60° bend
+  note: The 60° bend was also absent from the training set.
+- id: "90"
+  name: 90°
+  overlap: "0.88"
+  symbol: M7 23V9H21
+  photo: Rebar with a right-angle bend
+  scan: Reconstruction of the right angle with small gaps near the bend
+  note: The sharp bend distorts the magnetic field near the corner.
+- id: cross
+  name: Cross
+  overlap: "0.96"
+  symbol: M14 3V25M3 14H25
+  photo: Two straight steel bars crossing at a right angle
+  scan: Reconstruction showing both bars and their intersection
+  note: Both 30 cm bars are visible where their magnetic fields overlap.

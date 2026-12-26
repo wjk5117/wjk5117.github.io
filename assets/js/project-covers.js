@@ -4,7 +4,9 @@
   const visible = new Set();
 
   function shouldRun(clip) {
-    return document.documentElement.classList.contains("field-playing") && visible.has(clip);
+    return (
+      document.documentElement.classList.contains("field-playing") && !document.documentElement.classList.contains("plate-open") && visible.has(clip)
+    );
   }
 
   function update(clip) {
@@ -35,6 +37,7 @@
   function updateAll() {
     clips.forEach(update);
   }
+  document.addEventListener("plate-change", updateAll);
   document.addEventListener("field-motion-change", updateAll);
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => {

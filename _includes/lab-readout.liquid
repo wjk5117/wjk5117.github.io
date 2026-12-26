@@ -8,14 +8,16 @@
           {% for col in (0..2) %}
             <g transform="translate({{ col | times: 20 | plus: 10 }} {{ row | times: 20 | plus: 10 }})">
               <circle r="16" stroke="currentColor" stroke-width=".55" stroke-dasharray="1.2 1.2"/>
-              <circle r=".9" fill="currentColor"/>
+              <circle r="1.1" fill="currentColor"/>
               <path d="M0 0 L0 -16 A16 16 0 1 0 16 0Z" fill="currentColor" opacity=".3"/>
+              <rect width="20" height="20" x="-10" y="-10" class="scan-hit"/>
             </g>
           {% endfor %}
         {% endfor %}
       </svg>
       <div>
         <strong>3 × 3</strong><span>Scan positions</span>
+        <input class="scan-position" type="range" min="0" max="9" value="0" hidden aria-label="Choose a scan position">
         <button type="button" hidden><i class="ti ti-refresh" aria-hidden="true"></i> <span>Animate coverage</span></button>
       </div>
     </div>

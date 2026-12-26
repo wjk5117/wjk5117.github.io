@@ -1,7 +1,7 @@
 ---
 permalink: /assets/js/search-data.js
 ---
-// get the ninja-keys element
+// Both the site dialog and the optional Distill layout share this index.
 const ninja = document.querySelector('ninja-keys');
 const searchChinese = document.documentElement.lang === 'zh-Hans';
 const editionPrefix = searchChinese ? "/zh" : "";
@@ -16,6 +16,7 @@ const searchEntries = [
     title: "{{ about_title | truncatewords: 13 }}",
     description: {{ site.description | jsonify }},
     section: "Navigation",
+    href: editionPrefix + "{{ '/' | relative_url }}",
     handler: () => {
       window.location.href = editionPrefix + "{{ '/' | relative_url }}";
     },
@@ -48,6 +49,7 @@ const searchEntries = [
           title: "{{ title | truncatewords: 13 }}",
           description: {{ p.meta_description | default: p.description | strip_html | strip | jsonify }},
           section: "Navigation",
+          href: editionPrefix + "{{ url | relative_url }}",
           handler: () => {
             window.location.href = editionPrefix + "{{ url | relative_url }}";
           },
@@ -81,24 +83,75 @@ const searchEntries = [
       },
     {%- endfor -%}
   {%- endif -%}
+  {
+    id: "nav-experiments",
+    title: searchChinese ? "互动演示" : "Interactive demos",
+    description: "interactive demos experiments try figures 互动演示 互动实验 交互原理 演示合集",
+    section: "Navigation",
+    href: editionPrefix + {{ "/projects/experiments/" | relative_url | jsonify }},
+    handler() { window.location.href = this.href; },
+  },
+  {
+    id: "nav-gallery",
+    title: searchChinese ? "论文三维图览" : "3D publication gallery",
+    description: "3D models 3D gallery gallery figures illustrations 三维图览 3D模型 三维模型 论文插图",
+    section: "Navigation",
+    href: editionPrefix + {{ "/publications/?view=gallery" | relative_url | jsonify }},
+    handler() { window.location.href = this.href; },
+  },
   {%- assign projects = site.projects | sort: "importance" -%}
   {%- for item in projects -%}
     {
       id: "project-{{ item.short_title | slugify }}",
-      title: {{ item.title | escape_once | jsonify }},
+      title: {{ item.title | jsonify }},
+      href: editionPrefix + {{ item.url | relative_url | jsonify }},
+      art: {{ item.cover_scene | jsonify }},
+      venue: {{ item.venue | jsonify }},
       description: {{ item.venue | append: " " | append: item.summary | jsonify }},
       section: "Projects",
       handler: () => { window.location.href = editionPrefix + {{ item.url | relative_url | jsonify }}; },
     },
+    {%- assign demos = site.data.quick_demos[item.cover_scene] -%}
+    {%- for example in demos -%}
+      {
+        id: "demo-{{ item.cover_scene }}-{{ example[0] }}",
+        title: searchChinese ? {{ example[2] | jsonify }} : {{ example[1] | jsonify }},
+        description: {{ example | join: " " | append: " " | append: item.short_title | jsonify }},
+        venue: {{ item.short_title | jsonify }},
+        {% assign preview_image = "/assets/research/previews/" | append: item.cover_scene | append: "-" | append: example[0] | append: ".webp" %}
+        preview: {{ preview_image | relative_url | bust_file_cache | jsonify }},
+        featured: {{ forloop.first }},
+        section: searchChinese ? "互动演示" : "Experiment",
+        href: editionPrefix + {{ item.url | relative_url | append: "#" | append: example[0] | jsonify }},
+        handler() { window.location.href = this.href; },
+      },
+    {%- endfor -%}
   {%- endfor -%}
   {%- for pair in site.data.papers -%}
     {%- assign paper = pair[1] -%}
+    {%- assign paper_key = pair[0] -%}
     {
       id: "paper-{{ pair[0] }}",
-      title: {{ paper.title | append: " · " | append: paper.venue | escape_once | jsonify }},
+      title: {{ paper.title | append: " · " | append: paper.venue | jsonify }},
+      href: editionPrefix + {{ "/publications/#" | append: pair[0] | relative_url | jsonify }},
+      venue: {{ paper.venue | jsonify }},
+      art: {{ site.data.plates[paper_key].id | jsonify }},
       description: {{ paper.venue | append: " " | append: paper.authors | append: " " | append: paper.publication | append: " " | append: paper.doi | jsonify }},
       section: "Publications",
       handler: () => { window.location.href = editionPrefix + {{ "/publications/#" | append: pair[0] | relative_url | jsonify }}; },
+    },
+  {%- endfor -%}
+  {%- assign updates = site.news | sort: "date" | reverse -%}
+  {%- for item in updates -%}
+    {%- assign headline = site.data.news_titles_zh[item.title] | default: item.title -%}
+    {
+      id: "news-{{ item.slug }}",
+      title: searchChinese ? {{ headline | jsonify }} : {{ item.title | jsonify }},
+      description: {{ item.title | append: " " | append: headline | append: " " | append: item.kind | jsonify }},
+      venue: "{{ item.date | date: "%Y.%m" }}",
+      section: searchChinese ? "动态" : "News",
+      href: editionPrefix + {{ "/news/#" | append: item.slug | relative_url | jsonify }},
+      handler() { window.location.href = this.href; },
     },
   {%- endfor -%}
   {%- if site.socials_in_search -%}
@@ -304,6 +357,7 @@ const searchEntries = [
         id: '{{ social_id }}',
         title: '{{ social_title }}',
         section: 'Socials',
+        href: {{ social_url }},
         handler: () => {
           window.open({{ social_url }}, "_blank");
         },
@@ -344,7 +398,7 @@ const searchEntries = [
   {%- endcomment -%}
 ];
 
-if (searchChinese) {
+{
   const sections = { Navigation: "导航", Projects: "研究项目", Publications: "论文", Socials: "联系方式" };
   const pages = {
     "nav-about": {{ site.data.zh.pages["/"] | jsonify }},
@@ -363,14 +417,22 @@ if (searchChinese) {
     {%- endfor -%}
   };
   for (const entry of searchEntries) {
-    entry.section = sections[entry.section] || entry.section;
     const page = pages[entry.id];
+    const paper = papers[entry.id];
+    if (entry.id === "nav-about") entry.description = "Jike Wang 王纪科 Singapore Management University SMU 新加坡管理大学";
+    if (entry.id === "nav-cv") entry.description += " resume curriculum vitae profile 简历 履历";
+    if (entry.id === "social-email") entry.description = "email contact 联系 邮件 邮箱";
+    if (!searchChinese) {
+      if (page) entry.description += " " + page.title + " " + (entry.art ? page.description : "");
+      if (paper) entry.description += " 王纪科 " + paper.title + " " + paper.summary;
+      continue;
+    }
+    entry.section = sections[entry.section] || entry.section;
     if (page) {
       // A general navigation result should not outrank a topic-specific match.
-      entry.description = entry.title + (entry.id.startsWith("project-") ? " " + page.description : "");
+      entry.description = entry.title + " " + entry.description + (entry.id.startsWith("project-") ? " " + page.description : "");
       entry.title = page.title;
     }
-    const paper = papers[entry.id];
     if (paper) {
       entry.description = entry.title + " " + entry.description + " 王纪科 " + paper.summary;
       entry.title = paper.title + " · " + entry.title.split(" · ").pop();
@@ -378,4 +440,6 @@ if (searchChinese) {
     if (entry.id === "social-email") entry.title = "电子邮箱";
   }
 }
-ninja.data = searchEntries;
+if (ninja) ninja.data = searchEntries;
+const finder = document.getElementById("site-search");
+if(finder) finder.entries = searchEntries;

@@ -1,0 +1,51 @@
+<figure class="keyboard-study">
+  <div class="keyboard-sheet">
+    <div class="keyboard-strip" aria-hidden="true">
+      <span>Keyboard no.</span>
+      {% for i in (1..6) %}
+        <div data-board="{{ i }}" class="in-study">
+          <img
+            src="{{ '/assets/research/dualstrike/keyboard.webp' | relative_url | bust_file_cache }}"
+            alt=""
+            width="360"
+            height="225"
+            loading="eager"
+            fetchpriority="low"
+          >
+          <b>{{ i }}</b>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="keyboard-tests" role="group" aria-label="Keyboards included in each test">
+      {% for test in page.keyboard_tests %}
+        <button
+          type="button"
+          disabled
+          data-group-ids="{{ test.models | join: ' ' }}"
+          aria-pressed="{{ forloop.first }}"
+          aria-controls="test-note-{{ forloop.index }}"
+        >
+          <span>{{ test.label }}</span>
+          <span class="sr-only"> · {{ test.models | join: ', ' }}</span>
+          {% for i in (1..6) %}
+            <i aria-hidden="true">
+              {%- if test.models contains i %}<b></b>{% else %}–{% endif -%}
+            </i>
+          {% endfor %}
+        </button>
+      {% endfor %}
+    </div>
+    <div class="keyboard-notes" aria-live="polite" aria-atomic="true">
+      {% for test in page.keyboard_tests %}
+        <div id="test-note-{{ forloop.index }}">
+          <strong>{{ test.count }}</strong>
+          <span>{{ test.finding }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <figcaption>
+    Dots show which keyboards were tested.
+    <a href="{{ page.paper | relative_url }}#page=10">Keyboard numbers in Table III <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </figcaption>
+</figure>

@@ -242,6 +242,9 @@ sass:
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
+  # CSSminify2 rewrites var(--x) inside calc() as var( -  - x), disabling the
+  # CV rail, keyboard-aware search dialog and model lift. Sass compresses main.
+  compress_css: false
   compress_javascript: false # set to false since we are using terser as the js minifier
   exclude: ["robots.txt", "assets/js/search/*.js"]
 

@@ -1,5 +1,6 @@
 // The three annotated points use the same frame, even when a video is unavailable.
 (() => {
+  "use strict";
   const tour = document.querySelector(".tour");
   if (!tour) return;
   const zh = document.documentElement.lang === "zh-Hans";
@@ -70,7 +71,8 @@
     timeline.hidden = broken || !video.duration || selected >= 0;
   }
   function sync() {
-    const run = (visible || modal.open) && !document.hidden && (requested ?? motion()) && !broken;
+    const run =
+      (visible || modal.open) && !document.hidden && !document.documentElement.classList.contains("plate-open") && (requested ?? motion()) && !broken;
     controls(run);
     if (!run) {
       video.pause();
@@ -122,6 +124,7 @@
   });
   document.addEventListener("field-motion-change", sync);
   document.addEventListener("visibilitychange", sync);
+  document.addEventListener("plate-change", sync);
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -221,57 +224,117 @@
     snow.closest(".study-compare").addEventListener("click", update);
     update();
   }
-  // Show the nine overlapping footprints on the published composite. The
-  // illustration stops as soon as the visitor uses the photo comparison.
+  // A spatial index into the published composite, not raw per-scan data.
   const replay = document.querySelector(".lab-plan button");
   if (replay) {
-    const slices = [...document.querySelectorAll(".lab-plan g")];
+    const plan = replay.closest(".lab-plan");
+    const slices = [...plan.querySelectorAll("g")];
     const overlay = document.querySelector(".wall-replay");
     const frames = [...overlay.querySelectorAll("mask circle")];
     const probe = overlay.querySelector(".wall-probe");
     const slider = document.querySelector(".study-split input");
-    let index = 0;
+    const cursor = plan.querySelector(".scan-position");
+    const label = replay.querySelector("span");
+    const icon = replay.querySelector("i");
+    const number = plan.querySelector("strong");
+    const original = number.textContent;
+    const hint = document.querySelector("#split-hint");
+    const initialHint = hint.textContent;
+    const startLabel = label.textContent;
+    let index = -1;
+    let automatic = false;
     let timer;
-    const playText = replay.querySelector("span");
-    const playLabel = playText.textContent;
-    const updateLabel = () => {
-      playText.textContent = motion() ? playLabel : zh ? "下一个扫描点" : "Next position";
-    };
-    updateLabel();
-    replay.hidden = false;
-    const stop = () => {
+
+    function state() {
+      const running = automatic && motion();
+      const next = !motion() && index < frames.length - 1;
+      const resume = index >= 0 && index < frames.length - 1;
+      icon.className = "ti " + (running ? "ti-player-pause-filled" : next ? "ti-arrow-right" : resume ? "ti-player-play-filled" : "ti-refresh");
+      label.textContent = running
+        ? zh
+          ? "暂停"
+          : "Pause"
+        : next
+          ? zh
+            ? "下一个扫描点"
+            : "Next position"
+          : resume && motion()
+            ? zh
+              ? "继续扫描"
+              : "Resume"
+            : startLabel;
+      plan.classList.toggle("has-position", index >= 0);
+      overlay.classList.toggle("stepping", !running);
+    }
+    function stop() {
       clearTimeout(timer);
-      index = 0;
+      automatic = false;
+      index = -1;
+      cursor.value = 0;
+      cursor.setAttribute("aria-valuetext", zh ? "现场对比" : "Photo comparison");
       overlay.hidden = true;
+      number.textContent = original;
+      hint.textContent = initialHint;
       slices.forEach((slice) => slice.classList.remove("scan-done", "scan-current"));
-    };
-    const advance = () => {
-      if (index === frames.length) {
+      state();
+    }
+    function show(position) {
+      clearTimeout(timer);
+      if (position === frames.length) {
         slider.value = 0;
         slider.dispatchEvent(new Event("input"));
         return;
       }
+      index = position;
       overlay.hidden = false;
+      hint.textContent = zh ? "拖动回到对比视图" : "Drag to compare again";
       const frame = frames[index];
       probe.setAttribute("transform", "translate(" + frame.getAttribute("cx") + " " + frame.getAttribute("cy") + ")");
-      overlay.querySelector("b").textContent = index + 1 + " / 9";
+      cursor.value = index + 1;
+      cursor.setAttribute("aria-valuetext", zh ? "第 " + (index + 1) + " 个扫描点，共 9 个" : "Scan " + (index + 1) + " of 9");
+      overlay.querySelector("b").textContent = number.textContent = index + 1 + " / 9";
       slices.forEach((slice, i) => {
         slice.classList.toggle("scan-done", i < index);
         slice.classList.toggle("scan-current", i === index);
         frames[i].style.opacity = i <= index ? 1 : 0;
       });
-      index++;
-      if (motion()) timer = setTimeout(advance, 640);
-    };
+      state();
+      if (automatic && motion()) timer = setTimeout(() => show(index + 1), index === frames.length - 1 ? 1150 : 750);
+    }
     replay.addEventListener("click", () => {
-      if (motion()) stop();
-      advance();
+      if (automatic) {
+        automatic = false;
+        clearTimeout(timer);
+        state();
+        return;
+      }
+      automatic = motion();
+      show((index + 1) % frames.length);
     });
-    document.addEventListener("field-motion-change", () => {
+    cursor.addEventListener("input", () => {
+      automatic = false;
+      if (!cursor.valueAsNumber) stop();
+      else show(cursor.valueAsNumber - 1);
+    });
+    // The nine hit targets and the keyboard range select the same footprint.
+    slices.forEach((slice, i) =>
+      slice.addEventListener("click", () => {
+        automatic = false;
+        show(i);
+      })
+    );
+    function pause() {
+      automatic = false;
       clearTimeout(timer);
-      if (motion() && index) timer = setTimeout(advance, 640);
-      updateLabel();
+      state();
+    }
+    document.addEventListener("field-motion-change", pause);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pause();
     });
+    document.addEventListener("plate-change", pause);
     slider.addEventListener("input", stop);
+    cursor.hidden = replay.hidden = false;
+    stop();
   }
 })();

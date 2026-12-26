@@ -1,8 +1,18 @@
 {% assign record = site.data.polaris_trace %}
 {% assign evaluation = page.code | append: '/blob/' | append: record.revision | append: '/Evaluation/' %}
 <figure class="evidence trace-figure">
-  <div class="trace-scope">
-    <div class="trace-header"><strong>Magnetic field · Z axis</strong><span>100 Hz</span></div>
+  <div class="trace-scope" data-recording="{{ '/assets/research/polaris/RawData_1.csv' | relative_url | bust_file_cache }}">
+    <div class="trace-header"><strong>Field along Z · µT</strong><span>100 Hz</span></div>
+    <div class="trace-array" role="group" aria-label="Select a sensor to see all three axes" hidden>
+      <button type="button" aria-pressed="true"><i class="ti ti-wave-sine" aria-hidden="true"></i> <span>Compare 4, 6, 8</span></button>
+      <div class="trace-board">
+        {% for i in (1..9) %}
+          <button type="button" data-sensor="{{ i }}" aria-pressed="false" aria-label="Sensor {{ i }}">
+            <span>{{ i }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
     <div class="trace-plot">
       <div class="trace-controls" hidden>
         <button type="button" class="trace-play">
@@ -16,7 +26,9 @@
       </div>
       {% for trace in record.traces %}
         <div class="trace-channel">
-          <span>Sensor {{ trace.sensor }}</span>
+          <div>
+            <span class="trace-label">Sensor {{ trace.sensor }}</span><b class="trace-value" aria-hidden="true"></b>
+          </div>
           <div class="trace-line">
             <svg viewBox="0 0 309 140" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 0V140 M100 0V140 M200 0V140 M300 0V140 M0 100H309" stroke="#bed4ff" opacity=".3" vector-effect="non-scaling-stroke" stroke-dasharray="3 4"/>
@@ -44,7 +56,7 @@
     </dl>
   </div>
   <figcaption>
-    Three of nine channels from the same pass, plotted at the same scale. The decoder uses the full array.
+    All traces share a scale. The tag ID and pose come from the full nine-sensor recording.
     <a href="{{ evaluation }}Data/Default_Tag/RawData_1.csv">Raw CSV <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
     <a href="{{ evaluation }}Results/Default_Tag_Exp.txt">Reference output <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
   </figcaption>

@@ -7,6 +7,9 @@
 /projects/:
   title: 项目
   description: 王纪科与合作者在磁感知方面的研究，包括道路标线识别、机器人定位、混凝土内部成像和磁轴键盘安全。
+/projects/experiments/:
+  title: 互动演示
+  description: 通过王纪科与合作者的互动演示，了解钢筋成像、磁轴键盘安全、机器人定位和道路标线识别。
 /news/:
   title: 动态
   description: 王纪科的学术报告、论文录用、获奖消息和近况。

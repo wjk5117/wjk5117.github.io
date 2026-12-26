@@ -16,12 +16,22 @@
   </head>
 
   <!-- Body -->
-  <body class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}">
+  <body id="top" class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}">
+    <a href="#main-content" class="skip-content">Skip to content</a>
     <!-- Header -->
     {% include header.liquid %}
 
     <!-- Content -->
-    <div class="container mt-5" role="main">
+    <main id="main-content" tabindex="-1" class="container mt-5" role="main">
+      {% if site.data.zh.pages[page.url] and page.url != '/404.html' %}
+        <div class="print-byline" hidden>
+          <span>
+            {{- site.first_name }}
+            {{ site.last_name -}}
+          </span>
+          <a href="{{ page.url | relative_url }}">{{ site.url | remove: 'https://' }}</a>
+        </div>
+      {% endif %}
       {% if page.toc and page.toc.sidebar %}
         {% if page.toc.sidebar == 'right' %}
           <div class="row">
@@ -45,7 +55,11 @@
       {% else %}
         {{ content }}
       {% endif %}
-    </div>
+    </main>
+
+    {% if page.layout == 'about' or page.layout == 'research-project' or page.permalink == '/publications/' %}
+      {% include plate-viewer.liquid %}
+    {% endif %}
 
     <!-- Footer -->
     {% include footer.liquid %}

@@ -2,56 +2,72 @@
   <div class="scan-plate">
     <div class="scan-pair">
       <div>
-        <span>Linear pass</span><strong>512 cm²</strong>
+        <span>Linear scan</span><strong>512 cm²</strong>
         <svg viewBox="0 0 264 236" fill="none" aria-hidden="true">
           <defs>
+            <linearGradient id="scan-sensor">
+              <stop stop-color="#de8035"/><stop offset=".42" stop-color="#ffedba"/><stop offset="1" stop-color="#ffb351"/>
+            </linearGradient>
+            <linearGradient id="scan-wake">
+              <stop stop-color="#2ba296" stop-opacity=".42"/><stop offset="1" stop-color="#99ffdb" stop-opacity=".64"/>
+            </linearGradient>
             <g id="nine-sensors">
-              <rect x="-6" y="-5" width="108" height="10" rx="3" fill="#0c302d" stroke="#98eed7"/>
+              <rect x="-6" y="-5.6" width="108" height="11.2" rx="3" fill="#0c302d" stroke="#c2fff2"/>
               {% for i in (0..8) %}
-                <circle cx="{{ i | times: 12 }}" r="3.3" fill="#ffca7d"/>
+                <circle cx="{{ i | times: 12 }}" r="3.65" fill="url(#scan-sensor)" stroke="#ffe1a9" stroke-width=".5"/>
               {% endfor %}
             </g>
           </defs>
-          <g stroke="#78e8cc">
-            <path d="M36 70H228V166H36Z" fill="#64d5c2" fill-opacity=".13"/>
+          <rect x="36" y="70" width="192" height="96" fill="#011e23" fill-opacity=".64" stroke="#86dbc9"/>
+          <rect class="scan-strip" x="36" y="70" width="192" height="96" fill="url(#scan-wake)"/>
+          <g stroke="#b3f8ea" stroke-opacity=".6" stroke-dasharray="1.5 3">
             {% for i in (1..7) %}
-              <path d="M36 {{ i | times: 12 | plus: 70 }}h192" stroke-opacity=".55" stroke-dasharray="1 3"/>
+              <path d="M36 {{ i | times: 12 | plus: 70 }}h192"/>
             {% endfor %}
           </g>
           <path d="M36 57v-9m0 4.5h192m0-4.5v9M24 70h-8m4 0v96m-4 0h8" stroke="#a1cfc5"/>
           <text x="132" y="42">32 cm</text>
           <text transform="translate(12 118) rotate(-90)">16 cm</text>
-          <g class="scan-linear">
-            <use href="#nine-sensors" transform="translate(228 70) rotate(90)"/>
+          <g class="scan-linear" transform="translate(228 70)">
+            <use href="#nine-sensors" transform="rotate(90)"/>
           </g>
           <path d="M36 185h192m-7-5 7 5-7 5" stroke="#ffd298" stroke-width="1.6"/>
         </svg>
+        <span class="scan-position" aria-hidden="true">32 cm</span>
       </div>
       <div>
-        <span>Full rotation</span><strong>≈ 804 cm²</strong>
+        <span>Rotary scan</span><strong>≈ 804 cm²</strong>
         <svg viewBox="0 0 264 236" fill="none" aria-hidden="true">
-          <g transform="translate(132 118)">
-            <circle r="96" fill="#64d5c2" fill-opacity=".16" stroke="#78e8cc"/>
+          <defs>
+            <radialGradient id="scan-pool" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="96">
+              <stop stop-color="#adffdf" stop-opacity=".62"/><stop offset="1" stop-color="#41b4aa" stop-opacity=".39"/>
+            </radialGradient>
+          </defs>
+          <g transform="translate(132 128)">
+            <circle r="96" fill="#011e23" fill-opacity=".64" stroke="#86dbc9"/>
+            <path class="scan-sector" d="M0 -96A96 96 0 1 1 0 96A96 96 0 1 1 0 -96Z" fill="url(#scan-pool)"/>
             {% for i in (1..7) %}
-              <circle r="{{ i | times: 12 }}" stroke="#78e8cc" stroke-opacity=".7" stroke-dasharray="1 3"/>
+              <circle r="{{ i | times: 12 }}" stroke="#b3f8ea" stroke-opacity=".6" stroke-dasharray="1.5 3"/>
             {% endfor %}
-            <path d="M-96 0H0" stroke="#dafff5"/>
-            <path d="M-96-4v8M-5 0h10M0-5v10" stroke="#dafff5"/>
-            <rect x="-78" y="-26" width="62" height="23" rx="4" fill="#12463f"/>
-            <text x="-47" y="-9">16 cm</text>
+            <path d="M-96-98v-10m0 5H0m0-5v10" stroke="#a1cfc5"/>
+            <text x="-48" y="-111">16 cm</text>
             <path d="M32-104A109 109 0 0 1 109 0m-5-6 5 6 5-7" stroke="#ffd298" stroke-width="1.6"/>
-            <g class="scan-rotary">
-              <use href="#nine-sensors" transform="rotate(-28)"/>
-            </g>
+            <path d="M0 0V-96" stroke="#c3f7e7" stroke-dasharray="3 3"/>
+            <g class="scan-rotary" transform="rotate(-90)"><use href="#nine-sensors"/></g>
           </g>
         </svg>
+        <span class="scan-position" aria-hidden="true">360°</span>
       </div>
     </div>
-    <button class="figure-action scan-repeat" type="button" hidden><i class="ti ti-refresh" aria-hidden="true"></i> Replay comparison</button>
+    <div class="scan-controls" hidden>
+      <button class="scan-repeat" type="button" aria-label="Compare the two scans"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+      <input type="range" min="0" max="100" value="100" aria-label="Fraction of each scan completed">
+      <output aria-hidden="true">100%</output>
+    </div>
     <div class="scan-note"><strong>1.57×</strong> the area with the same nine sensors</div>
   </div>
   <figcaption>
-    A 32 cm straight pass and a 16 cm radius sweep, drawn to scale. Gold dots mark the sensors.
+    Gold dots mark the sensors. Compare the areas at equal fractions of each scan, regardless of speed.
     <a href="{{ page.paper | relative_url }}#page=5">Paper, §4.2 <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
   </figcaption>
 </figure>

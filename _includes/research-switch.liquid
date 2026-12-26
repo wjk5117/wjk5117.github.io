@@ -1,6 +1,6 @@
 <figure class="study-compare">
   <div class="switch-panel">
-    <svg viewBox="0 0 530 354" role="img" aria-label="A key moves a magnet toward the Hall sensor on a circuit board.">
+    <svg class="switch-sketch" viewBox="0 0 530 354" role="img" aria-label="A key moves a magnet toward the Hall sensor on a circuit board.">
       <defs>
         <pattern id="key-grid" width="20" height="20" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="1.1" fill="#957868" opacity=".35"/>
@@ -49,6 +49,52 @@
         <text x="360" y="247" font-size="20" fill="#623825">Hall sensor</text>
       </g>
     </svg>
+    {% comment %}The first pose is a small still. The movable parts use a cropped, four-by-four atlas on demand.{% endcomment %}
+    <div class="key-plate" data-atlas="{{ '/assets/research/dualstrike/key-travel.webp' | relative_url | bust_file_cache }}" hidden>
+      <img
+        src="{{ '/assets/research/dualstrike/key-rest.webp' | relative_url | bust_file_cache }}"
+        width="1008"
+        height="672"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      >
+      <canvas width="512" height="512" aria-hidden="true"></canvas>
+      <svg viewBox="0 0 1008 672" role="img" aria-label="A key moves a magnet toward the Hall sensor on a circuit board.">
+        <defs>
+          <radialGradient id="switch-light">
+            <stop stop-color="#fff4b0"/><stop offset=".3" stop-color="#fdb633" stop-opacity=".6"/><stop offset="1" stop-color="#ff9138" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="key-paper">
+            <stop stop-color="#fff2dc" stop-opacity="0"/><stop offset="1" stop-color="#ffeed5" stop-opacity=".66"/>
+          </linearGradient>
+          <g id="key-callouts" fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <path class="key-cap-line" d="M492 182H556L630 124H680"/>
+            <path class="key-magnet-line" d="M384 338H427L610 321H680"/>
+            <path d="M394 470H433L622 522H680"/>
+          </g>
+        </defs>
+        <rect x="557" width="452" height="672" fill="url(#key-paper)"/>
+        <g class="key-signal" opacity=".12">
+          <ellipse cx="366" cy="462" rx="90" ry="60" fill="url(#switch-light)"/>
+          <g fill="none" stroke="#ffe096" stroke-width="2.8" transform="translate(366 462) rotate(7)">
+            <ellipse rx="62" ry="21"/><ellipse rx="83" ry="29" opacity=".74"/><ellipse rx="103" ry="36" opacity=".43"/>
+          </g>
+        </g>
+        <use href="#key-callouts" stroke="#fff5da" stroke-width="5" opacity=".71"/>
+        <use href="#key-callouts" stroke="#513522" stroke-width="2"/>
+        <g stroke="#fff9e5" stroke-width="3" fill="#5e3824">
+          <circle class="key-cap-pin" cx="492" cy="182" r="7"/>
+          <circle class="key-magnet-pin" cx="384" cy="338" r="7"/>
+          <circle cx="394" cy="470" r="7"/>
+        </g>
+        <g font-weight="540" font-size="40" fill="#3a2519">
+          <text x="704" y="138">Keycap</text>
+          <text x="704" y="335">Magnet</text>
+          <text x="704" y="536">Hall sensor</text>
+        </g>
+      </svg>
+    </div>
   </div>
   <div class="model-controls">
     <button type="button" data-travel="0">Released</button>

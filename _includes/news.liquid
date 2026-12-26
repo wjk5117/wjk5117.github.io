@@ -1,37 +1,65 @@
+{% assign updates = site.news | sort: 'date' | reverse %}
+{% assign years = updates | group_by_exp: 'item', 'item.date | date: "%Y"' %}
 <div class="news">
-  {% if site.news != blank %}
-    {% assign news_size = site.news | size %}
-    <div
-      class="table-responsive"
-      {% if include.limit and page.announcements.scrollable and news_size > 3 %}
-        style="max-height: min(24rem, 60vh); overflow-y: auto; scrollbar-gutter: stable; -webkit-overflow-scrolling: touch;"
-        tabindex="0"
-        role="region"
-        aria-label="Recent news, scroll to read more"
-      {% endif %}
+  <nav class="news-index" aria-label="News by year">
+    {% for year in years %}
+      <a href="#year-{{ year.name }}">{{ year.name }}</a>
+    {% endfor %}
+    <a
+      class="news-feed"
+      href="{{ '/feed.xml' | relative_url }}"
+      aria-label="Subscribe to the English Atom feed"
+      title="Subscribe to the English Atom feed"
     >
-      <table class="table table-sm table-borderless">
-        {% assign news = site.news | sort: 'date' | reverse %}
-        {% if include.limit and page.announcements.limit %}
-          {% assign news_limit = page.announcements.limit %}
-        {% else %}
-          {% assign news_limit = news_size %}
-        {% endif %}
-        {% for item in news limit: news_limit %}
-          <tr id="{{ item.slug }}">
-            <th scope="row" style="width: 20%">{{ item.date | date: '%b %d, %Y' }}</th>
-            <td>
+      <i class="ti ti-rss" aria-hidden="true"></i> <span>News feed</span>
+    </a>
+  </nav>
+  {% for year in years %}
+    <section class="news-year" aria-labelledby="year-{{ year.name }}">
+      <h2 id="year-{{ year.name }}">{{ year.name }}</h2>
+      <ol>
+        {% for item in year.items %}
+          {% case item.kind %}
+            {% when 'award' %}
+              {% assign icon = 'ti-award' %}
+            {% when 'talk' %}
+              {% assign icon = 'ti-microphone-2' %}
+            {% when 'degree' %}
+              {% assign icon = 'ti-school' %}
+            {% when 'work' %}
+              {% assign icon = 'ti-briefcase' %}
+            {% when 'service' %}
+              {% assign icon = 'ti-checklist' %}
+            {% else %}
+              {% assign icon = 'ti-file-text' %}
+          {% endcase %}
+          <li id="{{ item.slug }}" class="news-item">
+            <div class="news-when">
+              <i class="ti {{ icon }}" aria-hidden="true"></i>
+              <time datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date | date: '%b %-d' }}</time>
+            </div>
+            <div class="news-text">
               {% if item.inline %}
-                {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
+                {{ item.content | remove: '<p>' | remove: '</p>' }}
               {% else %}
                 <a class="news-title" href="{{ item.url | relative_url }}">{{ item.title }}</a>
               {% endif %}
-            </td>
-          </tr>
+            </div>
+            {% if item.paper_key and site.data.plates[item.paper_key] %}
+              {% assign illustration = '/assets/research/plates/' | append: site.data.plates[item.paper_key].id | append: '-th.webp' %}
+              <a class="news-art" href="{{ '/publications/' | relative_url }}#{{ item.paper_key }}">
+                <img
+                  width="108"
+                  height="72"
+                  alt="{{ site.data.papers[item.paper_key].title | escape }}"
+                  src="{{ illustration | relative_url | bust_file_cache }}"
+                  loading="lazy"
+                >
+              </a>
+            {% endif %}
+          </li>
         {% endfor %}
-      </table>
-    </div>
-  {% else %}
-    <p>No news so far...</p>
-  {% endif %}
+      </ol>
+    </section>
+  {% endfor %}
 </div>

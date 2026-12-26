@@ -1,0 +1,43 @@
+# Search shortcuts into the interactive portions of each study.
+maglens:
+  - [corrosion, "Track 72 hours of corrosion", "观察钢筋在 72 小时内的锈蚀变化", "caliper diameter corrosion rebar 生锈 锈蚀 腐蚀 直径 卡尺 钢筋 72"]
+  - [interactive, "Scan a wall in nine steps", "分九次扫描墙内的钢筋", "concrete wall scan image 混凝土 墙体 成像"]
+  - [hardware, "Compare two scan paths", "比较直线和旋转扫描的覆盖面积", "linear rotary coverage area sensors 传感器 阵列 旋转 扫描面积 扫描仪"]
+  - [overview, "Find bends and crossings in rebar", "辨认弯折和交叉的钢筋", "shape scan overlap contours IoU 轮廓 交并比 重建 形状 拐角"]
+dualstrike:
+  - [defense, "Compare two shielding designs", "对比两种传感器屏蔽方案", "shielding protection hardware 磁轴键盘 霍尔传感器 安全 防护 屏蔽"]
+  - [interactive, "Press a magnetic key", "按下磁轴键帽，观察传感器", "hall keyboard keycap switch 键盘 按键 霍尔 开关"]
+  - [results, "Which keyboards were tested?", "各项实验用了哪些键盘？", "study test scope six keyboard models sample 实验范围 样本 六款键盘"]
+polaris:
+  - [
+      headings,
+      "Approach a tag from five angles",
+      "从五个方向驶过磁标记",
+      "robot car heading angle error localization 定位 误差 航向 航向误差 定位误差 机器人 小车 磁标记",
+    ]
+  - [interactive, "Rotate a magnet to change the code", "转动磁铁，观察三位编码", "orientation disc bits encoding MOSK 磁铁 角度 编码"]
+  - [
+      recording,
+      "Replay the magnetic field readings",
+      "回放小车驶过标记时的信号",
+      "samples magnetic field measurement sensor array 传感器 实验 信号 磁场 数据 阵列",
+    ]
+metro:
+  - [
+      decoder,
+      "Decode an arrow under snow",
+      "读出雪下的道路箭头",
+      "three magnets tag arrow left turn magnetic marking road 汽车 磁铁 道路 标线 雪地 雪地箭头 箭头 转弯 磁标记",
+    ]
+  - [
+      interactive,
+      "Compare the camera and the magnetic reader",
+      "对比相机和磁传感器在雪地里的表现",
+      "snow visibility weather detection 雪天 雨雪 道路 识别率",
+    ]
+  - [
+      results,
+      "Adjust the car’s sensor height",
+      "调节车载传感器的离地高度",
+      "clearance detection ground car road array 离地间隙 检出率 底盘高度 离地高度 车道线",
+    ]

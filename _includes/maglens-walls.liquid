@@ -2,7 +2,7 @@
   <div class="wall-pair">
     {% for wall in page.building_walls %}
       <div>
-        <img src="{{ wall.photo | relative_url }}" width="1080" height="480" loading="lazy" alt="{{ wall.alt | escape }}">
+        <img src="{{ wall.photo | relative_url }}" width="1080" height="480" loading="eager" fetchpriority="low" alt="{{ wall.alt | escape }}">
         <table>
           <thead>
             <tr>

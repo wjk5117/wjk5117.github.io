@@ -4,7 +4,7 @@ og_image_alt: Polaris, a mobile robot reading a magnetic landmark
 layout: research-project
 short_title: Polaris
 venue: MobiCom 2024
-summary: Magnetic markers help robots identify landmarks and estimate their pose without a camera.
+summary: A robot reads magnetic tags in the floor to correct its position and heading without a camera.
 cover_scene: polaris
 demo_alt: The sensor array reads a pattern of magnets. A ring and an arrow show the robot’s position and heading.
 cover_art: /assets/research/covers/polaris.svg
@@ -26,12 +26,13 @@ facts:
   context: Miniature car
   setup: 3 sensors · 1.6 cm square tag
   results:
-    - [0.58 mm, Mean position error]
-    - ["0.997°", Mean heading error]
-    - [25.08 mW, Sensor array power]
+    - [0.58 mm, Mean position error, miniature]
+    - ["0.997°", Mean heading error, miniature]
+    - [25.08 mW, Sensor array power, sensor-power]
 sections:
   - [overview, Overview]
   - [recording, Sensor recording]
+  - [headings, Approach angle]
   - [method, Tag design]
   - [hardware, Hardware]
   - [results, Robot trials]
@@ -59,15 +60,23 @@ Each passive marker, or _fiducial_, carries an identifier and a reference direct
 
 <h2 id="recording">One pass over a magnetic tag</h2>
 
-Replay the same pass across three sensors. Each peak marks a change in the magnetic field.
+Drag across the traces to compare the signals. Select a sensor to see its X, Y and Z readings.
 
 {% include polaris-trace.liquid %}
 
-This run had **1.42 mm** of position error. The **0.58 mm** mean above comes from a separate miniature car experiment.
+On this pass, the estimated position was **1.42 mm** from the reference position. The **0.58 mm** average at the top of this page comes from a separate test with the miniature car.
+
+<h2 id="headings">Does it matter which way the robot approaches?</h2>
+
+The robot drove over the same tag **ten times from each of five directions**. It detected all five magnets on every pass. Compare the mean errors in magnet location and robot heading.
+
+{% include polaris-headings.liquid %}
+
+These trials used the **nine-sensor car** and an 8 cm square tag. [Paper, Fig. 19]({{ page.paper | relative_url }}#page=11)
 
 <h2 id="method">How a constellation stores an ID</h2>
 
-A disc magnet has a north and a south pole. With the poles on opposite sides of the disc, rotating it changes the direction of the magnetic field. We call this encoding scheme **magnetic orientation-shift keying (MOSK)**.
+Each disc is magnetized across its diameter, with the north and south poles at opposite points on the rim. Turning the disc changes the direction of its field. We use that direction to store information, a technique we call **magnetic orientation-shift keying (MOSK)**.
 
 Each 45° step selects one of eight directions, so a single magnet can represent three bits. Eight magnets in this configuration can carry **24 bits** through orientation alone. The positions of the magnets can encode additional information.
 
@@ -102,7 +111,7 @@ We placed two tags **one meter apart**. The first instructed the car to start an
 
 The robot interpreted both tags and corrected its trajectory in all the reported runs. We also measured how interference and the size of the robot affected decoding.
 
-<div class="table-responsive" markdown="1">
+<div class="table-responsive" id="miniature" markdown="1">
 
 | Experiment                | Finding                                                             | Conditions                                                                              |
 | :------------------------ | :------------------------------------------------------------------ | :-------------------------------------------------------------------------------------- |
@@ -112,6 +121,9 @@ The robot interpreted both tags and corrected its trajectory in all the reported
 | Sensor power              | **77.22 mW** on the robot car and **25.08 mW** on the miniature car | Power drawn by the sensor arrays alone                                                  |
 
 </div>
+
+The **25.08 mW** figure covers the miniature car’s three magnetic sensors. It excludes power for driving the car or running the decoder. [Miniature platform and power measurements]({{ page.paper | relative_url }}#page=13)
+{: #sensor-power}
 
 The reader must pass close to the tag. A wider gap weakens the magnetic signal, so the sensor height and tag dimensions matter when fitting Polaris to another robot.
 

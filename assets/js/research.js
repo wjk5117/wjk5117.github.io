@@ -1,4 +1,5 @@
 (() => {
+  "use strict";
   const zh = document.documentElement.lang === "zh-Hans";
   const study = document.querySelector(".research-study");
   // The instrument stays fixed while the field shifts subtly with the pointer.
@@ -16,41 +17,47 @@
       field.style.removeProperty("--drift-y");
     });
   }
-  // Replay the two scanner paths together.
-  const coverage = study.querySelector(".scan-pair");
-  if (coverage) {
-    const replay = study.querySelector(".scan-repeat");
-    function run() {
-      coverage.classList.remove("scan-follow");
-      void coverage.offsetWidth;
-      coverage.classList.add("scan-follow");
-    }
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.classList.contains("field-playing")) {
-      replay.hidden = false;
-      replay.addEventListener("click", run);
-      if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver(
-          ([entry]) => {
-            if (entry.intersectionRatio < 0.45) return;
-            if (document.documentElement.classList.contains("field-playing")) run();
-            observer.disconnect();
-          },
-          { threshold: 0.45 }
-        );
-        observer.observe(coverage);
+  const sample = study.querySelector(".keyboard-study");
+  if (sample) {
+    const tests = [...sample.querySelectorAll("[data-group-ids]")];
+    const boards = sample.querySelectorAll("[data-board]");
+    const showTest = (selected) => {
+      const ids = selected.dataset.groupIds.split(" ");
+      for (const board of boards) board.classList.toggle("in-study", ids.includes(board.dataset.board));
+      for (const button of tests) {
+        button.setAttribute("aria-pressed", String(button === selected));
+        document.getElementById(button.getAttribute("aria-controls")).hidden = button !== selected;
       }
+    };
+    for (const button of tests) {
+      button.disabled = false;
+      button.addEventListener("click", () => showTest(button));
     }
+    showTest(tests[0]);
   }
   const shields = study.querySelector(".shield-reveal");
   if (shields) {
-    shields.hidden = false;
+    const controls = shields.parentElement;
+    const range = controls.querySelector("input");
+    const pair = study.querySelector(".defense-pair");
     const label = shields.querySelector("span");
     const initial = label.textContent;
-    shields.addEventListener("click", () => {
-      const lifted = study.querySelector(".defense-pair").classList.toggle("shields-raised");
+    const setShieldHeight = (level, animate) => {
+      const lifted = level > 0;
+      pair.classList.toggle("shields-moving", animate);
+      pair.classList.toggle("shields-raised", lifted);
+      pair.style.setProperty("--lift", level / 100);
+      range.setAttribute("aria-valuetext", level + "%");
       shields.setAttribute("aria-pressed", String(lifted));
       label.textContent = lifted ? (zh ? "放回屏蔽层" : "Lower shields") : initial;
+    };
+    controls.hidden = false;
+    shields.addEventListener("click", () => {
+      range.value = Number(range.value) > 0 ? 0 : 100;
+      setShieldHeight(Number(range.value), true);
     });
+    range.addEventListener("input", () => setShieldHeight(Number(range.value), false));
+    setShieldHeight(Number(range.value), false);
   }
 
   // Direct manipulation and the slider feed the same diagram and readout.
@@ -175,6 +182,9 @@
       labels.forEach((label, i) => label.classList.toggle("selected-code", i === index));
       study.querySelector(".angle-output").textContent = angle + "°";
       study.querySelector(".bit-output").textContent = bits;
+      study.querySelectorAll(".bit-lights rect").forEach((light, i) => {
+        light.setAttribute("fill", bits[i] === "1" ? "#ffdf8f" : "#49618e");
+      });
       rotor.setAttribute("aria-valuetext", angle + (zh ? " 度，编码 " : " degrees, code ") + bits.split("").join(" "));
     }
     let initial;
@@ -259,16 +269,76 @@
   let current = body.dataset.featured;
   let full = false;
 
+  const narrow = matchMedia("(max-width: 899px)");
+  const picker = nav.querySelector(".chapter-picker");
+  const options = nav.querySelector("#chapter-options");
+  const choose = picker.querySelector(".chapter-choose");
+  const previous = picker.querySelector(".chapter-prev");
+  const next = picker.querySelector(".chapter-next");
+  const titleFor = (link) =>
+    [...link.childNodes]
+      .filter((n) => n.nodeType === Node.TEXT_NODE)
+      .map((n) => n.textContent)
+      .join("")
+      .trim();
+
+  function expandList(expand) {
+    choose.setAttribute("aria-expanded", String(expand && narrow.matches));
+    options.hidden = narrow.matches && !expand;
+  }
+  function setupPicker() {
+    picker.hidden = !narrow.matches;
+    expandList(false);
+    nav.classList.toggle("has-picker", narrow.matches);
+  }
+  function enableMenu() {
+    narrow.addEventListener("change", setupPicker);
+    setupPicker();
+    choose.addEventListener("click", () => expandList(options.hidden));
+    choose.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowDown") return;
+      e.preventDefault();
+      expandList(true);
+      options.querySelector("a[aria-current]")?.focus();
+    });
+    nav.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && narrow.matches && !options.hidden) {
+        expandList(false);
+        choose.focus({ preventScroll: true });
+        return;
+      }
+      const from = links.indexOf(e.target);
+      if (from < 0 || e.altKey || e.metaKey || e.ctrlKey) return;
+      const to = { ArrowDown: from + 1, ArrowUp: from - 1, Home: 0, End: links.length - 1 }[e.key];
+      if (typeof to === "number") {
+        e.preventDefault();
+        links[(to + links.length) % links.length].focus();
+      }
+    });
+    const closeOutside = (e) => {
+      if (!nav.contains(e.target)) expandList(false);
+    };
+    document.addEventListener("click", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    const step = (by) => {
+      const index = links.findIndex((a) => a.hash === "#" + current);
+      links[index + by]?.click();
+    };
+    previous.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+  }
   function mark(id) {
     current = id;
+    const index = links.findIndex((link) => link.hash === "#" + id);
+    if (index < 0) return;
     for (const link of links) {
-      if (link.hash === "#" + id) {
-        link.setAttribute("aria-current", "location");
-        if (nav.scrollWidth > nav.clientWidth) {
-          nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
-        }
-      } else link.removeAttribute("aria-current");
+      if (link === links[index]) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
     }
+    choose.querySelector("span").textContent = index + 1 + " / " + links.length;
+    choose.querySelector("b").textContent = titleFor(links[index]);
+    previous.disabled = index === 0;
+    next.disabled = index === links.length - 1;
   }
   function selectChapter(id) {
     if (!chapters.has(id)) return;
@@ -278,16 +348,17 @@
     }
     body.classList.toggle("chapter-view", !full);
   }
-  function reveal(hash) {
+  function reveal(hash, align = false) {
     const target = document.getElementById(hash.slice(1));
     const chapter = target?.closest(".chapter");
     if (!chapter) return;
-    const wasHidden = chapter.hidden;
-    selectChapter(chapter.firstElementChild.id);
     const extra = target.closest("details");
+    const wasHidden = chapter.hidden || (extra && !extra.open);
+    selectChapter(chapter.firstElementChild.id);
     if (extra) extra.open = true;
-    // On Back/Forward the browser may have tried to scroll while hidden.
-    if (wasHidden) target.scrollIntoView({ block: "start", behavior: "instant" });
+    // A browser can follow a fragment before we collapse the preceding chapters,
+    // or try to find it on Back/Forward while its chapter is hidden.
+    if (align || wasHidden) target.scrollIntoView({ block: "start", behavior: "instant" });
   }
   function organizeChapters() {
     const headings = [...text.querySelectorAll(":scope > h2")];
@@ -305,16 +376,7 @@
       chapter?.append(child);
     }
     const moreLabel = body.querySelector(".chapter-more")?.textContent;
-    // Fade overflowing edges of the mobile chapter menu without hiding the end links.
-    function edges() {
-      nav.style.setProperty("--start", nav.scrollLeft > 2 ? "transparent" : "black");
-      nav.style.setProperty("--end", nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 2 ? "transparent" : "black");
-    }
-    nav.addEventListener("scroll", edges, { passive: true });
-    window.addEventListener("resize", () => {
-      mark(current);
-      edges();
-    });
+    enableMenu();
     const featured = chapters.get(current);
     const figure = featured.querySelector("figure");
     if (figure?.nextElementSibling && moreLabel) {
@@ -328,14 +390,20 @@
     }
     body.querySelector(".chapter-heading").hidden = false;
     selectChapter(current);
-    reveal(location.hash);
-    edges();
+    // Respect native scroll restoration on reload and history traversal.
+    const navigation = performance.getEntriesByType?.("navigation")[0];
+    reveal(location.hash, !navigation || navigation.type === "navigate");
     study.addEventListener("click", (event) => {
       const link = event.target.closest('a[href^="#"]');
       if (!link || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
       const target = document.getElementById(link.hash.slice(1));
       const section = target?.closest(".chapter");
-      if (section) selectChapter(section.firstElementChild.id);
+      if (section) {
+        expandList(false);
+        selectChapter(section.firstElementChild.id);
+        const extra = target.closest("details");
+        if (extra) extra.open = true;
+      }
     });
     window.addEventListener("hashchange", () => reveal(location.hash));
     const label = mode.querySelector("span");
@@ -377,32 +445,106 @@
   }
   organizeChapters();
 
+  // Send the lightweight figures with the page so even a hidden chapter can
+  // print immediately. Only offer its original file to a high-density display
+  // once the reader is approaching that figure. Zoom always opens the original.
+  if (window.devicePixelRatio > 1 && !navigator.connection?.saveData && "IntersectionObserver" in window) {
+    const screen = matchMedia("screen");
+    const figures = new IntersectionObserver(
+      (entries, observer) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting || !screen.matches) continue;
+          target.srcset = target.dataset.srcset;
+          observer.unobserve(target);
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+    for (const image of study.querySelectorAll(".research-figure img[data-srcset]")) figures.observe(image);
+  }
+
   const dialog = study.querySelector(".study-dialog");
   if (!dialog?.showModal) return;
   const image = dialog.querySelector("img");
+  const frame = image.parentElement;
   const toggle = dialog.querySelector(".toggle-size");
-  function setScale(actual) {
-    image.style.width = actual ? "auto" : "100%";
+  const figures = [...study.querySelectorAll(".research-figure a")];
+  const number = dialog.querySelector(".figure-turn span");
+  const sectionLink = dialog.querySelector(".figure-section");
+  dialog.querySelector(".figure-turn").hidden = figures.length < 2;
+  let cursor = 0,
+    pan = null;
+  function setScale(actual, anchor) {
+    const rect = image.getBoundingClientRect();
+    const width = frame.clientWidth;
+    const x = anchor ? (anchor.clientX - rect.left) / rect.width : 0.5;
+    const y = anchor ? (anchor.clientY - rect.top) / rect.height : 0.5;
+    frame.classList.toggle("zoom", actual);
+    image.style.width = actual ? Math.max(width, image.naturalWidth) + "px" : "100%";
     image.style.maxHeight = actual ? "none" : "64dvh";
     toggle.textContent = zh ? (actual ? "适应屏幕" : "原始尺寸") : actual ? "Fit to screen" : "Full size";
     toggle.setAttribute("aria-pressed", String(actual));
-    image.parentElement.scrollTo(0, 0);
+    frame.scrollTo(actual ? image.clientWidth * x - frame.clientWidth / 2 : 0, actual ? image.clientHeight * y - frame.clientHeight / 2 : 0);
   }
-  toggle.addEventListener("click", () => setScale(toggle.getAttribute("aria-pressed") !== "true"));
+  function displayFigure(index) {
+    cursor = (index + figures.length) % figures.length;
+    const link = figures[cursor],
+      figure = link.closest("figure");
+    const section = link.closest(".chapter");
+    const target = section && links.find((a) => a.hash === "#" + section.firstElementChild.id);
+    if (target) {
+      sectionLink.href = "#" + figure.id;
+      sectionLink.querySelector("span").textContent = titleFor(target);
+    }
+    sectionLink.hidden = !target;
+    image.src = link.href;
+    image.alt = link.querySelector("img").alt;
+    dialog.querySelector(".figure-file").href = link.href;
+    dialog.querySelector("p").textContent = figure.querySelector("figcaption").textContent;
+    number.textContent = cursor + 1 + " / " + figures.length;
+    if (!dialog.open) dialog.showModal();
+    setScale(false);
+    dialog.scrollTop = 0;
+  }
+  toggle.addEventListener("click", () => setScale(!frame.classList.contains("zoom")));
+  sectionLink.addEventListener("click", (e) => {
+    if (!e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) dialog.close();
+  });
   dialog.querySelector(".close-figure").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
   });
-  for (const link of study.querySelectorAll(".research-figure a")) {
+  dialog.querySelector(".figure-back").addEventListener("click", () => displayFigure(cursor - 1));
+  dialog.querySelector(".figure-forward").addEventListener("click", () => displayFigure(cursor + 1));
+  dialog.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === "+" || e.key === "=") setScale(true);
+    else if (e.key === "-" || e.key === "0") setScale(false);
+    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      if (frame === document.activeElement && frame.classList.contains("zoom")) return;
+      displayFigure(cursor + (e.key === "ArrowRight" ? 1 : -1));
+    } else return;
+    e.preventDefault();
+  });
+  frame.addEventListener("dblclick", (e) => setScale(!frame.classList.contains("zoom"), e));
+  frame.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || !frame.classList.contains("zoom") || e.button !== 0) return;
+    frame.setPointerCapture(e.pointerId);
+    pan = { left: frame.scrollLeft + e.clientX, top: frame.scrollTop + e.clientY };
+  });
+  frame.addEventListener("pointermove", (e) => {
+    if (!pan) return;
+    frame.scrollTo(pan.left - e.clientX, pan.top - e.clientY);
+  });
+  frame.addEventListener("lostpointercapture", () => {
+    pan = null;
+  });
+  for (const [index, link] of figures.entries()) {
+    link.setAttribute("aria-haspopup", "dialog");
     link.addEventListener("click", (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      image.src = link.href;
-      image.alt = link.querySelector("img").alt;
-      dialog.querySelector("a").href = link.href;
-      dialog.querySelector("p").textContent = link.nextElementSibling.textContent;
-      dialog.showModal();
-      setScale(false);
+      displayFigure(index);
     });
   }
 })();

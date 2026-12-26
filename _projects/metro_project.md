@@ -4,7 +4,7 @@ og_image_alt: METRO, a vehicle reading magnetic road markings beneath snow
 layout: research-project
 short_title: METRO
 venue: SenSys 2023
-summary: Magnetic road markings help vehicles read lane information through rain, snow and dust.
+summary: A car reads magnetic road markings even when rain, snow or dust obscures the paint.
 cover_scene: metro
 demo_alt: Snow obscures the road markings and sign. The car detects three magnets in sequence along its path. After the third, the dashboard displays “SLOW DOWN”.
 cover_art: /assets/research/covers/metro.svg
@@ -35,10 +35,11 @@ snow_trials:
     label: Heavy snow
     alt: Simulated heavy snow hides the painted arrow and the magnetic road markers.
     camera: 0
+# Arrow order, forward pole of each magnet, and outcomes from §8.3 and Table 3.
 arrows:
-  - { name: Straight, camera: [10, 8, 0] }
-  - { name: Left, camera: [10, 8, 0] }
-  - { name: Straight or right, camera: [10, 7, 0] }
+  - { name: Straight, poles: NNN, camera: [10, 8, 0] }
+  - { name: Left, poles: SSS, camera: [10, 8, 0] }
+  - { name: Straight or right, poles: SNS, camera: [10, 7, 0] }
 # Figure 14b, rounded to whole percentages (height, line, transverse).
 clearances:
   - [15, 100, 100]
@@ -53,18 +54,19 @@ facts:
   context: On-road evaluation
   setup: Lane lines and road symbols
   results:
-    - ["> 96%", Overall accuracy]
-    - ["$0.17/m", Lane line materials (est.)]
-    - [1 month, Field deployment]
+    - ["> 96%", Overall accuracy, road-accuracy]
+    - ["$0.17/m", Lane line materials (est.), marking-cost]
+    - [1 month, Field deployment, field-test]
 sections:
   - [overview, Overview]
   - [snow, Snow trials]
+  - [decoder, Read a tag]
   - [method, Encoding]
   - [hardware, Vehicle hardware]
   - [results, Road tests]
   - [reproduce, Bench demo]
   - [publication, Publication]
-credits: Figures from Wang et al. (SenSys 2023). Both snow comparisons pair the nine panels of Figure 19 with Table 3.
+credits: Figures from Wang et al. (SenSys 2023). The snow comparisons use Figure 19 and Table 3. The illustrated reader uses the three pole sequences from the snow trials.
 ---
 
 <h2 id="overview">When the paint disappears</h2>
@@ -86,6 +88,14 @@ We tested three painted arrows on clear pavement and under light and heavy simul
 
 Under light cover, the camera recognized each arrow in seven or eight of ten passes. Under heavy cover, it missed every arrow. METRO read all three markings on every pass in this test. Other speeds, cameras and snow conditions could change the outcome.
 
+<h2 id="decoder">Three magnets, one arrow</h2>
+
+In the snow trials, we placed **three magnets one meter apart** along the direction of travel. The reader distinguishes arrows by which pole faces forward at each position. Try flipping the middle magnet.
+
+{% include metro-reader.liquid %}
+
+Only the three patterns tested in the [snow trials]({{ page.paper | relative_url }}#page=11) are assigned arrows here. The animation is slowed down to show the reading order.
+
 <h2 id="method">How magnets encode a road marking</h2>
 
 For **lane lines**, the direction of each magnet distinguishes a solid boundary from a dashed one. A passing sensor can tell which type of line the vehicle is crossing.
@@ -98,6 +108,9 @@ An **arrow** needs more information. METRO reads both the polarity of a sequence
    caption="Lane lines use polarity. Transverse markings combine polarity and spacing. Figure 3." %}
 
 The reader detects the magnets in the sensor data and uses the vehicle’s speed and heading to estimate the distance traveled along the tag. This accounts for a car crossing the marking at an angle.
+
+For a lane line, we estimated **$1 in materials per 6 m**, or about **$0.17 per meter**. This estimate covers the magnets and their protective shells. [Material costs]({{ page.paper | relative_url }}#page=10)
+{: #marking-cost}
 
 <h2 id="hardware">A reader under the bumper</h2>
 
@@ -119,7 +132,8 @@ Rotating wheels produce a periodic magnetic signal that can obscure the brief pe
 
 <h2 id="results">Road tests and operating limits</h2>
 
-How high can a sensor sit above the road and still detect a single magnet? Drag across the five measured heights.
+In road tests, METRO read **over 96%** of markings correctly. How far above the road can the sensors still pick up a single magnet? Use the + and − buttons or drag across the graph to compare the five heights.
+{: #road-accuracy}
 
 {% include metro-clearance.liquid %}
 
@@ -127,7 +141,10 @@ At 35 cm, detection fell to **67%** for lane-line magnets and **47%** for transv
 
 ### Reading a complete tag
 
-In a separate test with a sequence of magnets, the reader decoded the tag with over **97%** accuracy through 30 cm of clearance. At 35 cm, it succeeded in **5 of 10** passes. We also decoded the test tag at 55 mph in a speed sweep and observed no damage or demagnetization over one month of field deployment. [Road tests, §7.3]({{ page.paper | relative_url }}#page=9)
+In a separate test with a sequence of magnets, the reader decoded the tag with over **97%** accuracy through 30 cm of clearance. At 35 cm, it succeeded in **5 of 10** passes. We also decoded the test tag at 55 mph in a separate speed test. [Road tests, §7.3]({{ page.paper | relative_url }}#page=9)
+
+After **one month** on a public road, the tags showed no visible damage or loss of magnetization. [Field deployment, §8.2]({{ page.paper | relative_url }}#page=11)
+{: #field-test}
 
 <h2 id="reproduce">A bench test before the road</h2>
 

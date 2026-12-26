@@ -17,13 +17,14 @@ comparison:
   context: Wall experiment
   setup: 60 × 60 cm wall · 3 rebars
   results:
-    - [0.94, Contour IoU]
-    - ["< 3.5 mm", Depth error]
-    - ["12 min", Total inspection time]
+    - [0.94, Contour IoU, wall]
+    - ["< 3.5 mm", Depth error, wall-accuracy]
+    - ["12 min", Total inspection time, inspection-time]
 sections:
   - [overview, Overview]
   - [hardware, Scanner design]
   - [wall, Wall experiment]
+  - [corrosion, Corrosion]
   - [buildings, Building walls]
   - [method, Imaging method]
   - [results, Performance]
@@ -42,7 +43,7 @@ building_walls:
     maglens: [22.6, 15.7]
 short_title: MagLens
 venue: SenSys 2026
-summary: A handheld scanner maps the shape and depth of steel hidden in concrete.
+summary: A handheld scanner traces the outline of steel bars and measures how deep they lie in concrete.
 cover_scene: maglens
 demo_alt: A sensor array rotates over concrete to reveal the steel bars beneath the surface.
 cover_art: /assets/research/covers/maglens.svg
@@ -53,7 +54,7 @@ importance: 0
 category: work
 related_publications: false
 paper_key: wang2026maglens
-credits: "Figures adapted from Wang et al. (SenSys 2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The interactive comparison and building wall images use cropped panels from Figures 26 and 27."
+credits: "Figures adapted from Wang et al. (SenSys 2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The interactive comparisons use crops from Figures 19–21, 26 and 27."
 ---
 
 <h2 id="overview">Beyond locating a bar</h2>
@@ -61,6 +62,8 @@ credits: "Figures adapted from Wang et al. (SenSys 2026), [CC BY 4.0](https://cr
 A rebar locator can tell an inspector the position and depth of a steel bar. Could a handheld instrument also show where the bar bends or where corrosion has thinned it?
 
 Steel retains a weak magnetic field. Its pattern depends on the shape of the object and its distance from the surface. We built MagLens to measure that pattern through concrete and reconstruct the steel beneath it.
+
+{% include maglens-shapes.liquid %}
 
 <h2 id="hardware">Why rotate nine sensors?</h2>
 
@@ -86,7 +89,7 @@ We built a **60 × 60 cm** test wall with three vertical steel bars, each 12 mm 
    alt="Concrete wall testbed, overlapping scan plan, handheld scanning, and stitched reconstruction showing three embedded rebars"
    caption="From a planned sequence of local scans to a stitched image of concealed reinforcement. Figure 26 from the paper." %}
 
-<figure class="inspection-time">
+<figure class="inspection-time" id="inspection-time">
   <div class="inspection-total"><strong>12 minutes</strong> from marking to the last scan</div>
   <div class="inspection-track">
     <span><b>4 min</b> Mark centers</span>
@@ -96,6 +99,18 @@ We built a **60 × 60 cm** test wall with three vertical steel bars, each 12 mm 
 </figure>
 
 At each mark, the scanner made one full turn. We used the distances between marks to align the nine images. The composite recovered all three bars with a **contour IoU of 0.94** and **depth error below 3.5 mm**. IoU measures the overlap between the reconstructed and known outlines. A perfect match scores 1.
+{: #wall-accuracy}
+
+<h2 id="corrosion">Tracking corrosion over 72 hours</h2>
+
+During an accelerated corrosion experiment, we compared the reconstructed diameter of a rebar with caliper measurements. The largest difference was **1 mm**. The images show where the bar narrowed over 72 hours.
+
+{% include maglens-corrosion.liquid %}
+
+{% include research-figure.liquid
+   image="/assets/research/maglens/corrosion" ext=".jpg" width=1080 height=597
+   alt="Accelerated corrosion experiment and rebar photographs paired with reconstructed contours at 0, 18, 36, 54, and 72 hours"
+   caption="Measured and reconstructed rebar cross sections throughout the corrosion experiment. Figure 21 from the paper." %}
 
 <h2 id="buildings">What changes in a building?</h2>
 
@@ -147,15 +162,6 @@ These readings use the bar’s own magnetization. At 11 cm, **pre-magnetization 
 ### Shapes outside the training set
 
 We tested a disc spring, a pipe wrench jaw and a pair of garden shears. The reconstructed outlines scored 0.82, 0.85 and 0.82 IoU, respectively. Depth errors were below 5 mm for all three objects.
-
-### Tracking corrosion
-
-During an accelerated corrosion experiment, we compared the reconstructed diameter of a rebar with caliper measurements. The largest difference was **1 mm**. The images show where the bar narrowed over 72 hours.
-
-{% include research-figure.liquid
-   image="/assets/research/maglens/corrosion" ext=".jpg" width=1080 height=597
-   alt="Accelerated corrosion experiment and rebar photographs paired with reconstructed contours at 0, 18, 36, 54, and 72 hours"
-   caption="Measured and reconstructed rebar cross sections throughout the corrosion experiment. Figure 21 from the paper." %}
 
 ### Acquisition and processing time
 

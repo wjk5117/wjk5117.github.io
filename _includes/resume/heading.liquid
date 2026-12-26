@@ -1,0 +1,10 @@
+{%- case include.key -%}
+  {%- when 'basics' -%}
+    Research interests
+  {%- when 'work' -%}
+    Experience
+  {%- when 'volunteer' -%}
+    Academic and teaching service
+  {%- else -%}
+    {{ include.key | capitalize }}
+{%- endcase -%}

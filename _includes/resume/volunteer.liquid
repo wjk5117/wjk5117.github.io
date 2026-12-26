@@ -6,11 +6,14 @@
         {% assign date = content.dateLabel %}
         {% include resume/date.liquid date=date location=content.location %}
         <div>
-          <h4 class="title font-weight-bold" data-toc-skip>
+          <h3 class="title font-weight-bold" data-toc-skip>
             {% include resume/link.liquid url=content.url text=content.position %}
-          </h4>
+          </h3>
           <p>{{ content.organization }}</p>
-          <p class="cv-note">{{ content.summary }}</p>
+          {% comment %}Three existing service descriptions only repeat the role, date and venue above.{% endcomment %}
+          {% unless content.summary contains 'Reviewer for ' or content.summary contains 'Served on the Artifact Evaluation Committee for' %}
+            <p class="cv-note">{{ content.summary }}</p>
+          {% endunless %}
           {% if content.highlights.size > 0 %}
             <ul class="items">
               {% for item in content.highlights %}

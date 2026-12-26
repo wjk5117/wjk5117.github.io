@@ -1,0 +1,15 @@
+<svg
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {% case include.number %}
+    {% when 1 %}<path d="M12 21V3m-6 6 6-6 6 6"/>
+    {% when 2 %}<path d="M17 21v-7q0-6-6-6H4m5-5L4 8l5 5"/>
+    {% when 3 %}<path d="M8 21V3M3 8l5-5 5 5M8 19q0-6 6-6h7m-4-4 4 4-4 4"/>
+  {% endcase %}
+</svg>

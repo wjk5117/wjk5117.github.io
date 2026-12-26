@@ -1,0 +1,57 @@
+{% assign plate = site.data.plates[include.key] %}
+{% assign publication = site.data.papers[include.key] %}
+{% if plate %}
+  {% assign path = '/assets/research/plates/' | append: plate.id %}
+  {% assign thumb = path | append: '-th.webp' %}
+  {% assign still = path | append: '-hd.webp' %}
+  {% assign model = path | append: '.bin' %}
+  {% assign source = publication.preview | prepend: '/assets/img/publication_preview/' %}
+  <div class="plate-entry{% if include.compact %} plate-project{% endif %}">
+    <a
+      class="plate-launch"
+      href="{{ source | relative_url | bust_file_cache }}"
+      data-plate="{{ plate.id }}"
+      data-thumb="{{ thumb | relative_url | bust_file_cache }}"
+      data-still="{{ still | relative_url | bust_file_cache }}"
+      data-geometry="{{ model | relative_url | bust_file_cache }}"
+      data-views="{{ '/assets/research/views/' | append: plate.id | relative_url }}"
+      data-floor="{{ plate.color }}"
+      data-unpack="{{ plate.separate | jsonify | escape }}"
+      data-venue="{{ publication.venue | escape }}"
+      {% if plate.diagram %}
+        data-diagram
+      {% endif %}
+    >
+      {% if include.compact %}
+        <i class="ti ti-cube" aria-hidden="true"></i><span>View in 3D</span><span class="plain-figure" hidden>Figure</span>
+      {% else %}
+        <img
+          src="{{ thumb | relative_url | bust_file_cache }}"
+          width="540"
+          height="360"
+          decoding="async"
+          loading="lazy"
+          alt="{{ plate.alt | escape }}"
+        >
+        <span class="plate-badge"><i class="ti ti-cube" aria-hidden="true"></i>3D</span>
+        <span class="sr-only">Explore in 3D</span>
+      {% endif %}
+    </a>
+    <div class="plate-notes" hidden>
+      <a class="plate-paper-link" href="{{ '/publications/' | relative_url }}#{{ include.key }}">Paper details</a>
+      {% if publication.project and include.compact != true %}
+        <a class="plate-project-link" href="{{ publication.project | relative_url }}">Explore project</a>
+      {% endif %}
+      <span class="plate-name">{{ plate.name }}</span>
+      <span class="plate-lead">{{ plate.takeaway }}</span>
+      <span class="plate-scene">{{ plate.alt }}</span>
+      <span class="plate-figure">{{ plate.source }}</span>
+      {% for part in plate.parts %}
+        <span data-piece="{{ part[0] }}" data-view="{{ part | slice: 3, 6 | join: ',' }}">
+          <span>{{ part[1] }}</span>
+          <span>{{ part[2] }}</span>
+        </span>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}

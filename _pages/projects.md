@@ -17,27 +17,33 @@ trajectory:
   <header>
     <h1>Projects</h1>
     <p>We first used magnetic markers to guide vehicles and robots. In our work on concrete inspection, the steel itself provides the signal.</p>
-    {% include field-toggle.liquid %}
+    <div class="project-actions">
+      <a class="open-demos" href="{{ '/projects/experiments/' | relative_url }}"><i class="ti ti-hand-click" aria-hidden="true"></i> Interactive demos</a>
+      {% include field-toggle.liquid %}
+    </div>
   </header>
   {% assign projects = site.projects | sort: 'importance' %}
   {% include research-trajectory.liquid %}
   <div class="work-grid" id="project-gallery">
     {% for project in projects %}
-      <a class="card work-entry" href="{{ project.url | relative_url }}">
-        <div class="work-cover">
-          {% if forloop.index > 2 %}
-            {% include project-cover.liquid project=project lazy=true %}
-          {% else %}
-            {% include project-cover.liquid project=project %}
-          {% endif %}
-        </div>
-        <div class="work-name">
-          <h2>{{ project.short_title | default: project.title }}</h2>
-          <span class="work-venue">{{ project.venue }}</span>
-          <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
-        </div>
-        <p>{{ project.summary | default: project.description }}</p>
-      </a>
+      <article class="work-story">
+        <a class="card work-entry" href="{{ project.url | relative_url }}">
+          <div class="work-cover">
+            {% if forloop.index > 2 %}
+              {% include project-cover.liquid project=project lazy=true %}
+            {% else %}
+              {% include project-cover.liquid project=project %}
+            {% endif %}
+          </div>
+          <div class="work-name">
+            <h2>{{ project.short_title | default: project.title }}</h2>
+            <span class="work-venue">{{ project.venue }}</span>
+            <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+          </div>
+          <p>{{ project.summary | default: project.description }}</p>
+        </a>
+        {% include experiment-link.liquid project=project %}
+      </article>
     {% endfor %}
   </div>
 </div>

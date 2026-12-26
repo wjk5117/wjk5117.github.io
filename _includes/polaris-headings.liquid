@@ -1,0 +1,97 @@
+{% assign passes = site.data.polaris_headings %}
+<figure class="bearing-study" aria-label="Approach angle and mean errors">
+  <div class="bearing-grid">
+    <div class="bearing-plan">
+      <svg viewBox="0 0 540 458" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="route-sky">
+            <stop stop-color="#364d85"/><stop offset=".58" stop-color="#243663"/><stop offset="1" stop-color="#122041"/>
+          </radialGradient>
+          <pattern id="route-paper" width="36" height="36" patternUnits="userSpaceOnUse" x="18" y="13">
+            <path d="M0 36V0H36" stroke="#8eaefb" stroke-opacity=".24" stroke-width="1.5"/>
+            <circle r="2.2" fill="#b0d9fb" fill-opacity=".58"/>
+          </pattern>
+          <linearGradient id="route-magnet" x2=".45" y2="1">
+            <stop stop-color="#fff6be"/><stop offset=".4" stop-color="#ffd76f"/><stop offset="1" stop-color="#db7a33"/>
+          </linearGradient>
+          <linearGradient id="route-read" x2="0" y2="1">
+            <stop stop-color="#9dffff"/><stop offset="1" stop-color="#91f7ff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="route-wake" x2="0" y2="1">
+            <stop stop-color="#85aeff" stop-opacity=".08"/><stop offset="1" stop-color="#97cbff" stop-opacity=".38"/>
+          </linearGradient>
+          <g id="route-disc">
+            <circle r="10" fill="#0e193e"/>
+            <circle r="8.2" fill="#b4612a"/>
+            <circle cy="-1.5" r="7.5" fill="url(#route-magnet)" stroke="#fff2b4" stroke-width="1.1"/>
+            <path d="M-7 -1H-3" stroke="#9e561c" stroke-width="2"/>
+          </g>
+        </defs>
+        <rect width="540" height="458" fill="url(#route-sky)"/>
+        <rect width="540" height="458" fill="url(#route-paper)"/>
+        <g class="bearing-origin" transform="translate(296 187)">
+          <g stroke="#a8cdfc" stroke-opacity=".39">
+            <circle r="106"/><circle r="181" stroke-dasharray="1.5 6.398" stroke-width="6"/>
+            <circle r="192" stroke-opacity=".22"/>
+            {% for index in (0..7) %}
+              <path transform="rotate({{ index | times: 45 }})" d="M0 -174v-20M-6 -188H6"/>
+            {% endfor %}
+          </g>
+          <g class="bearing-course" transform="rotate(45)">
+            <path d="M-72 -435H72V435H-72Z" fill="url(#route-wake)" opacity=".37"/>
+            <path d="M0 -435V435" stroke="#dbf0ff" stroke-width="2.8" stroke-dasharray="9 9" opacity=".74"/>
+            <g stroke="#9ee8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M-12 -141L0 -153L12 -141M-12 -126L0 -138L12 -126"/>
+              <path d="M-102 -435V435 M102 -435V435" stroke-width="1" stroke-opacity=".54"/>
+            </g>
+          </g>
+          {% comment %}The five grid positions in Figure 18A. The 4 cm pitch spans two sensor spacings.{% endcomment %}
+          <g>
+            <rect x="-49" y="-46" width="98" height="98" rx="6" fill="#091132"/>
+            <rect x="-49" y="-49" width="98" height="98" rx="6" fill="#344c89" stroke="#8ebdff" stroke-width="1.6"/>
+            <path d="M-36 -36H36V36H-36ZM0 -36V36M-36 0H36" stroke="#a7cfff" stroke-opacity=".56" stroke-width="1.4"/>
+            <g fill="#142650" stroke="#95baff">
+              <circle cy="-36" r="3"/><circle cx="36" r="3"/><circle cy="36" r="3"/><circle cx="-36" r="3"/>
+            </g>
+            <use href="#route-disc" x="-36" y="-36"/><use href="#route-disc" y="-36"/>
+            <use href="#route-disc"/><use href="#route-disc" x="-36" y="36"/><use href="#route-disc" x="36" y="36"/>
+          </g>
+          <g class="bearing-robot" transform="rotate(45)">
+            <g class="bearing-move" transform="translate(0 68)">
+              <ellipse cy="118" rx="107" ry="120" fill="#050e2b" opacity=".57"/>
+              <image href="{{ '/assets/research/polaris/robot-plan.webp' | relative_url | bust_file_cache }}" x="-125" y="-24.33" width="250" height="250" transform="rotate(180 0 100.67)"/>
+              <path d="M-82 0H82V30H-82Z" fill="url(#route-read)" opacity=".32"/>
+              <path d="M-83 0H83" stroke="#85faff" stroke-width="2"/>
+              {% for j in (-4..4) %}
+                <circle cx="{{ j | times: 18 }}" r="2.7" fill="#c7ffff"/>
+              {% endfor %}
+            </g>
+          </g>
+          <g class="bearing-spots" stroke="#ffdf8b" stroke-width="2" fill="#ffcc65" fill-opacity=".12">
+            {% for i in (0..4) %}<circle r="14" opacity="0"/>{% endfor %}
+          </g>
+        </g>
+      </svg>
+      <div class="bearing-scrub" hidden>
+        <button type="button" aria-label="Replay a pass"><i class="ti ti-player-play-filled" aria-hidden="true"></i></button>
+        <input type="range" min="0" max="100" step="1" value="15" aria-label="Robot position on the path">
+        <output aria-hidden="true">45°</output>
+      </div>
+    </div>
+    <div class="bearing-results" role="group" aria-label="Approach angle and mean errors">
+      <div class="bearing-labels"><span>Approach</span><span>Magnet error</span><span>Heading error</span></div>
+      {% for pass in passes %}
+        <button disabled type="button" data-angle="{{ pass.angle }}" aria-pressed="{% if pass.angle == 45 %}true{% else %}false{% endif %}">
+          <b>{{ pass.angle }}°</b>
+          <span style="--error:{{ pass.mm | times: 100.0 | divided_by: 3 | round: 2 }}%"
+            ><span class="sr-only">Magnet error</span>{{ pass.mm }} mm</span
+          >
+          <span style="--error:{{ pass.degrees | times: 100.0 | divided_by: 1.5 | round: 2 }}%"
+            ><span class="sr-only">Heading error</span>{{ pass.degrees }}°</span
+          >
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+  <figcaption>Each row shows the mean errors for one approach angle. The path is illustrative.</figcaption>
+</figure>

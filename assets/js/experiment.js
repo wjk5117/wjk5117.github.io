@@ -237,7 +237,7 @@
     timer = requestAnimationFrame(tick);
   }
   function sync() {
-    const next = requested && active && !document.hidden && !model.hidden;
+    const next = requested && active && !document.hidden && !document.documentElement.classList.contains("plate-open") && !model.hidden;
     if (next !== playing) {
       playing = next;
       cancelAnimationFrame(timer);
@@ -393,6 +393,7 @@
   }
   updateVisibility();
   document.addEventListener("visibilitychange", sync);
+  document.addEventListener("plate-change", sync);
   document.addEventListener("field-motion-change", () => {
     requested = motion() && t < 1;
     sync();

@@ -6,17 +6,19 @@
   {% assign full = include.image | append: '-hd' | append: include.ext | relative_url %}
   {% assign small = include.image | append: include.ext | relative_url %}
 {% endif %}
-<figure class="research-figure">
+{% assign figure_name = full | split: '/' | last | split: '.' | first | remove: '-hd' %}
+<figure class="research-figure" id="fig-{{ figure_name | slugify }}">
   <a href="{{ full }}" aria-label="Enlarge figure. {{ include.alt | escape }}">
     <img
       src="{{ small }}"
       {% if small != full %}
-        srcset="{{ small }} {{ include.width }}w, {{ full }} {{ width }}w"
+        data-srcset="{{ small }} {{ include.width }}w, {{ full }} {{ width }}w"
         sizes="(min-width: 1100px) 810px, (min-width: 900px) 73vw, 94vw"
       {% endif %}
       width="{{ width }}"
       height="{{ include.height }}"
-      loading="lazy"
+      loading="eager"
+      fetchpriority="low"
       alt="{{ include.alt | escape }}"
     >
     <span><i class="ti ti-zoom-in" aria-hidden="true"></i> Enlarge</span>

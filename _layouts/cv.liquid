@@ -3,7 +3,7 @@ layout: default
 ---
 {% unless site.data.resume %}
   <div class="post">
-    <header class="post-header">
+    <div class="post-header">
       <h1 class="post-title">
         {{ page.title }}
         {% if page.cv_pdf %}
@@ -25,7 +25,7 @@ layout: default
       {% if page.description %}
         <p class="post-description">{{ page.description }}</p>
       {% endif %}
-    </header>
+    </div>
 
     <article>
       <div class="cv">
@@ -54,31 +54,53 @@ layout: default
     </article>
   </div>
 {% else %}
-  <div class="post">
-    <header class="post-header">
+  <div class="post resume">
+    <div class="post-header resume-head">
       <h1 class="post-title">
         {{ page.title }}
-        {% if page.cv_pdf %}
-          <a
-            {% if page.cv_pdf contains '://' %}
-              href="{{ page.cv_pdf }}"
-            {% else %}
-              href="{{ page.cv_pdf | prepend: 'assets/pdf/' | relative_url }}?v={{ site.time | date: '%s' }}"
-            {% endif %}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="float-right cv-pdf"
-            aria-label="Open CV as PDF in a new tab"
-          >
-            <i class="ti ti-download" aria-hidden="true"></i> PDF
-          </a>
-        {% endif %}
       </h1>
       <p class="cv-updated">Updated {{ site.data.resume.meta.lastModified | date: '%B %Y' }}</p>
-    </header>
+      {% if page.cv_pdf %}
+        <a
+          {% if page.cv_pdf contains '://' %}
+            href="{{ page.cv_pdf }}"
+          {% else %}
+            href="{{ page.cv_pdf | prepend: 'assets/pdf/' | relative_url }}?v={{ site.time | date: '%s' }}"
+          {% endif %}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cv-pdf"
+          aria-label="Open CV as PDF in a new tab"
+        >
+          <i class="ti ti-download" aria-hidden="true"></i> PDF
+        </a>
+      {% endif %}
+    </div>
 
-    <article>
-      <div class="cv">
+    <div class="resume-grid">
+      <aside class="resume-rail">
+        {% include resume/basics.liquid %}
+        <nav aria-label="CV sections" class="resume-index">
+          <button hidden type="button" aria-expanded="false" aria-controls="resume-links">
+            <i class="ti ti-list" aria-hidden="true"></i>
+            <span>Jump to section</span>
+            <i class="ti ti-chevron-down" aria-hidden="true"></i>
+          </button>
+          <div id="resume-links">
+            {% for data in site.data.resume %}
+              {% if site.jsonresume and site.jsonresume.size > 0 %}
+                {% unless site.jsonresume contains data[0] %}{% continue %}{% endunless %}
+              {% endif %}
+              {% if data[0] == 'meta' or data[1].size == 0 %}{% continue %}{% endif %}
+              <a href="#{{ data[0] }}">
+                {%- assign section_key = data[0] -%}
+                {%- include resume/heading.liquid key=section_key -%}
+              </a>
+            {% endfor %}
+          </div>
+        </nav>
+      </aside>
+      <article class="cv resume-content">
         {% for data in site.data.resume %}
           {% if site.jsonresume and site.jsonresume.size > 0 %}
             {% unless site.jsonresume contains data[0] %}
@@ -86,23 +108,15 @@ layout: default
             {% endunless %}
           {% endif %}
           {% if data[0] == 'meta' or data[1].size == 0 %} {% continue %} {% endif %}
-          <div class="card mt-3 p-3">
-            <h3 id="{{ data[0] }}" class="card-title font-weight-medium">
-              {% case data[0] %}
-                {% when 'basics' -%}
-                  Profile
-                {% when 'work' -%}
-                  Experience
-                {% when 'volunteer' -%}
-                  Academic and teaching service
-                {% else -%}
-                  {{- data[0] | capitalize }}
-              {% endcase %}
-            </h3>
+          <section class="resume-section" aria-labelledby="{{ data[0] }}">
+            <h2 id="{{ data[0] }}" class="card-title" tabindex="-1">
+              {% assign section_key = data[0] -%}
+              {%- include resume/heading.liquid key=section_key %}
+            </h2>
             <div>
               {% case data[0] %}
                 {% when 'basics' %}
-                  {% include resume/basics.liquid %}
+                  <p class="resume-summary">{{ data[1].summary }}</p>
                 {% when 'education' %}
                   {% include resume/education.liquid %}
                 {% when 'work' %}
@@ -131,9 +145,10 @@ layout: default
 
               {% endcase %}
             </div>
-          </div>
+          </section>
         {% endfor %}
-      </div>
-    </article>
+      </article>
+    </div>
+    <script defer src="{{ '/assets/js/resume.js' | relative_url | bust_file_cache }}"></script>
   </div>
 {% endunless %}

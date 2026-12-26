@@ -7,9 +7,11 @@
         {% assign date = start_date | append: ' – ' | append: end_date %}
         {% include resume/date.liquid date=date %}
         <div>
-          <h4 class="title font-weight-bold" data-toc-skip>
-            {% include resume/link.liquid url=content.url text=content.name %}
-          </h4>
+          <h3 class="title font-weight-bold" data-toc-skip>
+            {% assign project = site.projects | where: 'url', content.url | first %}
+            {% assign title = project.short_title | default: content.name %}
+            {% include resume/link.liquid url=content.url text=title %}
+          </h3>
           <p class="cv-note">{{ content.summary }}</p>
           {% if content.highlights.size > 0 %}
             <ul class="items">

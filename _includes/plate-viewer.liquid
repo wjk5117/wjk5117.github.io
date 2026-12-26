@@ -1,0 +1,49 @@
+<dialog class="plate-viewer" aria-labelledby="plate-title" data-engine="{{ '/assets/js/model-renderer.js' | relative_url | bust_file_cache }}">
+  <div class="plate-window">
+    <header>
+      <h2 id="plate-title"></h2>
+      <span class="plate-venue"></span>
+      <div class="plate-turn">
+        <button type="button" data-act="previous" aria-label="Previous publication"><i class="ti ti-chevron-left"></i></button>
+        <span></span>
+        <button type="button" data-act="next" aria-label="Next publication"><i class="ti ti-chevron-right"></i></button>
+      </div>
+      <button type="button" data-act="close" aria-label="Close viewer" autofocus><i class="ti ti-x"></i></button>
+    </header>
+    <div class="plate-panes">
+      <div class="plate-main">
+        <div class="plate-stage" tabindex="0" aria-describedby="plate-hint">
+          <img alt="" draggable="false">
+          <canvas width="900" height="600" role="img" hidden></canvas>
+          <span class="plate-wait" aria-hidden="true"></span>
+        </div>
+        <div class="plate-controls">
+          <button type="button" data-act="left" aria-label="Rotate left"><i class="ti ti-rotate-2"></i></button>
+          <button type="button" data-act="right" aria-label="Rotate right"><i class="ti ti-rotate-clockwise-2"></i></button>
+          <span id="plate-hint"></span>
+          <button type="button" data-act="minus" aria-label="Zoom out"><i class="ti ti-minus"></i></button>
+          <button type="button" data-act="plus" aria-label="Zoom in"><i class="ti ti-plus"></i></button>
+          <button type="button" data-act="reset" aria-label="Reset view"><i class="ti ti-refresh"></i></button>
+        </div>
+      </div>
+      <aside>
+        <div class="plate-tabs" role="group" aria-label="Figure view">
+          <button type="button" data-act="model" aria-pressed="true"><i class="ti ti-cube"></i><span>3D model</span></button>
+          <button type="button" data-act="source" aria-pressed="false"><i class="ti ti-photo"></i><span>Figure</span></button>
+        </div>
+        <div class="plate-pieces"></div>
+        <button type="button" data-act="separate" aria-pressed="false"><i class="ti ti-layers-subtract"></i><span></span></button>
+        <p class="plate-caption" aria-live="polite" aria-atomic="true"></p>
+        <div class="plate-related"></div>
+        <div class="plate-foot">
+          <p class="plate-credit"></p>
+          <button type="button" data-act="share" aria-label="Copy link to this view"><i class="ti ti-link" aria-hidden="true"></i></button>
+          <span role="status" hidden></span>
+        </div>
+        <input class="plate-url" type="url" aria-label="Link to this view" readonly hidden>
+        <a target="_blank" rel="noopener" class="plate-original"><span>Open image</span><i class="ti ti-external-link" aria-hidden="true"></i></a>
+      </aside>
+    </div>
+  </div>
+</dialog>
+<script src="{{ '/assets/js/plate-viewer.js' | relative_url | bust_file_cache }}" defer></script>

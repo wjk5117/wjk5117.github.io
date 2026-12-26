@@ -6,13 +6,14 @@
   let visible = !("IntersectionObserver" in window);
 
   function update() {
-    const run = visible && document.documentElement.classList.contains("field-playing");
+    const run = visible && document.documentElement.classList.contains("field-playing") && !document.documentElement.classList.contains("plate-open");
     portrait.dataset.running = String(run);
     if (run) field?.start();
     else field?.stop();
   }
 
   document.addEventListener("field-motion-change", update);
+  document.addEventListener("plate-change", update);
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;

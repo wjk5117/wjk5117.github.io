@@ -1,0 +1,67 @@
+{% assign specimens = site.data.maglens_shapes %}
+<figure class="evidence bend-study" id="shapes" aria-label="Steel samples and their magnetic images">
+  <div class="bend-options" role="group" aria-label="Choose a steel sample" hidden>
+    {% for item in specimens %}
+      <button type="button" aria-pressed="{{ forloop.first }}" aria-controls="shape-{{ item.id }}">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <path d="{{ item.symbol }}" stroke="currentColor" fill="none" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <span>{{ item.name }}</span>
+      </button>
+    {% endfor %}
+  </div>
+  <div class="bend-deck" aria-live="polite" aria-atomic="true">
+    {% for item in specimens %}
+      {% assign photo = '/assets/research/maglens/bends/photo-' | append: item.id | append: '.jpg' %}
+      {% assign scan = '/assets/research/maglens/bends/scan-' | append: item.id | append: '.png' %}
+      <div
+        class="bend-panel"
+        id="shape-{{ item.id }}"
+        {% unless forloop.first %}
+          hidden
+        {% endunless %}
+      >
+        <div class="bend-pair">
+          <div class="bend-photo">
+            <span>Steel sample</span>
+            <div>
+              <img
+                src="{{ photo | relative_url | bust_file_cache }}"
+                alt="{{ item.photo }}"
+                {% if forloop.first %}
+                  loading="eager" fetchpriority="low"
+                {% else %}
+                  loading="lazy"
+                {% endif %}
+              >
+            </div>
+          </div>
+          <div class="bend-map">
+            <span>Magnetic image</span>
+            <div>
+              <img
+                src="{{ scan | relative_url | bust_file_cache }}"
+                alt="{{ item.scan }}"
+                {% if forloop.first %}
+                  loading="eager" fetchpriority="low"
+                {% else %}
+                  loading="lazy"
+                {% endif %}
+              >
+            </div>
+          </div>
+        </div>
+        <div class="bend-score">
+          <div>
+            <span>Contour IoU</span><strong>{{ item.overlap }}</strong>
+          </div>
+          <span>{{ item.note }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <figcaption>
+    IoU measures how much the two outlines overlap. A perfect match scores 1. Images are shown at different scales.
+    <a href="{{ page.paper | relative_url }}#page=9">Figs. 19–20 <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </figcaption>
+</figure>

@@ -1,7 +1,13 @@
 ---
 ---
 {% assign paper = site.data.papers[entry.key] %}
-<div class="row" data-authors="{{ paper.authors | escape }}" data-venue="{{ paper.venue | escape }}" data-doi="{{ paper.doi | escape }}">
+<div
+  class="row"
+  data-paper="{{ entry.key }}"
+  data-authors="{{ paper.authors | escape }}"
+  data-venue="{{ paper.venue | escape }}"
+  data-doi="{{ paper.doi | escape }}"
+>
   {% if site.enable_publication_thumbnails %}
     <div class="col col-sm-2 abbr">
       {%- if entry.abbr -%}
@@ -27,7 +33,13 @@
         {% endif %}
       {% endif %}
       {% if entry.preview %}
-        {% if entry.preview contains '://' %}
+        {% if site.data.plates[entry.key] %}
+          {% include plate-link.liquid key=entry.key %}
+          <a href="#{{ entry.key }}" class="paper-list-link">
+            {{- site.data.plates[entry.key].short | default: site.data.plates[entry.key].name -}}
+            <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+          </a>
+        {% elsif entry.preview contains '://' %}
           <img class="preview z-depth-1 rounded" src="{{ entry.preview }}">
         {% else %}
           {% assign entry_path = entry.preview | prepend: '/assets/img/publication_preview/' %}
@@ -51,6 +63,9 @@
   <div id="{{ entry.key }}" class="{% if site.enable_publication_thumbnails %}col-sm-8{% else %}col-sm-10{% endif %}">
     <!-- Title -->
     <div class="title">{{ entry.title }}</div>
+    {% if site.data.plates[entry.key] %}
+      <div class="paper-point">{{ site.data.plates[entry.key].takeaway }}</div>
+    {% endif %}
     <!-- Author -->
     <div class="author">
       {% assign author_array_size = entry.author_array | size %}
@@ -169,7 +184,7 @@
       {% include hook/bib.liquid %}
     {% endif %}
     {% assign entrytype_text = entrytype | strip_html | strip %}
-    {% capture periodical %}{{ entrytype }}{% if entrytype_text != "" and entryyear != "" %}, {% endif %}{{ entrymonth }}{{ entryyear }}{% endcapture %}
+    {% capture periodical %}{{ entrytype | strip }}{% if entrytype_text != "" and entryyear != "" %},{% endif %}{{ entrymonth }}{{ entryyear }}{% endcapture %}
     <div class="periodical">
       {{ periodical | strip }}
     </div>
@@ -422,32 +437,44 @@
 
     {% if entry.award %}
       <!-- Hidden Award block -->
-      <div id="award-{{ entry.key }}" class="award hidden d-print-inline">
-        <p>{{ entry.award | markdownify }}</p>
-      </div>
+      <details class="paper-disclosure">
+        <summary>Award</summary>
+        <div id="award-{{ entry.key }}" class="award hidden d-print-inline">
+          <p>{{ entry.award | markdownify }}</p>
+        </div>
+      </details>
     {% endif %}
 
     {% if entry.abstract %}
       <!-- Hidden abstract block -->
-      <div id="abstract-{{ entry.key }}" class="abstract hidden">
-        <p>{{ entry.abstract }}</p>
-      </div>
+      <details class="paper-disclosure">
+        <summary>Abstract</summary>
+        <div id="abstract-{{ entry.key }}" class="abstract hidden">
+          <p>{{ entry.abstract }}</p>
+        </div>
+      </details>
     {% endif %}
 
     {% if entry.bibtex_show %}
       <!-- Hidden bibtex block -->
-      <div id="bibtex-{{ entry.key }}" class="bibtex hidden">
-        {% highlight bibtex %}
-        {{- paper.bibtex -}}
-        {% endhighlight %}
+      <details class="paper-disclosure">
+        <summary>BibTeX</summary>
+        <div id="bibtex-{{ entry.key }}" class="bibtex hidden">
+          {% highlight bibtex %}
+          {{- paper.bibtex -}}
+      {% endhighlight %}
       </div>
+      </details>
     {% endif %}
 
     {% if entry.video and site.enable_video_embedding %}
       <!-- Hidden video block -->
-      <div id="video-{{ entry.key }}" class="video hidden">
-        <div style="text-align: center;">{% include video.liquid path=entry.video class="img-fluid rounded z-depth-1" controls=true %}</div>
-      </div>
+      <details class="paper-disclosure">
+        <summary>Video</summary>
+        <div id="video-{{ entry.key }}" class="video hidden">
+          <div style="text-align: center;">{% include video.liquid path=entry.video class="img-fluid rounded z-depth-1" controls=true %}</div>
+        </div>
+      </details>
     {% endif %}
   </div>
 </div>

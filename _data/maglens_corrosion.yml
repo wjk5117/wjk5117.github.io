@@ -1,0 +1,23 @@
+# Figure 21 in Wang et al., SenSys 2026, DOI 10.1145/3774906.3802749 (CC BY 4.0).
+# Diameters in mm at the three red lines, top to bottom. Y coordinates refer to the red marks
+# in the 96 × 2136 panels extracted at 1600 dpi.
+sections:
+  - [Top, 226]
+  - [Middle, 1026]
+  - [Bottom, 1886]
+measurements:
+  - hours: 0
+    caliper: [12.0, 12.0, 12.0]
+    image: [12.5, 11.8, 11.8]
+  - hours: 18
+    caliper: [10.9, 10.0, 11.6]
+    image: [10.4, 10.5, 11.4]
+  - hours: 36
+    caliper: [10.0, 8.1, 11.2]
+    image: [9.5, 8.4, 11.3]
+  - hours: 54
+    caliper: [9.1, 6.3, 10.9]
+    image: [8.7, 5.6, 10.0]
+  - hours: 72
+    caliper: [8.2, 4.1, 10.6]
+    image: [7.2, 4.7, 9.6]

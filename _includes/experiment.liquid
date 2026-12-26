@@ -1,8 +1,13 @@
 {% assign experiment = site.data.experiments[page.cover_scene] %}
 <div class="experiment">
-  <div class="ex-views" role="group" aria-label="Choose a view" hidden>
-    <button type="button" aria-pressed="true" aria-controls="ex-model"><i class="ti ti-cube" aria-hidden="true"></i> Interactive model</button>
-    <button type="button" aria-pressed="false" aria-controls="ex-tour"><i class="ti ti-focus-2" aria-hidden="true"></i> Parts &amp; video</button>
+  <div class="ex-head">
+    <div class="ex-views" role="group" aria-label="Choose a view" hidden>
+      <button type="button" aria-pressed="true" aria-controls="ex-model">
+        <i class="ti ti-hand-finger" aria-hidden="true"></i> Interactive model
+      </button>
+      <button type="button" aria-pressed="false" aria-controls="ex-tour"><i class="ti ti-focus-2" aria-hidden="true"></i> Parts &amp; video</button>
+    </div>
+    {% include plate-link.liquid key=page.paper_key compact=true %}
   </div>
   <div class="ex-mount">
     <div id="ex-model" hidden>

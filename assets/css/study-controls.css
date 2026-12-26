@@ -12,6 +12,12 @@
   cursor: pointer;
   touch-action: pan-y pinch-zoom;
 }
+.disc-panel .disc-highlight {
+  visibility: hidden;
+}
+.disc-panel .disc-highlight:has(~ .selected-code) {
+  visibility: visible;
+}
 .disc-dial {
   cursor: grab;
   user-select: none;
@@ -95,4 +101,48 @@
     font-size: 13px;
     gap: 3px;
   }
+}
+
+/* Lock the entire hit area to the rail rather than moving the target on press. */
+.switch-panel .switch-sketch[hidden],
+.switch-panel .key-plate[hidden] {
+  display: none;
+}
+.key-plate {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  aspect-ratio: 3/2;
+  background: #dbccba;
+}
+.key-plate img,
+.key-plate svg,
+.key-plate canvas {
+  pointer-events: none;
+  user-select: none;
+  position: absolute;
+  display: block;
+}
+.key-plate img,
+.key-plate svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.key-plate canvas {
+  left: 11.111111%;
+  top: 2.380952%;
+  width: 50.793651%;
+  height: 76.190476%;
+}
+.switch-panel .switch-press:focus-visible {
+  outline: 3px solid #12353a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #fffaea;
+}
+.switch-panel .switch-press {
+  left: 14%;
+  top: 5%;
+  width: 44%;
+  height: 55%;
 }
