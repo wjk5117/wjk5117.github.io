@@ -26,7 +26,7 @@ trajectory:
   {% include research-trajectory.liquid %}
   <div class="work-grid" id="project-gallery">
     {% for project in projects %}
-      <article class="work-story">
+      <article class="work-story" id="project-{{ project.cover_scene }}">
         <a class="card work-entry" href="{{ project.url | relative_url }}">
           <div class="work-cover">
             {% if forloop.index > 2 %}

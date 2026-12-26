@@ -244,10 +244,22 @@ papers.each do |key, paper|
   errors << "Author hidden for #{key}" unless entry.at_css(".author > em")&.text&.strip == "Jike Wang"
   errors << "Missing DOI link for #{key}" if paper[:doi] && !entry.at_css(%(a[href="https://doi.org/#{paper[:doi]}"]))
   errors << "Missing code link for #{key}" if paper[:code] && !entry.at_css(%(a[href="#{paper[:code]}"]))
+  if paper[:pdf]
+    [entry, translated].compact.each do |row|
+      pdf = row.at_css('a[data-resource="pdf"]')
+      unless pdf && pdf["target"] == "_blank" && pdf.text.include?("PDF") && URI.join(article.fetch("url"), pdf["href"]).to_s == article.dig("encoding", "contentUrl")
+        errors << "Mismatched PDF for #{key}"
+      end
+      if paper[:pdf_version].to_s == "preprint" && !pdf&.text&.match?(/preprint|预印本/i)
+        errors << "Unlabeled preprint for #{key}"
+      end
+    end
+  end
   next unless paper[:bibtex_show]
 
   errors << "Missing BibTeX copy action for #{key}" unless entry.at_css("button.copy-reference")
   citation = entry.at_css(".bibtex code")&.text&.strip
+  errors << "Non-bibliographic field in citation for #{key}" if citation&.include?("pdf_version")
   errors << "Wrong citation for #{key}" unless citation&.include?("{#{key},") && citation.include?("year = {#{paper[:year]}}")
 end
 
@@ -258,6 +270,10 @@ pages.each do |route, page|
   entry = publications.at_css(%(.links a[href="#{route}"]))&.parent&.parent
   errors << "Missing project link or inconsistent citation for #{route}" unless project_citation && project_citation == entry&.at_css(".bibtex code")&.text&.strip
   article = structured_data.call(page).fetch("mainEntity")
+  repository = page.at_css('.study-tools a[href^="https://github.com/"]')
+  if repository && !entry&.at_css(%(.links a[data-resource="code"][href="#{repository["href"]}"]))
+    errors << "Project repository missing from publication filters for #{route}"
+  end
   errors << "Different publication metadata for #{route}" unless entry && article == index[entry["id"]]
   errors << "Citation title differs for #{route}" unless page.at_css('meta[name="citation_title"]')&.[]("content") == article["name"]
 end

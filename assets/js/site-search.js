@@ -22,23 +22,53 @@ if (dialog && launch) {
   let indexed;
   let source;
 
+  // Surface direct links only for queries that ask for that material. A bare
+  // project name should still open its project page, even when a PDF exists.
+  const materials = {
+    pdf: { terms: "pdf 全文 下载", label: "PDF" },
+    code: { terms: "code github source repository repo 源码 源代码 代码 开源 仓库", label: zh ? "代码 · GitHub" : "Code · GitHub" },
+    video: { terms: "youtube video videos 视频", label: zh ? "视频 · YouTube" : "Video · YouTube" },
+    demo: { terms: "youtube video videos demo 视频 实验室演示", label: zh ? "实验室演示 · YouTube" : "Lab demo · YouTube" },
+  };
   function prepare() {
     if (indexed) return;
-    indexed = (dialog.entries || []).map((item) => {
+    indexed = (dialog.entries || []).flatMap((item) => {
       const type = item.id.split("-")[0];
       const rawTitle = item.title || "";
       const title = type === "paper" ? rawTitle.replace(/ · [^·]+$/, "") : rawTitle;
-      return {
+      const basic = {
         ...item,
         type,
         title,
         key: normalizeSearch(title),
         haystack: normalizeSearch([rawTitle, item.description, item.venue, item.section].filter(Boolean).join(" ")),
       };
+      const results = [basic];
+      for (const [key, { terms, label }] of Object.entries(materials)) {
+        const href = item.resources?.[key];
+        if (!href) continue;
+        let section = label;
+        if (key === "pdf") {
+          if (item.resources.preprint) section = zh ? "预印本 PDF" : "Preprint PDF";
+          else if (href.startsWith("https://dl.acm.org/")) section = "ACM PDF";
+          else if (item.id === "nav-cv") section = zh ? "英文 PDF" : "PDF";
+        }
+        if (key === "video" && item.resources.demo) section = zh ? "论文视频 · YouTube" : "Paper video · YouTube";
+        results.push({
+          ...basic,
+          title: item.name || title,
+          section,
+          href,
+          material: key,
+          haystack: normalizeSearch([basic.haystack, item.name, terms, section].join(" ")),
+        });
+      }
+      return results;
     });
   }
   function score(entry, query, words) {
     if (group !== "all" && entry.type !== group) return -1;
+    if (entry.material && !materials[entry.material].terms.split(" ").some((t) => words.includes(t))) return -1;
     if (!query) {
       if (group !== "all") return 1;
       if (entry.featured) return 10;
@@ -46,6 +76,13 @@ if (dialog && launch) {
       return 0;
     }
     if (!includesTerms(entry.haystack, words)) return -1;
+    if (entry.material) return 110;
+    if (entry.id === "nav-about" && ["jike wang", "王纪科", "smu"].includes(query)) return 120;
+    // A venue search should find the paper before its acceptance announcement.
+    if (entry.type === "paper" && entry.venue) {
+      const venue = normalizeSearch(entry.venue);
+      if (includesTerms(venue, words) || query === venue.replace(/ 20(?=\d{2}$)/, "")) return 95;
+    }
     const primary = entry.key;
     const weight =
       primary === query ? 120 : primary.startsWith(query) ? 80 : primary.includes(query) ? 60 : words.every((w) => primary.includes(w)) ? 40 : 20;
@@ -75,7 +112,7 @@ if (dialog && launch) {
     const link = document.createElement(entry.href ? "a" : "button");
     if (entry.href) {
       link.href = entry.href;
-      if (/^https?:/.test(entry.href)) {
+      if (entry.material || /^https?:/.test(entry.href)) {
         link.target = "_blank";
         link.rel = "noopener";
       }
@@ -99,6 +136,7 @@ if (dialog && launch) {
         "nav-experiments": "ti-hand-click",
         "nav-gallery": "ti-cube",
         "nav-about": "ti-user",
+        "nav-background": "ti-user",
         "nav-projects": "ti-box",
         "nav-cv": "ti-file-text",
         "nav-news": "ti-calendar",
@@ -113,7 +151,7 @@ if (dialog && launch) {
     detail.textContent = entry.section + (entry.venue ? " · " + entry.venue : "");
     const name = document.createElement("span");
     const at = query ? entry.title.toLowerCase().indexOf(query.toLowerCase()) : -1;
-    if (at < 0) name.textContent = entry.title;
+    if (!query || at < 0) name.textContent = entry.title;
     else {
       const mark = document.createElement("mark");
       mark.textContent = entry.title.slice(at, at + query.length);
@@ -135,10 +173,13 @@ if (dialog && launch) {
     const raw = input.value.trim();
     const query = normalizeSearch(raw);
     const words = searchTerms(query);
-    const matches = indexed
+    const ranked = indexed
       .map((entry) => ({ entry, score: score(entry, query, words) }))
       .filter((r) => r.score >= 0)
       .sort((a, b) => b.score - a.score);
+    // Prefer repositories over incidental mentions of an encoded symbol.
+    const wantsCode = ranked.some(({ entry }) => entry.material === "code");
+    const matches = wantsCode ? ranked.filter(({ entry }) => entry.type !== "demo") : ranked;
     filters.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.group === group)));
     list.replaceChildren(...matches.map(({ entry }, i) => result(entry, raw, i)));
     list.scrollTop = 0;

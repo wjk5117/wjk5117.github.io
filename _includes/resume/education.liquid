@@ -9,10 +9,10 @@
         {% include resume/date.liquid date=date location=content.location %}
         <div>
           <h3 class="title font-weight-bold" data-toc-skip>
-            {% include resume/link.liquid url=content.url text=content.studyType %}
+            {{ content.studyType | escape }}
             <span class="cv-area">{{ content.area }}</span>
           </h3>
-          <p>{{ content.institution }}</p>
+          <p>{% include resume/link.liquid url=content.url text=content.institution %}</p>
           <ul class="items">
             {% if content.summary and content.summary != '' %}
               <li>

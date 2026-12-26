@@ -24,7 +24,7 @@ const overview = `
     <h1>${esc(profile.name)} <span lang="zh">${esc(profile.name_zh)}</span></h1>${mark}
   </div>
   <div class="contact">${link("mailto:" + profile.email, profile.email)} · ${link(profile.url, new URL(profile.url).host)}</div>
-  ${section("Experience", cv.work, (w) => row(link(w.url, w.position + ", " + w.name), period(w), `<p>${esc(w.summary)}</p>`))}
+  ${section("Experience", cv.work, (w) => row(esc(w.position) + ", " + link(w.url, w.name), period(w), `<p>${esc(w.summary)}</p>`))}
   ${section("Education", cv.education, (e) =>
     row(link(e.url, e.institution), period(e), `<p>${esc(e.studyType)} in ${esc(e.area)} · ${esc(e.location)}</p><p>${esc(e.score || e.summary)}</p>`)
   )}

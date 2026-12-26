@@ -32,13 +32,18 @@ layout: default
           ><i class="ti ti-hand-finger" aria-hidden="true"></i>{{ tour.action }}
           <i class="ti ti-arrow-down" aria-hidden="true"></i
         ></a>
-        <a href="{{ page.paper | relative_url }}"><i class="ti ti-file-text" aria-hidden="true"></i> Paper</a>
+        <a href="{{ page.paper | relative_url }}" target="_blank" rel="noopener" title="Open the paper as a PDF in a new tab"
+          ><i class="ti ti-file-text" aria-hidden="true"></i> Paper (PDF)</a
+        >
       </div>
       <div class="study-tools">
         {% if page.demo -%}
-          <a href="{{ page.demo }}"><i class="ti ti-player-play-filled" aria-hidden="true"></i> Demo</a>
+          <a href="{{ page.demo }}" title="Watch the demo on YouTube"
+            ><i class="ti ti-player-play-filled" aria-hidden="true"></i>
+            {% if site.data.papers[page.paper_key].resources.demo %}Lab demo{% else %}Demo video{% endif -%}
+          </a>
         {% elsif page.project_site -%}
-          <a href="{{ page.project_site }}"><i class="ti ti-world" aria-hidden="true"></i> Project site</a>
+          <a href="{{ page.project_site }}"><i class="ti ti-world" aria-hidden="true"></i> Authors’ site</a>
         {%- endif %}
         {% if page.code -%}
           <a href="{{ page.code }}"><i class="ti ti-brand-github"></i> Code</a>

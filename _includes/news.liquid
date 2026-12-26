@@ -39,7 +39,7 @@
             </div>
             {% if item.paper_key and site.data.plates[item.paper_key] %}
               {% assign illustration = '/assets/research/plates/' | append: site.data.plates[item.paper_key].id | append: '-th.webp' %}
-              <a class="news-art" href="{{ '/publications/' | relative_url }}#{{ item.paper_key }}">
+              <a class="news-art" href="{{ '/publications/' | relative_url }}#{{ item.paper_key }}" title="View publication details">
                 <img
                   width="108"
                   height="72"

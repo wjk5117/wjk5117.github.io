@@ -218,28 +218,32 @@
         <a href="https://arxiv.org/abs/{{ entry.arxiv }}" class="btn btn-sm z-depth-0" data-resource="arxiv" title="Read the preprint">arXiv</a>
       {% endif %}
       {% if entry.bibtex_show %}
-        <button
-          type="button"
-          class="bibtex btn btn-sm z-depth-0"
-          data-panel="bibtex"
-          aria-controls="bibtex-{{ entry.key }}"
-          aria-expanded="false"
-          title="View the BibTeX citation"
-        >
-          BibTeX
-        </button>
-        <button
-          type="button"
-          class="copy-reference btn btn-sm z-depth-0"
-          title="Copy BibTeX without opening the citation"
-          aria-label="Copy BibTeX for {{ paper.title | escape }}"
-        >
-          <i class="ti ti-copy" aria-hidden="true"></i> <span role="status">Copy</span>
-        </button>
+        <span class="citation-tools">
+          <button
+            type="button"
+            class="bibtex btn btn-sm z-depth-0"
+            data-panel="bibtex"
+            aria-controls="bibtex-{{ entry.key }}"
+            aria-expanded="false"
+            title="View the BibTeX citation"
+          >
+            BibTeX
+          </button>
+          <button
+            type="button"
+            class="copy-reference btn btn-sm z-depth-0"
+            title="Copy BibTeX without opening the citation"
+            aria-label="Copy BibTeX for {{ paper.title | escape }}"
+          >
+            <i class="ti ti-copy" aria-hidden="true"></i> <span role="status">Copy</span>
+          </button>
+        </span>
       {% endif %}
       {% if entry.html %}
         {% if entry.html contains '://' %}
-          <a href="{{ entry.html }}" class="btn btn-sm z-depth-0" data-resource="html" title="Read the full paper online">HTML</a>
+          <a href="{{ entry.html }}" class="btn btn-sm z-depth-0" data-resource="html" title="Read the full paper online">
+            {%- if entry.html contains 'dl.acm.org' %}ACM full text{% else %}HTML{% endif -%}
+          </a>
         {% else %}
           <a
             href="{{ entry.html | prepend: '/assets/html/' | relative_url }}"
@@ -250,18 +254,27 @@
           >
         {% endif %}
       {% endif %}
-      {% if entry.pdf %}
-        {% if entry.pdf contains '://' %}
-          <a href="{{ entry.pdf }}" class="btn btn-sm z-depth-0" data-resource="pdf" title="Read the full paper as a PDF">PDF</a>
+      {% if paper.resources.pdf %}
+        {% if paper.resources.preprint %}
+          {% assign pdf_text = 'Preprint PDF' %}
+          {% assign pdf_title = 'Read the arXiv preprint as a PDF' %}
+        {% elsif paper.resources.pdf contains 'dl.acm.org' %}
+          {% assign pdf_text = 'ACM PDF' %}
+          {% assign pdf_title = 'Open the PDF at ACM' %}
         {% else %}
-          <a
-            href="{{ entry.pdf | prepend: '/assets/pdf/' | relative_url }}"
-            class="btn btn-sm z-depth-0"
-            data-resource="pdf"
-            title="Read the full paper as a PDF"
-            >PDF</a
-          >
+          {% assign pdf_text = 'PDF' %}
+          {% assign pdf_title = 'Open the paper as a PDF in a new tab' %}
         {% endif %}
+        <a
+          href="{{ paper.resources.pdf | escape }}"
+          target="_blank"
+          rel="noopener"
+          class="btn btn-sm z-depth-0"
+          data-resource="pdf"
+          title="{{ pdf_title }}"
+        >
+          {{- pdf_text -}}
+        </a>
       {% endif %}
       {% if entry.supp %}
         {% if entry.supp contains '://' %}
@@ -294,13 +307,15 @@
           Video
         </button>
       {% elsif entry.video %}
-        <a href="{{ entry.video }}" class="btn btn-sm z-depth-0" data-resource="video" title="Watch the demonstration">Video</a>
+        <a href="{{ entry.video }}" class="btn btn-sm z-depth-0" data-resource="video" title="Video on YouTube">
+          {%- if paper.resources.demo %}Paper video{% else %}Video{% endif -%}
+        </a>
       {% endif %}
       {% if entry.blog %}
         <a href="{{ entry.blog }}" class="btn btn-sm z-depth-0" data-resource="blog" title="Read the related post">Blog</a>
       {% endif %}
-      {% if entry.code %}
-        <a href="{{ entry.code }}" class="btn btn-sm z-depth-0" data-resource="code" title="View the source code">Code</a>
+      {% if paper.resources.code %}
+        <a href="{{ paper.resources.code | escape }}" class="btn btn-sm z-depth-0" data-resource="code" title="View the source code">Code</a>
       {% endif %}
       {% if entry.poster %}
         {% if entry.poster contains '://' %}
@@ -329,7 +344,9 @@
         {% endif %}
       {% endif %}
       {% if entry.website %}
-        <a href="{{ entry.website }}" class="btn btn-sm z-depth-0" data-resource="website" title="Visit the project website">Website</a>
+        <a href="{{ entry.website }}" class="btn btn-sm z-depth-0" data-resource="website" title="Visit the project website">
+          {%- if entry.website contains 'flux.chendy.tech' or entry.website contains 'fluxlab.info' %}Lab page{% else %}Authors’ site{% endif -%}
+        </a>
       {% endif %}
     </div>
     {% if site.enable_publication_badges %}

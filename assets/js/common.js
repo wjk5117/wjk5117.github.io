@@ -25,7 +25,7 @@ document.querySelectorAll("button.more-authors").forEach((button) => {
   // Expand only one detail at a time within the current paper.
   document.querySelectorAll(".publications .links [data-panel]").forEach((panel) =>
     panel.addEventListener("click", function () {
-      const links = this.parentElement;
+      const links = this.closest(".links");
       const expand = this.getAttribute("aria-expanded") !== "true";
       links.querySelectorAll("[data-panel]").forEach((button) => {
         const open = expand && button === this;

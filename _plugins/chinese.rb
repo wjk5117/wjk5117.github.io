@@ -200,6 +200,8 @@ module Jekyll
       @doc.css("a[href]").each do |link|
         next if link["class"].to_s.split.include?("language-link")
 
+        # Schools may publish separate homepages for international and Chinese readers.
+        link["href"] = @catalog.fetch(link["href"], link["href"]) if link["href"].start_with?("https://")
         path = link["href"].delete_prefix(@origin).split(/[?#]/, 2).first
         link["href"] = "/zh" + link["href"].delete_prefix(@origin) if @pages.key?(path)
       end

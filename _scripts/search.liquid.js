@@ -49,6 +49,14 @@ const searchEntries = [
           title: "{{ title | truncatewords: 13 }}",
           description: {{ p.meta_description | default: p.description | strip_html | strip | jsonify }},
           section: "Navigation",
+          {%- if p.cv_pdf -%}
+            {% assign cv_url = p.cv_pdf %}
+            {% unless cv_url contains '://' %}
+              {% assign cv_version = site.time | date: "%s" %}
+              {% assign cv_url = cv_url | prepend: '/assets/pdf/' | relative_url | append: '?v=' | append: cv_version %}
+            {% endunless %}
+            resources: {pdf: {{ cv_url | jsonify }}},
+          {%- endif -%}
           href: editionPrefix + "{{ url | relative_url }}",
           handler: () => {
             window.location.href = editionPrefix + "{{ url | relative_url }}";
@@ -99,6 +107,14 @@ const searchEntries = [
     href: editionPrefix + {{ "/publications/?view=gallery" | relative_url | jsonify }},
     handler() { window.location.href = this.href; },
   },
+  {
+    id: "nav-background",
+    title: searchChinese ? "个人简介" : "Background",
+    description: "bio biography collaborators background experience 教育背景 个人简介 合作者 合作团队",
+    section: "Navigation",
+    href: editionPrefix + {{ "/#background" | relative_url | jsonify }},
+    handler() { window.location.href = this.href; },
+  },
   {%- assign projects = site.projects | sort: "importance" -%}
   {%- for item in projects -%}
     {
@@ -116,7 +132,7 @@ const searchEntries = [
       {
         id: "demo-{{ item.cover_scene }}-{{ example[0] }}",
         title: searchChinese ? {{ example[2] | jsonify }} : {{ example[1] | jsonify }},
-        description: {{ example | join: " " | append: " " | append: item.short_title | jsonify }},
+        description: {{ example | join: " " | append: " " | append: item.short_title | append: " interactive demo experiment 互动演示" | jsonify }},
         venue: {{ item.short_title | jsonify }},
         {% assign preview_image = "/assets/research/previews/" | append: item.cover_scene | append: "-" | append: example[0] | append: ".webp" %}
         preview: {{ preview_image | relative_url | bust_file_cache | jsonify }},
@@ -136,6 +152,8 @@ const searchEntries = [
       href: editionPrefix + {{ "/publications/#" | append: pair[0] | relative_url | jsonify }},
       venue: {{ paper.venue | jsonify }},
       art: {{ site.data.plates[paper_key].id | jsonify }},
+      name: {{ site.data.plates[paper_key].name | default: paper.title | jsonify }},
+      resources: {{ paper.resources | jsonify }},
       description: {{ paper.venue | append: " " | append: paper.authors | append: " " | append: paper.publication | append: " " | append: paper.doi | jsonify }},
       section: "Publications",
       handler: () => { window.location.href = editionPrefix + {{ "/publications/#" | append: pair[0] | relative_url | jsonify }}; },
@@ -419,9 +437,13 @@ const searchEntries = [
   for (const entry of searchEntries) {
     const page = pages[entry.id];
     const paper = papers[entry.id];
-    if (entry.id === "nav-about") entry.description = "Jike Wang 王纪科 Singapore Management University SMU 新加坡管理大学";
+    if (entry.id === "nav-about") entry.description = "Jike Wang 王纪科 Singapore Management University SMU 新加坡管理大学 about me homepage 个人主页 关于我";
+    if (entry.venue) entry.description += " " + entry.venue.replace(/\s+20(?=\d{2}$)/, "");
     if (entry.id === "nav-cv") entry.description += " resume curriculum vitae profile 简历 履历";
-    if (entry.id === "social-email") entry.description = "email contact 联系 邮件 邮箱";
+    if (entry.id === "social-email") {
+      entry.description = "email e-mail contact 联系方式 电子邮箱 邮件";
+      entry.title = decodeURIComponent(entry.href.slice(7));
+    }
     if (!searchChinese) {
       if (page) entry.description += " " + page.title + " " + (entry.art ? page.description : "");
       if (paper) entry.description += " 王纪科 " + paper.title + " " + paper.summary;
@@ -437,7 +459,7 @@ const searchEntries = [
       entry.description = entry.title + " " + entry.description + " 王纪科 " + paper.summary;
       entry.title = paper.title + " · " + entry.title.split(" · ").pop();
     }
-    if (entry.id === "social-email") entry.title = "电子邮箱";
+    if (entry.id === "nav-about") entry.title = "关于我";
   }
 }
 if (ninja) ninja.data = searchEntries;

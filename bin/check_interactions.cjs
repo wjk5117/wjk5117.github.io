@@ -75,6 +75,7 @@ async function run(browser, phone) {
     }, phone);
     await visit(base);
     const paper = find(".publications .bibliography li").first();
+    const key = await paper.locator("[data-paper]").getAttribute("data-paper");
     const abstract = paper.locator("button[data-panel=abstract]");
     const bib = paper.locator("button[data-panel=bibtex]");
     await activate(abstract);
@@ -84,7 +85,16 @@ async function run(browser, phone) {
     assert.equal(await abstract.getAttribute("aria-expanded"), "false");
     await activate(bib);
     await page.keyboard.press("/");
-    await find("#find-query").fill("雪地箭头");
+    const query = find("#find-query");
+    const results = find("#site-results a");
+    await query.fill(phone ? "Polaris代码" : "Polaris code");
+    assert.equal(await results.first().getAttribute("href"), "https://github.com/wjk5117/Polaris");
+    await query.fill(phone ? "MagLens 视频" : "MagLens video");
+    const videos = await results.evaluateAll((items) => items.map((item) => item.href));
+    assert.equal(new Set(videos.filter((href) => href.startsWith("https://www.youtube.com/"))).size, 2);
+    await query.fill("CV PDF");
+    assert.match(await results.first().getAttribute("href"), /\/assets\/pdf\/jikewang_cv_latest\.pdf\?v=\d+/);
+    await query.fill("雪地箭头");
     await page.keyboard.press("Enter");
     await page.waitForURL(base + "projects/metro_project/#decoder");
     await find("#decoder").waitFor();
@@ -132,11 +142,31 @@ async function run(browser, phone) {
     await find('.trace-array [data-sensor="6"][aria-pressed="true"]').waitFor();
     assert.equal(await find(".trace-probe").inputValue(), "213");
     await fits();
+    // A paper's text column has no scroll box on phones. Check the visible
+    // title after opening a direct link, then after changing editions.
+    await visit(base + "#" + key);
+    const atPaper = () =>
+      page.waitForFunction((key) => {
+        const title = document.getElementById(key).querySelector(".title").getBoundingClientRect();
+        return title.top >= document.querySelector("#navbar").getBoundingClientRect().bottom && title.top < innerHeight;
+      }, key);
+    await atPaper();
+    await activate(find(".language-link"));
+    await page.waitForURL(origin + (phone ? "/" : "/zh/") + "#" + key);
+    await atPaper();
     const gallery = base + "publications/?view=gallery";
     await visit(gallery);
     const entries = await find(".plate-launch").evaluateAll((links) => links.map((a) => a.dataset.plate));
     assert(entries.length > 0);
     const action = (s) => find('.plate-viewer [data-act="' + s + '"]');
+    const first = find(".plate-launch").first();
+    assert.equal(await first.evaluate((a) => a.href), gallery + "&model=" + entries[0]);
+    await activate(first);
+    await find(".plate-viewer[open]").waitFor();
+    await activate(action("next"));
+    await page.goBack();
+    await find(".plate-viewer").waitFor({ state: "hidden" });
+    assert.equal(page.url(), gallery);
     for (const name of entries) {
       const url = gallery + "&model=" + name + "&part=2&layers=split";
       await visit(url);

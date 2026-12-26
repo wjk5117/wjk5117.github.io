@@ -2,6 +2,13 @@
   "use strict";
   const zh = document.documentElement.lang === "zh-Hans";
   const study = document.querySelector(".research-study");
+  // Keep the current experiment intact when a reader checks the cited figure.
+  for (const link of study.querySelectorAll('a[href*=".pdf#page="]')) {
+    const page = new URLSearchParams(link.hash.slice(1)).get("page");
+    link.target = "_blank";
+    link.relList.add("noopener");
+    link.title ||= zh ? `在新标签页中阅读论文第 ${page} 页（PDF）` : `Open page ${page} of the paper (PDF) in a new tab`;
+  }
   // The instrument stays fixed while the field shifts subtly with the pointer.
   const hero = study.querySelector(".study-intro");
   const field = hero.querySelector(".study-field");

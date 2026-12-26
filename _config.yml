@@ -321,6 +321,7 @@ filtered_bibtex_keywords:
     html,
     inspirehep_id,
     pdf,
+    pdf_version,
     poster,
     preview,
     preview_alt,

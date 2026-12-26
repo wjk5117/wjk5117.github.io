@@ -48,10 +48,7 @@
 
   // Link to a stable part preset, not to a device-dependent zoom or pointer location.
   function viewUrl() {
-    const u = new URL(notes.querySelector(".plate-paper-link").href);
-    u.hash = "";
-    u.searchParams.set("view", "gallery");
-    u.searchParams.set("model", link.dataset.plate);
+    const u = new URL(link.href);
     if (source) u.searchParams.set("figure", "paper");
     else if (canInspect()) {
       if (activePart) u.searchParams.set("part", activePart);
@@ -107,7 +104,7 @@
     status(action("model"), !source);
     status(action("source"), source);
     dialog.classList.toggle("plate-source", source);
-    const path = source ? link.href : renderer || request ? link.dataset.thumb : illustration();
+    const path = source ? link.dataset.figure : renderer || request ? link.dataset.thumb : illustration();
     photo.alt = source ? note("figure") : activePart ? chosen().firstElementChild.textContent + " · " + note("scene") : note("scene");
     photo.src = original.href = path;
     refresh();
@@ -410,20 +407,59 @@
     tap = null;
   }
   function turn(direction) {
-    if (group.length > 1) open(group[(group.indexOf(link) + direction + group.length) % group.length], source);
+    if (group.length < 2) return;
+    const next = group[(group.indexOf(link) + direction + group.length) % group.length];
+    if (history.state?.plateView) saveEntry(next, "replaceState");
+    open(next, source);
   }
+
+  // One history entry per visit to the viewer. Stepping through the models
+  // updates that entry, so Back always returns to the underlying list.
+  function saveEntry(item, method) {
+    try {
+      history[method]({ ...history.state, plateView: item.dataset.plate }, "");
+    } catch {
+      // The viewer still works in a sandbox that blocks history updates.
+    }
+  }
+  function restoreEntry() {
+    const item = links.find((a) => a.dataset.plate === history.state?.plateView);
+    if (item) open(item);
+    else if (dialog.open && !launchedFromLink) dialog.close();
+  }
+  window.addEventListener("popstate", restoreEntry);
   for (const a of links) {
+    // Keep the static image as the no-script fallback. Opening a new tab
+    // from a 3D badge should go to the model with its legend and paper.
+    a.dataset.figure = a.href;
+    const url = new URL(a.parentElement.querySelector(".plate-paper-link").href);
+    url.hash = "";
+    url.searchParams.set("view", "gallery");
+    url.searchParams.set("model", a.dataset.plate);
+    a.href = url.href;
     a.setAttribute("aria-haspopup", "dialog");
     a.addEventListener("click", (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
+      saveEntry(a, "pushState");
       open(a);
     });
   }
   for (const b of dialog.querySelectorAll("button[aria-label]")) b.title = b.getAttribute("aria-label");
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) return dialog.close();
-    if (e.target.closest(".plate-related a") && !e.ctrlKey && !e.metaKey && !e.shiftKey) dialog.close();
+    const destination = e.target.closest(".plate-related a");
+    if (destination && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      // Replace the temporary entry with the requested page. A later Back
+      // returns to the list, without reopening the viewer.
+      if (history.state?.plateView) {
+        history.replaceState(null, "");
+        e.preventDefault();
+        location.replace(destination.href);
+      }
+      dialog.close();
+      return;
+    }
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.guide && canInspect()) {
@@ -489,6 +525,7 @@
     document.dispatchEvent(new Event("plate-change"));
     photo.removeAttribute("src");
     clearNotice();
+    if (history.state?.plateView) history.back();
     if (launchedFromLink) {
       const url = new URL(location.href);
       for (const key of ["model", "part", "layers", "figure"]) url.searchParams.delete(key);
@@ -617,5 +654,5 @@
   if (shared) {
     launchedFromLink = true;
     open(shared, preset.get("figure") === "paper", preset);
-  }
+  } else if (history.state?.plateView) restoreEntry();
 })();

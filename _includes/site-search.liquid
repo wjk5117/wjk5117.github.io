@@ -14,16 +14,18 @@
         spellcheck="false"
         id="find-query"
         aria-label="Search this site"
-        placeholder="Find a paper, project or person…"
+        placeholder="Search this site…"
       >
       <button type="button" class="finder-clear" aria-label="Clear search" hidden><i class="ti ti-x" aria-hidden="true"></i></button>
-      <button type="button" class="finder-close" aria-label="Close search">Esc</button>
+      <button type="button" class="finder-close" aria-label="Close search">
+        <span class="finder-key">Esc</span><span class="finder-dismiss">Close</span>
+      </button>
     </div>
     <div class="finder-filters" role="group" aria-label="Filter search results">
       <button type="button" data-group="all" aria-pressed="true">All</button>
-      <button type="button" data-group="paper" aria-pressed="false">Publications</button>
+      <button type="button" data-group="paper" aria-pressed="false">Papers</button>
       <button type="button" data-group="project" aria-pressed="false">Projects</button>
-      <button type="button" data-group="demo" aria-pressed="false">Experiments</button>
+      <button type="button" data-group="demo" aria-pressed="false">Demos</button>
       <button type="button" data-group="news" aria-pressed="false">News</button>
     </div>
     <div id="site-results" role="listbox" aria-label="Search results"></div>

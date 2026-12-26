@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastModified": "2026-12-12"
+    "lastModified": "2026-12-26"
   },
   "basics": {
     "name": "Jike Wang",
@@ -26,7 +26,7 @@
     {
       "institution": "Shanghai Jiao Tong University",
       "location": "Shanghai, China",
-      "url": "https://www.sjtu.edu.cn/",
+      "url": "https://en.sjtu.edu.cn/",
       "area": "Computer Science and Technology",
       "studyType": "Ph.D.",
       "startDate": "2021-09",
@@ -38,7 +38,7 @@
     {
       "institution": "Xidian University",
       "location": "Shaanxi, China",
-      "url": "https://www.xidian.edu.cn/",
+      "url": "https://en.xidian.edu.cn/",
       "area": "Software Engineering",
       "studyType": "B.E.",
       "startDate": "2017-09",

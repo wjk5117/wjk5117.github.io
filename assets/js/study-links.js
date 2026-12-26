@@ -139,7 +139,7 @@
     lastEdited = null;
   });
   language?.addEventListener("edition-link", () => {
-    let id = location.hash.slice(1);
+    let id = language.hash.slice(1);
     if (lastEdited) {
       const section = document.getElementById(lastEdited)?.closest(".chapter, .study-lab");
       const rect = section?.getBoundingClientRect();

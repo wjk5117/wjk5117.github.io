@@ -43,7 +43,7 @@ materials:
   - [chart-line, Offline evaluation, blob/main/Evaluation/README.md, Raw data and reference results for three experiments]
   - [file-code, Offline decoder, blob/main/Evaluation/Codes/sensing_offline.py, Python entry point for recorded measurements]
   - [cpu, Sensor hardware, tree/main/PCBs, Board layouts and fabrication notes]
-  - [circuit-resistor, Firmware, tree/main/Arduino, Wired and Bluetooth acquisition]
+  - [circuit-resistor, Firmware, tree/main/Codes/Arduino, Wired and Bluetooth acquisition]
 credits: Figures from Wang et al. (ACM MobiCom 2024). The interactive magnet uses the eight symbols in Figure 6c.
 ---
 
