@@ -90,6 +90,9 @@ body:has(#site-search[open]) {
     sans-serif;
   color: var(--quiet);
 }
+#site-search .finder-dismiss {
+  display: none;
+}
 #site-search .finder-clear {
   padding: 8px;
   display: grid;
@@ -232,18 +235,23 @@ body:has(#site-search[open]) {
     min-height: 59px;
     padding: 8px 12px;
   }
-  #site-search .finder-clear {
-    padding: 4px;
-  }
   #site-search .finder-close {
-    padding: 5px 8px;
+    padding: 0 9px;
+    min-height: 38px;
+    flex: none;
+  }
+  #site-search .finder-key {
+    display: none;
+  }
+  #site-search .finder-dismiss {
+    display: inline;
   }
   .finder-filters {
     padding: 9px;
     gap: 1px;
   }
   #site-search .finder-filters button {
-    padding: 9px 8px;
+    padding: 9px clamp(4px, 1.75vw, 8px);
     font-size: 14px;
   }
   .finder-badge {

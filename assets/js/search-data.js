@@ -16,24 +16,21 @@ const searchEntries = [{
   },{id: "nav-publications",
           title: "Publications",
           description: "Papers by Jike Wang and collaborators on magnetic sensing, robotics and mobile systems, with abstracts, full text, code and citations.",
-          section: "Navigation",
-          href: editionPrefix + "/publications/",
+          section: "Navigation",href: editionPrefix + "/publications/",
           handler: () => {
             window.location.href = editionPrefix + "/publications/";
           },
         },{id: "nav-projects",
           title: "Projects",
           description: "Research on magnetic sensing for infrastructure, mobile systems, and robotics.",
-          section: "Navigation",
-          href: editionPrefix + "/projects/",
+          section: "Navigation",href: editionPrefix + "/projects/",
           handler: () => {
             window.location.href = editionPrefix + "/projects/";
           },
         },{id: "nav-news",
           title: "News",
           description: "Research updates, talks, awards and academic milestones from Jike Wang.",
-          section: "Navigation",
-          href: editionPrefix + "/news/",
+          section: "Navigation",href: editionPrefix + "/news/",
           handler: () => {
             window.location.href = editionPrefix + "/news/";
           },
@@ -41,7 +38,8 @@ const searchEntries = [{
           title: "CV",
           description: "Jike Wang’s academic CV, including his position at Singapore Management University, education, publications, presentations, awards and service.",
           section: "Navigation",
-          href: editionPrefix + "/cv/",
+            
+            resources: {pdf: "/assets/pdf/jikewang_cv_latest.pdf?v=1798298015"},href: editionPrefix + "/cv/",
           handler: () => {
             window.location.href = editionPrefix + "/cv/";
           },
@@ -60,6 +58,14 @@ const searchEntries = [{
     section: "Navigation",
     href: editionPrefix + "/publications/?view=gallery",
     handler() { window.location.href = this.href; },
+  },
+  {
+    id: "nav-background",
+    title: searchChinese ? "个人简介" : "Background",
+    description: "bio biography collaborators background experience 教育背景 个人简介 合作者 合作团队",
+    section: "Navigation",
+    href: editionPrefix + "/#background",
+    handler() { window.location.href = this.href; },
   },{
       id: "project-maglens",
       title: "MagLens — Mobile Magnetic Imaging",
@@ -72,7 +78,7 @@ const searchEntries = [{
     },{
         id: "demo-maglens-corrosion",
         title: searchChinese ? "观察钢筋在 72 小时内的锈蚀变化" : "Track 72 hours of corrosion",
-        description: "corrosion Track 72 hours of corrosion 观察钢筋在 72 小时内的锈蚀变化 caliper diameter corrosion rebar 生锈 锈蚀 腐蚀 直径 卡尺 钢筋 72 MagLens",
+        description: "corrosion Track 72 hours of corrosion 观察钢筋在 72 小时内的锈蚀变化 caliper diameter corrosion rebar 生锈 锈蚀 腐蚀 直径 卡尺 钢筋 72 MagLens interactive demo experiment 互动演示",
         venue: "MagLens",
         
         preview: "/assets/research/previews/maglens-corrosion.webp?222f6bca850c1e14b43b3abda17ad6db",
@@ -83,7 +89,7 @@ const searchEntries = [{
       },{
         id: "demo-maglens-interactive",
         title: searchChinese ? "分九次扫描墙内的钢筋" : "Scan a wall in nine steps",
-        description: "interactive Scan a wall in nine steps 分九次扫描墙内的钢筋 concrete wall scan image 混凝土 墙体 成像 MagLens",
+        description: "interactive Scan a wall in nine steps 分九次扫描墙内的钢筋 concrete wall scan image 混凝土 墙体 成像 MagLens interactive demo experiment 互动演示",
         venue: "MagLens",
         
         preview: "/assets/research/previews/maglens-interactive.webp?a804450399c82736088c4234953d5af8",
@@ -94,7 +100,7 @@ const searchEntries = [{
       },{
         id: "demo-maglens-hardware",
         title: searchChinese ? "比较直线和旋转扫描的覆盖面积" : "Compare two scan paths",
-        description: "hardware Compare two scan paths 比较直线和旋转扫描的覆盖面积 linear rotary coverage area sensors 传感器 阵列 旋转 扫描面积 扫描仪 MagLens",
+        description: "hardware Compare two scan paths 比较直线和旋转扫描的覆盖面积 linear rotary coverage area sensors 传感器 阵列 旋转 扫描面积 扫描仪 MagLens interactive demo experiment 互动演示",
         venue: "MagLens",
         
         preview: "/assets/research/previews/maglens-hardware.webp?d07e2ba6f2e33b450f9bd218963e60a4",
@@ -105,7 +111,7 @@ const searchEntries = [{
       },{
         id: "demo-maglens-overview",
         title: searchChinese ? "辨认弯折和交叉的钢筋" : "Find bends and crossings in rebar",
-        description: "overview Find bends and crossings in rebar 辨认弯折和交叉的钢筋 shape scan overlap contours IoU 轮廓 交并比 重建 形状 拐角 MagLens",
+        description: "overview Find bends and crossings in rebar 辨认弯折和交叉的钢筋 shape scan overlap contours IoU 轮廓 交并比 重建 形状 拐角 MagLens interactive demo experiment 互动演示",
         venue: "MagLens",
         
         preview: "/assets/research/previews/maglens-overview.webp?4fdf482aa8a0b7d7d98472ace6f7320b",
@@ -125,7 +131,7 @@ const searchEntries = [{
     },{
         id: "demo-dualstrike-defense",
         title: searchChinese ? "对比两种传感器屏蔽方案" : "Compare two shielding designs",
-        description: "defense Compare two shielding designs 对比两种传感器屏蔽方案 shielding protection hardware 磁轴键盘 霍尔传感器 安全 防护 屏蔽 DualStrike",
+        description: "defense Compare two shielding designs 对比两种传感器屏蔽方案 shielding protection hardware 磁轴键盘 霍尔传感器 安全 防护 屏蔽 DualStrike interactive demo experiment 互动演示",
         venue: "DualStrike",
         
         preview: "/assets/research/previews/dualstrike-defense.webp?e75a329bbecdb0161490c002b00a7815",
@@ -136,7 +142,7 @@ const searchEntries = [{
       },{
         id: "demo-dualstrike-interactive",
         title: searchChinese ? "按下磁轴键帽，观察传感器" : "Press a magnetic key",
-        description: "interactive Press a magnetic key 按下磁轴键帽，观察传感器 hall keyboard keycap switch 键盘 按键 霍尔 开关 DualStrike",
+        description: "interactive Press a magnetic key 按下磁轴键帽，观察传感器 hall keyboard keycap switch 键盘 按键 霍尔 开关 DualStrike interactive demo experiment 互动演示",
         venue: "DualStrike",
         
         preview: "/assets/research/previews/dualstrike-interactive.webp?2be532f847b5c8c1242e04b0910e1aeb",
@@ -147,7 +153,7 @@ const searchEntries = [{
       },{
         id: "demo-dualstrike-results",
         title: searchChinese ? "各项实验用了哪些键盘？" : "Which keyboards were tested?",
-        description: "results Which keyboards were tested? 各项实验用了哪些键盘？ study test scope six keyboard models sample 实验范围 样本 六款键盘 DualStrike",
+        description: "results Which keyboards were tested? 各项实验用了哪些键盘？ study test scope six keyboard models sample 实验范围 样本 六款键盘 DualStrike interactive demo experiment 互动演示",
         venue: "DualStrike",
         
         preview: "/assets/research/previews/dualstrike-results.webp?1fecd1476b7e6f36466aab842da7cf89",
@@ -167,7 +173,7 @@ const searchEntries = [{
     },{
         id: "demo-polaris-headings",
         title: searchChinese ? "从五个方向驶过磁标记" : "Approach a tag from five angles",
-        description: "headings Approach a tag from five angles 从五个方向驶过磁标记 robot car heading angle error localization 定位 误差 航向 航向误差 定位误差 机器人 小车 磁标记 Polaris",
+        description: "headings Approach a tag from five angles 从五个方向驶过磁标记 robot car heading angle error localization 定位 误差 航向 航向误差 定位误差 机器人 小车 磁标记 Polaris interactive demo experiment 互动演示",
         venue: "Polaris",
         
         preview: "/assets/research/previews/polaris-headings.webp?c4ce475b2a686a9be23cdf24747cb0f3",
@@ -178,7 +184,7 @@ const searchEntries = [{
       },{
         id: "demo-polaris-interactive",
         title: searchChinese ? "转动磁铁，观察三位编码" : "Rotate a magnet to change the code",
-        description: "interactive Rotate a magnet to change the code 转动磁铁，观察三位编码 orientation disc bits encoding MOSK 磁铁 角度 编码 Polaris",
+        description: "interactive Rotate a magnet to change the code 转动磁铁，观察三位编码 orientation disc bits encoding MOSK 磁铁 角度 编码 Polaris interactive demo experiment 互动演示",
         venue: "Polaris",
         
         preview: "/assets/research/previews/polaris-interactive.webp?a2b6e33869cb91c423ff715267b63569",
@@ -189,7 +195,7 @@ const searchEntries = [{
       },{
         id: "demo-polaris-recording",
         title: searchChinese ? "回放小车驶过标记时的信号" : "Replay the magnetic field readings",
-        description: "recording Replay the magnetic field readings 回放小车驶过标记时的信号 samples magnetic field measurement sensor array 传感器 实验 信号 磁场 数据 阵列 Polaris",
+        description: "recording Replay the magnetic field readings 回放小车驶过标记时的信号 samples magnetic field measurement sensor array 传感器 实验 信号 磁场 数据 阵列 Polaris interactive demo experiment 互动演示",
         venue: "Polaris",
         
         preview: "/assets/research/previews/polaris-recording.webp?f95f7812126b8ab48f39f6739c306428",
@@ -209,7 +215,7 @@ const searchEntries = [{
     },{
         id: "demo-metro-decoder",
         title: searchChinese ? "读出雪下的道路箭头" : "Decode an arrow under snow",
-        description: "decoder Decode an arrow under snow 读出雪下的道路箭头 three magnets tag arrow left turn magnetic marking road 汽车 磁铁 道路 标线 雪地 雪地箭头 箭头 转弯 磁标记 METRO",
+        description: "decoder Decode an arrow under snow 读出雪下的道路箭头 three magnets tag arrow left turn magnetic marking road 汽车 磁铁 道路 标线 雪地 雪地箭头 箭头 转弯 磁标记 METRO interactive demo experiment 互动演示",
         venue: "METRO",
         
         preview: "/assets/research/previews/metro-decoder.webp?38b70806b0385bd447e6a9cc243507e7",
@@ -220,7 +226,7 @@ const searchEntries = [{
       },{
         id: "demo-metro-interactive",
         title: searchChinese ? "对比相机和磁传感器在雪地里的表现" : "Compare the camera and the magnetic reader",
-        description: "interactive Compare the camera and the magnetic reader 对比相机和磁传感器在雪地里的表现 snow visibility weather detection 雪天 雨雪 道路 识别率 METRO",
+        description: "interactive Compare the camera and the magnetic reader 对比相机和磁传感器在雪地里的表现 snow visibility weather detection 雪天 雨雪 道路 识别率 METRO interactive demo experiment 互动演示",
         venue: "METRO",
         
         preview: "/assets/research/previews/metro-interactive.webp?8925a89126a45e5a07f62b1cf865599e",
@@ -231,7 +237,7 @@ const searchEntries = [{
       },{
         id: "demo-metro-results",
         title: searchChinese ? "调节车载传感器的离地高度" : "Adjust the car’s sensor height",
-        description: "results Adjust the car’s sensor height 调节车载传感器的离地高度 clearance detection ground car road array 离地间隙 检出率 底盘高度 离地高度 车道线 METRO",
+        description: "results Adjust the car’s sensor height 调节车载传感器的离地高度 clearance detection ground car road array 离地间隙 检出率 底盘高度 离地高度 车道线 METRO interactive demo experiment 互动演示",
         venue: "METRO",
         
         preview: "/assets/research/previews/metro-results.webp?3c494d6931f9cb7ee37a8ba40bdcf59e",
@@ -245,6 +251,8 @@ const searchEntries = [{
       href: editionPrefix + "/publications/#chen2026oralsense",
       venue: "TMC 2026",
       art: "oralsense",
+      name: "OralSense",
+      resources: {},
       description: "TMC 2026 Zhenyu Chen, Jike Wang, Ye Huang, Xiaomeng Chen, Xinbing Wang, Dongyao Chen IEEE Transactions on Mobile Computing 10.1109/TMC.2026.3688797",
       section: "Publications",
       handler: () => { window.location.href = editionPrefix + "/publications/#chen2026oralsense"; },
@@ -254,6 +262,8 @@ const searchEntries = [{
       href: editionPrefix + "/publications/#wang2026mutouch",
       venue: "PerCom 2026",
       art: "mutouch",
+      name: "μTouch",
+      resources: {"code":"https://github.com/Wangmerlyn/muTouch","pdf":"/assets/pdf/muTouch_PerCom26.pdf","preprint":true},
       description: "PerCom 2026 Siyuan Wang, Ke Li, Jingyuan Huang, Jike Wang, Cheng Zhang, Alanson Sample, Dongyao Chen 2026 IEEE International Conference on Pervasive Computing and Communications (PerCom) 10.1109/PerCom67906.2026.11524446",
       section: "Publications",
       handler: () => { window.location.href = editionPrefix + "/publications/#wang2026mutouch"; },
@@ -263,6 +273,8 @@ const searchEntries = [{
       href: editionPrefix + "/publications/#wang2026freeloop",
       venue: "TURC 2026",
       art: "freeloop",
+      name: "FreeLoop",
+      resources: {"pdf":"https://dl.acm.org/doi/pdf/10.1145/3833142.3833146"},
       description: "TURC 2026 Jike Wang, Xinbing Wang, Dongyao Chen Proceedings of the ACM Turing Award Celebration Conference - China 2026 10.1145/3833142.3833146",
       section: "Publications",
       handler: () => { window.location.href = editionPrefix + "/publications/#wang2026freeloop"; },
@@ -272,6 +284,8 @@ const searchEntries = [{
       href: editionPrefix + "/publications/#wang2026maglens",
       venue: "SenSys 2026",
       art: "maglens",
+      name: "MagLens",
+      resources: {"video":"https://www.youtube.com/watch?v=O8RVni54Cvo","pdf":"/assets/pdf/MagLens_SenSys26.pdf","demo":"https://www.youtube.com/watch?v=kVdnaYOYC8w"},
       description: "SenSys 2026 Jike Wang, Yasha Iravantchi, Mingke Wang, Alanson Sample, Kang Geun Shin, Xinbing Wang, Dongyao Chen Proceedings of the 2026 ACM/IEEE International Conference on Embedded Artificial Intelligence and Sensing Systems 10.1145/3774906.3802749",
       section: "Publications",
       handler: () => { window.location.href = editionPrefix + "/publications/#wang2026maglens"; },
@@ -281,6 +295,8 @@ const searchEntries = [{
       href: editionPrefix + "/publications/#chen2026dualstrike",
       venue: "NDSS 2026",
       art: "dualstrike",
+      name: "DualStrike",
+      resources: {"pdf":"/assets/pdf/DualStrike_NDSS26.pdf","code":"https://github.com/blankchenxm/DualStrike"},
       description: "NDSS 2026 Xiaomeng Chen, Jike Wang, Zhenyu Chen, Qi Alfred Chen, Xinbing Wang, Dongyao Chen Network and Distributed System Security Symposium (NDSS) 10.14722/ndss.2026.230046",
       section: "Publications",
       handler: () => { window.location.href = editionPrefix + "/publications/#chen2026dualstrike"; },
@@ -290,6 +306,8 @@ const searchEntries = [{
       href: editionPrefix + "/publications/#wang2024polaris",
       venue: "MobiCom 2024",
       art: "polaris",
+      name: "Polaris",
+      resources: {"code":"https://github.com/wjk5117/Polaris","video":"https://www.youtube.com/watch?v=gdAEeNdMJk0","pdf":"/assets/pdf/Polaris_MobiCom24-compressed.pdf"},
       description: "MobiCom 2024 Jike Wang, Yasha Iravantchi, Alanson Sample, Kang G. Shin, Xinbing Wang, Dongyao Chen Proceedings of the 30th Annual International Conference on Mobile Computing and Networking 10.1145/3636534.3690711",
       section: "Publications",
       handler: () => { window.location.href = editionPrefix + "/publications/#wang2024polaris"; },
@@ -299,6 +317,8 @@ const searchEntries = [{
       href: editionPrefix + "/publications/#wang2024demo",
       venue: "AdaAIoTSys 2024",
       art: "demo",
+      name: "Mobile tracking",
+      resources: {"pdf":"/assets/pdf/Demo_AdaAIoTSys24.pdf"},
       description: "AdaAIoTSys 2024 Zhenyu Chen, Jike Wang, Dongyao Chen Proceedings of the 2024 Workshop on Adaptive AIoT Systems 10.1145/3662007.3663885",
       section: "Publications",
       handler: () => { window.location.href = editionPrefix + "/publications/#wang2024demo"; },
@@ -308,6 +328,8 @@ const searchEntries = [{
       href: editionPrefix + "/publications/#wang2023metro",
       venue: "SenSys 2023",
       art: "metro",
+      name: "METRO",
+      resources: {"code":"https://github.com/wjk5117/METRO","pdf":"/assets/pdf/METRO_SenSys23.pdf"},
       description: "SenSys 2023 Jike Wang, Shanmu Wang, Yasha Iravantchi, Mingke Wang, Alanson Sample, Kang G. Shin, Xinbing Wang, Chenghu Zhou, Dongyao Chen Proceedings of the 21st ACM Conference on Embedded Networked Sensor Systems 10.1145/3625687.3625809",
       section: "Publications",
       handler: () => { window.location.href = editionPrefix + "/publications/#wang2023metro"; },
@@ -473,9 +495,13 @@ const searchEntries = [{
   for (const entry of searchEntries) {
     const page = pages[entry.id];
     const paper = papers[entry.id];
-    if (entry.id === "nav-about") entry.description = "Jike Wang 王纪科 Singapore Management University SMU 新加坡管理大学";
+    if (entry.id === "nav-about") entry.description = "Jike Wang 王纪科 Singapore Management University SMU 新加坡管理大学 about me homepage 个人主页 关于我";
+    if (entry.venue) entry.description += " " + entry.venue.replace(/\s+20(?=\d{2}$)/, "");
     if (entry.id === "nav-cv") entry.description += " resume curriculum vitae profile 简历 履历";
-    if (entry.id === "social-email") entry.description = "email contact 联系 邮件 邮箱";
+    if (entry.id === "social-email") {
+      entry.description = "email e-mail contact 联系方式 电子邮箱 邮件";
+      entry.title = decodeURIComponent(entry.href.slice(7));
+    }
     if (!searchChinese) {
       if (page) entry.description += " " + page.title + " " + (entry.art ? page.description : "");
       if (paper) entry.description += " 王纪科 " + paper.title + " " + paper.summary;
@@ -491,7 +517,7 @@ const searchEntries = [{
       entry.description = entry.title + " " + entry.description + " 王纪科 " + paper.summary;
       entry.title = paper.title + " · " + entry.title.split(" · ").pop();
     }
-    if (entry.id === "social-email") entry.title = "电子邮箱";
+    if (entry.id === "nav-about") entry.title = "关于我";
   }
 }
 if (ninja) ninja.data = searchEntries;

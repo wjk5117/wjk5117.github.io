@@ -334,6 +334,9 @@ body.fixed-top-nav {
 .publications ol.bibliography li .links :is(a, button).btn:hover {
   background: var(--wash);
 }
+.home .publications ol.bibliography li,
+.home .publications ol.bibliography li .col-sm-8,
+.work-story[id],
 .post .publications ol.bibliography li,
 .post .publications ol.bibliography li .col-sm-8 {
   scroll-margin-top: 86px;
@@ -727,6 +730,19 @@ body .publications ol.bibliography li .links :is(a, button).btn {
   font-size: 14px;
   letter-spacing: 0;
   padding: 7px 11px;
+}
+/* Keep the citation and its copy action together even when the row wraps. */
+.publications .links .citation-tools {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.publications ol.bibliography li .links .citation-tools button.bibtex {
+  margin-right: 0;
+  border-radius: 6px 0 0 6px;
+}
+.publications ol.bibliography li .links .citation-tools button.copy-reference {
+  border-left: none;
+  border-radius: 0 6px 6px 0;
 }
 body .publications .links button.copy-reference.btn {
   display: inline-flex;
