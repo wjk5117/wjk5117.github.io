@@ -24,6 +24,27 @@ async function local(route) {
   return route.fulfill({ path: file });
 }
 
+// A horizontal swipe previews frames. Only the next tap follows the link.
+async function checkSwipe(page, base) {
+  const frame = page.locator('a.demo-tile[href$="/metro_project/#results"] .demo-preview');
+  await frame.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const rect = await frame.boundingBox();
+  const session = await page.context().newCDPSession(page);
+  const touch = (type, fraction) =>
+    session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x: rect.x + fraction * rect.width, y: rect.y + rect.height / 2 }],
+    });
+  await touch("touchStart", 0.1);
+  for (const x of [0.25, 0.5, 0.75, 0.9]) await touch("touchMove", x);
+  await touch("touchEnd");
+  await frame.locator(".demo-frames").waitFor();
+  assert.equal(page.url(), base + "projects/experiments/");
+  await frame.tap();
+  await page.waitForURL(base + "projects/metro_project/#results");
+  await session.detach();
+}
+
 async function run(browser, phone) {
   const width = phone ? 375 : 1366;
   const base = origin + (phone ? "/zh/" : "/");
@@ -69,6 +90,7 @@ async function run(browser, phone) {
     await find("#decoder").waitFor();
     await visit(base + "projects/experiments/");
     const demos = await find("a.demo-tile").evaluateAll((tiles) => tiles.map((t) => t.href));
+    if (phone) await checkSwipe(page, base);
     const expected = [];
     for (const [project, chapters] of Object.entries(figures)) {
       for (const [id, params] of Object.entries(chapters)) {
@@ -95,6 +117,21 @@ async function run(browser, phone) {
       }
     }
     assert.deepEqual(demos.sort(), expected.sort());
+    // Switch editions before single-sensor data is available. The other
+    // edition should recover the requested sensor and the exact sample.
+    const recording = "projects/polaris_project/?" + figures.polaris.recording + "#recording";
+    const csv = "**/RawData_1.csv*";
+    await page.route(csv, (route) => route.abort(), { times: 1 });
+    const requested = page.waitForRequest(csv);
+    await visit(base + recording);
+    await requested;
+    await find(".chapter-share").waitFor();
+    assert.equal(await find(".trace-array").isVisible(), false);
+    await activate(find(".language-link"));
+    await page.waitForURL(origin + (phone ? "/" : "/zh/") + recording);
+    await find('.trace-array [data-sensor="6"][aria-pressed="true"]').waitFor();
+    assert.equal(await find(".trace-probe").inputValue(), "213");
+    await fits();
     const gallery = base + "publications/?view=gallery";
     await visit(gallery);
     const entries = await find(".plate-launch").evaluateAll((links) => links.map((a) => a.dataset.plate));

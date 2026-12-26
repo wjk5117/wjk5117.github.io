@@ -687,7 +687,7 @@
   background: #244258;
   color: #d6eef6;
   font:
-    500 clamp(15px, 2cqi, 19px)/1.1 ui-monospace,
+    500 clamp(15px, 2cqi, 19px) / 1.1 ui-monospace,
     monospace;
 }
 .road-register .filled {

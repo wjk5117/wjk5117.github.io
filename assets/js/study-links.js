@@ -60,14 +60,17 @@
       const array = study.querySelector(".trace-array");
       if (array) {
         const sensor = choices(".trace-array", (b) => b.dataset.sensor || "compare");
-        // The trace and time cursor work offline. A single-sensor view
-        // needs the original recording, which is fetched on first use.
+        // Keep a shared sensor in language and copy links even if the CSV
+        // is still loading and the plot is showing the offline comparison.
+        let requested;
         figure("recording", {
           sensor: {
-            read: sensor.read,
+            read: () => (array.hidden && requested ? requested : sensor.read()),
             apply(value) {
-              if (array.hidden) array.addEventListener("recording-ready", () => sensor.apply(value), { once: true });
-              else sensor.apply(value);
+              if (!array.hidden) return sensor.apply(value);
+              if (!/^[1-9]$/.test(value)) return;
+              requested = value;
+              array.addEventListener("recording-ready", () => sensor.apply(value), { once: true });
             },
           },
           sample: range(".trace-probe"),

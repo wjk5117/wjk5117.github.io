@@ -119,7 +119,9 @@ async function render() {
         const events = [];
         p.on("pageerror", (e) => events.push(e.message));
         try {
-          await p.setContent(`<!doctype html><html lang="${lang}" data-theme="${name === "cv" ? "dark" : "light"}"><meta charset="utf-8"><style>${styles}</style>
+          await p.setContent(`<!doctype html><html lang="${lang}" data-theme="${
+            name === "cv" ? "dark" : "light"
+          }"><meta charset="utf-8"><style>${styles}</style>
        <body class="${kind} ${name}" style="--bg:${bg};--accent:${accent}"><header>${magnet}<span>${byline}</span></header>${content}<footer>${footer}</footer></body></html>`);
           if (photo) await p.addScriptTag({ content: portrait });
           await p.evaluate(async () => {
@@ -166,11 +168,15 @@ async function render() {
       const wave = Array.from(
         { length: 17 },
         (_, i) =>
-          `<path d="M0 96 Q120 ${i * 13 - 17} 252 92 C392 ${260 - i * 16} 490 ${-99 + i * 20} 602 92 S942 ${-190 + 24 * i} 1100 93" opacity="${0.21 + i / 25}"/>`
+          `<path d="M0 96 Q120 ${i * 13 - 17} 252 92 C392 ${260 - i * 16} 490 ${-99 + i * 20} 602 92 S942 ${-190 + 24 * i} 1100 93" opacity="${
+            0.21 + i / 25
+          }"/>`
       ).join("");
       await renderCard(
         "news",
-        `<h1>${zh ? "学术动态" : "News"}</h1><svg class="wave" viewBox="0 0 1100 192" fill="none" stroke="#007361" stroke-width="2">${wave}<circle cx="252" cy="92" r="14"/><circle cx="602" cy="92" r="14"/><circle cx="1100" cy="93" r="14"/></svg>`,
+        `<h1>${
+          zh ? "学术动态" : "News"
+        }</h1><svg class="wave" viewBox="0 0 1100 192" fill="none" stroke="#007361" stroke-width="2">${wave}<circle cx="252" cy="92" r="14"/><circle cx="602" cy="92" r="14"/><circle cx="1100" cy="93" r="14"/></svg>`,
         { footer: zh ? "学术报告、论文发表与近况" : "Talks, publications and recent updates" }
       );
       const picture = `<div class="field-portrait"><svg></svg><img src="${uri(person.photo, "image/jpeg")}"><button hidden></button></div>`;

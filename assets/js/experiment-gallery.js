@@ -13,6 +13,8 @@
     let position = null;
     let touch;
     let scrubbed = false;
+    let lastSwipe = -Infinity;
+    let quickTap = false;
     const reset = () => {
       position = null;
       frame.classList.remove("previewing");
@@ -41,9 +43,9 @@
       strip.src = tile.dataset.frames;
     }
     frame.addEventListener("pointerdown", (e) => {
+      quickTap = false;
       scrubbed = false;
-      if (!e.isPrimary || e.pointerType === "mouse") return;
-      touch = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      touch = e.isPrimary && e.pointerType !== "mouse" ? { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.timeStamp } : null;
     });
     frame.addEventListener("pointermove", (e) => {
       if (!e.isPrimary) return;
@@ -62,11 +64,29 @@
     });
     frame.addEventListener("pointercancel", () => {
       touch = null;
+      lastSwipe = -Infinity;
       reset();
     });
-    frame.addEventListener("pointerup", () => {
+    frame.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "touch" && touch?.id === e.pointerId) {
+        // A browser may swallow the next click as a stop-fling gesture.
+        // Only take over a new, stationary tap on this same preview.
+        quickTap =
+          !scrubbed && touch.start - lastSwipe < 650 && e.timeStamp - touch.start < 350 && Math.hypot(e.clientX - touch.x, e.clientY - touch.y) < 8;
+        lastSwipe = scrubbed ? e.timeStamp : -Infinity;
+      }
       touch = null;
     });
+    frame.addEventListener(
+      "touchend",
+      (e) => {
+        if (!quickTap || e.touches.length || !e.cancelable || e.defaultPrevented) return;
+        quickTap = false;
+        e.preventDefault();
+        tile.click();
+      },
+      { passive: false }
+    );
     frame.addEventListener("click", (e) => {
       if (scrubbed && e.detail > 0) e.preventDefault();
       scrubbed = false;
