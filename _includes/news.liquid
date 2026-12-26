@@ -5,14 +5,6 @@
     {% for year in years %}
       <a href="#year-{{ year.name }}">{{ year.name }}</a>
     {% endfor %}
-    <a
-      class="news-feed"
-      href="{{ '/feed.xml' | relative_url }}"
-      aria-label="Subscribe to the English Atom feed"
-      title="Subscribe to the English Atom feed"
-    >
-      <i class="ti ti-rss" aria-hidden="true"></i> <span>News feed</span>
-    </a>
   </nav>
   {% for year in years %}
     <section class="news-year" aria-labelledby="year-{{ year.name }}">

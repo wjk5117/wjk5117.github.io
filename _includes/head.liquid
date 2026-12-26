@@ -103,7 +103,6 @@
 {% if site.data.zh.pages[page.url] and page.url != '/404.html' %}
   <link rel="stylesheet" media="print" href="{{ '/assets/css/print.css' | relative_url | bust_file_cache }}">
 {% endif %}
-<link rel="alternate" type="application/atom+xml" title="Jike Wang · News" href="{{ '/feed.xml' | relative_url }}">
 <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
 
 {% if site.enable_darkmode %}

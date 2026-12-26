@@ -101,7 +101,7 @@ if (dialog && launch) {
         "nav-about": "ti-user",
         "nav-projects": "ti-box",
         "nav-cv": "ti-file-text",
-        "nav-news": "ti-rss",
+        "nav-news": "ti-calendar",
         "nav-publications": "ti-books",
         "social-email": "ti-mail",
       };
