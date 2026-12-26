@@ -1,1 +1,79 @@
-.home-cover,.work-cover{overflow:hidden;border-radius:12px}.project-scene{position:relative;aspect-ratio:2;isolation:isolate}.project-scene picture,.project-scene img,.scene-clip{display:block;width:100%;height:100%;object-fit:cover}.scene-clip{position:absolute;inset:0;pointer-events:none;opacity:0}.scene-clip.clip-ready{opacity:1}@media(prefers-reduced-motion:no-preference){.scene-clip{transition:opacity .28s ease-in}.project-scene{transition:transform .55s cubic-bezier(0.2,0.69,0.27,1)}:is(.home-project,.work-entry):is(:hover,:focus-visible) .project-scene{transform:scale(1.035)}}@media(prefers-reduced-motion:reduce){.project-scene,.home-project i,.work-name i{transition:none}}.field-toggle{flex:none;width:38px;height:38px;padding:10px;border:1px solid var(--line);border-radius:24px;background:var(--global-bg-color);color:var(--sea);cursor:pointer}.field-toggle svg{display:block;width:100%}.field-toggle span{display:none}.field-toggle[aria-pressed="true"] .field-play,.field-toggle[aria-pressed="false"] .field-pause{display:none}.field-toggle:hover,.field-toggle:focus-visible{background:var(--wash);border-color:var(--sea)}.field-toggle:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.home-cover,
+.work-cover {
+  overflow: hidden;
+  border-radius: 12px;
+}
+.project-scene {
+  position: relative;
+  aspect-ratio: 2;
+  isolation: isolate;
+}
+.project-scene picture,
+.project-scene img,
+.scene-clip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scene-clip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.scene-clip.clip-ready {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-clip {
+    transition: opacity 0.28s ease-in;
+  }
+  .project-scene {
+    transition: transform 0.55s cubic-bezier(0.2, 0.69, 0.27, 1);
+  }
+  :is(.home-project, .work-entry):is(:hover, :focus-visible) .project-scene {
+    transform: scale(1.035);
+  }
+}
+
+/* Cancel even an in-progress hover transition when the OS setting changes. */
+@media (prefers-reduced-motion: reduce) {
+  .project-scene,
+  .home-project i,
+  .work-name i {
+    transition: none;
+  }
+}
+
+.field-toggle {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--global-bg-color);
+  color: var(--sea);
+  cursor: pointer;
+}
+.field-toggle svg {
+  display: block;
+  width: 100%;
+}
+.field-toggle span {
+  display: none;
+}
+.field-toggle[aria-pressed="true"] .field-play,
+.field-toggle[aria-pressed="false"] .field-pause {
+  display: none;
+}
+.field-toggle:hover,
+.field-toggle:focus-visible {
+  background: var(--wash);
+  border-color: var(--sea);
+}
+.field-toggle:focus-visible {
+  outline: 2px solid var(--sea);
+  outline-offset: 2px;
+}

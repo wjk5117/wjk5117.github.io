@@ -1,1 +1,1 @@
-(()=>{function n(){e.search=window.location.search,e.hash=window.location.hash}const e=document.querySelector(".language-link");e&&(n(),window.addEventListener("hashchange",n),e.addEventListener("click",n))})();
+(()=>{function e(){n.search=window.location.search,n.hash=window.location.hash,n.dispatchEvent(new Event("edition-link"))}const n=document.querySelector(".language-link");n&&(e(),window.addEventListener("hashchange",e),document.addEventListener("site-url-change",e),n.addEventListener("pointerdown",e),n.addEventListener("focus",e),n.addEventListener("click",e))})();

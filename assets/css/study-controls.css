@@ -1,1 +1,148 @@
-.switch-panel{position:relative}.switch-press{position:absolute;inset:3% auto auto 16%;width:41%;height:52%;border:0;border-radius:18%;background:transparent;cursor:pointer;touch-action:pan-y pinch-zoom}.disc-dial{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}.disc-dial>g:first-child circle:last-child{fill:transparent}.disc-dial .disc-rotor *{touch-action:pinch-zoom}.disc-dial:active{cursor:grabbing}.study-compare:has(.magnet-angle:focus-visible) .disc-rotor circle{stroke:#ffdf8f;stroke-width:3px}@media(hover:hover){.switch-panel:has(.switch-press:hover) .switch-key{filter:brightness(1.08) drop-shadow(0 4px 5px #a842173d)}.disc-dial:hover .disc-rotor circle{stroke:#ffdf8f;stroke-width:2px}}@media(prefers-reduced-motion:no-preference){.field-playing .disc-dial .disc-rotor{transition:transform 150ms cubic-bezier(0.2,0.9,0.2,1.1)}.field-playing .switch-key{transition:transform 105ms ease-out}.field-playing .switch-field{transition:opacity 105ms ease-out}}.arrow-controls{display:flex;margin-bottom:10px;gap:6px;container-type:inline-size}.arrow-controls button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 4px;min-height:44px;color:var(--quiet);border:1px solid var(--line);border-radius:9px;background:transparent;font-size:15px;font-weight:500;line-height:1.2}.arrow-controls button:hover,.arrow-controls button[aria-pressed="true"]{color:var(--sea);border-color:currentColor}.arrow-controls button[aria-pressed="true"]{background:var(--wash)}.study-compare .arrow-controls svg{width:21px;height:21px;border-radius:0;flex:none}@container(max-width:370px){.arrow-controls button{flex-direction:column;font-size:13px;gap:3px}}
+.switch-panel {
+  position: relative;
+}
+.switch-press {
+  position: absolute;
+  inset: 3% auto auto 16%;
+  width: 41%;
+  height: 52%;
+  border: 0;
+  border-radius: 18%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+}
+.disc-panel .disc-highlight {
+  visibility: hidden;
+}
+.disc-panel .disc-highlight:has(~ .selected-code) {
+  visibility: visible;
+}
+.disc-dial {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+/* Fill the gaps between the codes. Only the magnet captures two-axis drags. */
+.disc-dial > g:first-child circle:last-child {
+  fill: transparent;
+}
+.disc-dial .disc-rotor * {
+  touch-action: pinch-zoom;
+}
+.disc-dial:active {
+  cursor: grabbing;
+}
+.study-compare:has(.magnet-angle:focus-visible) .disc-rotor circle {
+  stroke: #ffdf8f;
+  stroke-width: 3px;
+}
+@media (hover: hover) {
+  .switch-panel:has(.switch-press:hover) .switch-key {
+    filter: brightness(1.08) drop-shadow(0 4px 5px #a842173d);
+  }
+  .disc-dial:hover .disc-rotor circle {
+    stroke: #ffdf8f;
+    stroke-width: 2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-playing .disc-dial .disc-rotor {
+    transition: transform 150ms cubic-bezier(0.2, 0.9, 0.2, 1.1);
+  }
+  .field-playing .switch-key {
+    transition: transform 105ms ease-out;
+  }
+  .field-playing .switch-field {
+    transition: opacity 105ms ease-out;
+  }
+}
+
+.arrow-controls {
+  display: flex;
+  margin-bottom: 10px;
+  gap: 6px;
+  container-type: inline-size;
+}
+.arrow-controls button {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 4px;
+  min-height: 44px;
+  color: var(--quiet);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.arrow-controls button:hover,
+.arrow-controls button[aria-pressed="true"] {
+  color: var(--sea);
+  border-color: currentColor;
+}
+.arrow-controls button[aria-pressed="true"] {
+  background: var(--wash);
+}
+.study-compare .arrow-controls svg {
+  width: 21px;
+  height: 21px;
+  border-radius: 0;
+  flex: none;
+}
+@container (max-width: 370px) {
+  .arrow-controls button {
+    flex-direction: column;
+    font-size: 13px;
+    gap: 3px;
+  }
+}
+
+/* Lock the entire hit area to the rail rather than moving the target on press. */
+.switch-panel .switch-sketch[hidden],
+.switch-panel .key-plate[hidden] {
+  display: none;
+}
+.key-plate {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  aspect-ratio: 3/2;
+  background: #dbccba;
+}
+.key-plate img,
+.key-plate svg,
+.key-plate canvas {
+  pointer-events: none;
+  user-select: none;
+  position: absolute;
+  display: block;
+}
+.key-plate img,
+.key-plate svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.key-plate canvas {
+  left: 11.111111%;
+  top: 2.380952%;
+  width: 50.793651%;
+  height: 76.190476%;
+}
+.switch-panel .switch-press:focus-visible {
+  outline: 3px solid #12353a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #fffaea;
+}
+.switch-panel .switch-press {
+  left: 14%;
+  top: 5%;
+  width: 44%;
+  height: 55%;
+}
