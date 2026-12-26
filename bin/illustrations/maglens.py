@@ -10,6 +10,7 @@ from studio import (
     grain,
     ice,
     ink,
+    jet,
     lights,
     mat,
     metal,
@@ -66,7 +67,7 @@ with scope(group=1):
 with scope(group=2):
     for i in [80, 200, 320]:
         with scope(a=i):
-            rect((1.976, 0, 0.543), 0.42, 0.43, 0.147, 0.07, tire, 0.015)
+            rect((1.976, 0, 0.534), 0.42, 0.43, 0.16, 0.07, tire, 0.015)
             rect((1.976, 0, 0.631), 0.352, 0.37, 0.053, 0.04, silver)
             box((1.976, 0, 1.102), (0.25, 0.27, 0.91), shell, 0.036)
             box((1.976, 0, 0.712), (0.268, 0.282, 0.053), ice, 0.01)
@@ -100,16 +101,41 @@ with scope(group=2):
     cyl((0, 0, 2.33), 0.09, 0.06, steel, 0.008, 28)
     for i in [-1, 0, 1]:
         box((0.123 * i, -0.39, 2.15), (0.074, 0.019, 0.031), ice, 0.007)
-    cyl((0, 0, 1.135), 0.155, 0.4, steel)
-    cyl((0, 0, 1.048), 0.224, 0.175, ink, 0.01)
+    # Stepper shaft and bracket, above the sensor line.
+    cyl((0, 0, 1.197), 0.096, 0.263, steel)
+    cyl((0, 0, 1.109), 0.145, 0.098, ink, 0.01)
+    cyl((0, 0, 1.155), 0.139, 0.021, gold, 0.004, 36)
 with scope(a=-89, group=3):
-    rect((0.815, 0, 0.898), 1.994, 0.33, 0.192, 0.095, back, 0.014)
-    rect((0.815, 0, 1.01), 1.996, 0.325, 0.05, 0.09, "00A688", 0.009)
+    # A continuous shoe under the full PCB. The short bracket ties its two
+    # edges to the drive shaft without passing through the central sensor.
+    rect((0.653, 0, 0.818), 2.197, 0.317, 0.12, 0.056, shell, 0.018)
+    for s in (-1, 1):
+        box((0, s * 0.146, 0.955), (0.186, 0.045, 0.214), shell, 0.012)
+        bolt((0, s * 0.145, 1.074), 0.027)
+    rect((0, 0, 1.048), 0.25, 0.348, 0.076, 0.038, steel, 0.012)
+    rect((0.649, 0, 0.892), 2.14, 0.243, 0.036, 0.028, "008260", 0.006)
+    box((0.65, -0.119, 0.893), (2.083, 0.008, 0.014), gold, 0.002, n=1)
+    # Fig. 6(a). Nine RM3100 positions, each with the two horizontal coils,
+    # vertical coil and controller. Package details enlarged for legibility.
     for i in range(9):
-        x = i * 0.212
-        box((x, 0, 1.058), (0.13, 0.18, 0.064), ink, 0.01)
-        box((x, 0, 1.092), (0.078, 0.12, 0.011), gold, 0.002)
-        for y in [-0.111, 0.111]:
-            box((x, y, 1.041), (0.105, 0.034, 0.019), silver, 0.002)
-        cyl((x, 0, 0.77), 0.039, 0.068, ice, 0.005, 20)
-    box((1.783, 0, 0.96), (0.08, 0.343, 0.092), gold, 0.012)
+        with scope((i * 0.20, 0, 0.91)):
+            box((-0.03, 0.051, 0.029), (0.075, 0.071, 0.052), ink, 0.007, n=2)
+            cyl((-0.022, -0.023, 0.03), 0.025, 0.062, darksteel, 0.004, 16)
+            for x, y, a in [(-0.018, -0.074, 0), (0.046, -0.02, 90)]:
+                with scope((x, y, 0.025), a=a):
+                    box((0, 0, 0), (0.119, 0.041, 0.049), jet, 0.005, n=2)
+                    for end in (-1, 1):
+                        box((end * 0.052, 0, 0), (0.014, 0.043, 0.052), steel, 0.002, n=1)
+            for j in (-1, 0, 1):
+                y = 0.049 + j * 0.023
+                box((0.034, y, 0.013), (0.032, 0.013, 0.02), ceramic, 0.002, n=1)
+                box((-0.081, y, 0.013), (0.014, 0.011, 0.023), gold, 0.002, n=1)
+            box((0, -0.159, -0.081), (0.061, 0.009, 0.018), ice, 0.004, n=1)
+    # Communications module and the connector at opposite ends.
+    rect((-0.282, 0, 0.927), 0.259, 0.193, 0.058, 0.013, ink, 0.005, n=3)
+    box((-0.312, 0, 0.961), (0.154, 0.156, 0.023), steel, 0.006)
+    for j in range(6):
+        box((-0.19, (j - 2.5) * 0.025, 0.953), (0.045, 0.011, 0.011), gold, 0.002, n=1)
+    box((1.704, 0, 0.938), (0.081, 0.162, 0.059), ceramic, 0.009)
+    for j in range(5):
+        box((1.735, (j - 2) * 0.028, 0.945), (0.041, 0.013, 0.036), gold, 0.002, n=1)

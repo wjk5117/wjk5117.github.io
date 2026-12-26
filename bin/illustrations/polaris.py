@@ -1,4 +1,5 @@
 import os
+from math import cos, pi, sin
 
 from studio import (
     arc,
@@ -6,7 +7,6 @@ from studio import (
     bolt,
     box,
     camera,
-    copper,
     cyl,
     darksteel,
     glow,
@@ -25,7 +25,7 @@ from studio import (
     silver,
     steel,
     tire,
-    warm,
+    slab,
 )
 
 plan = bool(os.getenv("BIRDVIEW"))
@@ -54,12 +54,28 @@ if not plan:
         for j in [-1, 1]:
             box((j * 0.254, 0, 0.079), (0.008, 1.548, 0.008), edge, 0)
             box((0, j * 0.254, 0.079), (1.548, 0.008, 0.008), edge, 0)
-        for x, y, a in [(-1, -1, 45), (-1, 1, -45), (1, 1, 90), (0, 0, 0), (1, -1, 45), (-1, 0, 135)]:
-            with scope((x * 0.511, y * 0.511, 0), a=a):
-                cyl((0, 0, 0.081), 0.154, 0.028, steel, 0.005, 24)
-                cyl((0, 0, 0.128), 0.141, 0.085, gold, 0.013, 32)
-                cyl((0, 0, 0.17), 0.13, 0.014, warm, 0.005, 28)
-                box((0, 0.068, 0.18), (0.126, 0.032, 0.008), copper, 0.002)
+        # Fig. 7(b), read from the tag's lower left. Positive bearings turn
+        # clockwise from +Y. The fourth corner stays empty (Fig. 4b).
+        bearings = ((45, 0, None), (180, 135, 90), (315, 270, 225))
+        north = mat("FF694D", 0.15, 0.32, 0.17)
+        south = mat("3BD0FC", 0.14, 0.32, 0.14)
+        for row, angles in enumerate(bearings):
+            for col, angle in enumerate(angles):
+                if angle is None:
+                    continue
+                with scope(((col - 1) * 0.511, (row - 1) * 0.511, 0), a=-angle):
+                    cyl((0, 0, 0.097), 0.157, 0.028, steel, 0.005, 40)
+                    cyl((0, 0, 0.148), 0.144, 0.086, gold, 0.012, 48)
+                    # Two colored halves indicate diametrical magnetization.
+                    # The three gold rims pick out the registration points.
+                    if col != 1 and row != 1:
+                        arc((0, 0, 0.112), 0.18, 0.014, gold, n=48)
+                    for side, tone in [(1, north), (-1, south)]:
+                        points = [
+                            (0.128 * side * cos(pi * i / 24), side * (0.004 + 0.126 * sin(pi * i / 24)))
+                            for i in range(25)
+                        ]
+                        slab(points, 0.195, 0.018, tone, 0.003)
 with scope((0, 0.635, 0), group=2):
     rect((0, 0, 0.53), 2.474, 3.07, 0.319, 0.192, jet, 0.046)
     for y in (-0.88, 0.88):

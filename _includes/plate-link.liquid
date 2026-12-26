@@ -15,6 +15,7 @@
       data-still="{{ still | relative_url | bust_file_cache }}"
       data-geometry="{{ model | relative_url | bust_file_cache }}"
       data-views="{{ '/assets/research/views/' | append: plate.id | relative_url }}"
+      data-guides="{{ plate.guides | jsonify | escape }}"
       data-floor="{{ plate.color }}"
       data-unpack="{{ plate.separate | jsonify | escape }}"
       data-venue="{{ publication.venue | escape }}"
@@ -42,6 +43,12 @@
       {% if publication.project and include.compact != true %}
         <a class="plate-project-link" href="{{ publication.project | relative_url }}">Explore project</a>
       {% endif %}
+      {% if plate.reference[1] %}
+        {% assign citation = publication.article.encoding.contentUrl | remove_first: site.url | append: '#page=' | append: plate.reference[1] %}
+      {% else %}
+        {% assign citation = publication.website | default: publication.article['@id'] %}
+      {% endif %}
+      <a class="plate-reference" href="{{ citation | escape }}" target="_blank" rel="noopener">{{ plate.reference[0] }}</a>
       <span class="plate-name">{{ plate.name }}</span>
       <span class="plate-lead">{{ plate.takeaway }}</span>
       <span class="plate-scene">{{ plate.alt }}</span>

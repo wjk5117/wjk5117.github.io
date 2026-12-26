@@ -38,6 +38,7 @@ async function readMesh(url, signal) {
   const bytes = new Uint8Array(storage);
   const src = new Uint8Array(data);
   const tris = new Uint32Array(ni);
+  let hasBust = false;
   let vi = 0,
     ti = 0;
   for (const { n, v, t, vertices, indices, instances } of parts) {
@@ -46,6 +47,7 @@ async function readMesh(url, signal) {
       const off = instances + 56 * instance;
       const m = Array.from({ length: 12 }, (_, i) => input.getFloat32(off + i * 4, true));
       const inverse = 1 / Math.hypot(m[0], m[1], m[2]);
+      if (src[off + 54] === 4) hasBust = true;
       const finish = src.subarray(off + 48, off + 54);
       for (let i = 0; i < t; i++) tris[ti++] = vi + template[i];
       for (let k = 0; k < v; k++, vi++) {
@@ -79,7 +81,7 @@ async function readMesh(url, signal) {
     vi++;
   }
   tris.set([vi - 4, vi - 3, vi - 2, vi - 2, vi - 1, vi - 4], ti);
-  return { camera: { target: [x, y, z], azimuth, elevation, width }, tris, bytes };
+  return { camera: { target: [x, y, z], azimuth, elevation, width }, tris, bytes, hasBust };
 }
 
 const vertex = `#version 300 es
@@ -89,6 +91,7 @@ layout(location=2) in float part;
 layout(location=3) in vec4 paint;
 layout(location=4) in vec2 finish;
 uniform vec3 offsets[4];
+uniform bool portrait;
 uniform mat4 view, sun;
 out vec3 N, P, shadow;
 out vec4 surface;
@@ -96,12 +99,14 @@ out vec2 gloss;
 flat out int layer;
 void main() {
   layer=int(part);
-  P=position+offsets[layer];
+  // The neutral display bust stays in place when the device comes apart.
+  P=position+offsets[layer==4?0:layer];
   N=normal;
   shadow=(sun*vec4(P,1.)).xyz*.5+.5;
   surface=paint;
   gloss=finish;
-  gl_Position=view*vec4(P,1.);
+  // A seamless backdrop fills the orthographic camera behind the bust.
+  gl_Position=portrait && layer==0 ? vec4(sign(P.xy),.9999,1.) : view*vec4(P,1.);
 }`;
 const fragment = `#version 300 es
 precision highp float;
@@ -109,7 +114,7 @@ precision highp sampler2DShadow;
 uniform sampler2DShadow depth;
 uniform highp sampler2D viewDepth;
 uniform vec2 screenSize,worldSize;
-uniform bool settled;
+uniform bool settled, portrait;
 uniform vec3 eye, key, floorTint, rightDir;
 uniform int focus;
 in vec3 N,P,shadow;
@@ -121,7 +126,7 @@ float visibility(float alignment) {
   if(any(lessThan(shadow,vec3(0.)))||any(greaterThan(shadow,vec3(1.))))return 1.;
   vec3 q=shadow-vec3(0.,0.,.00037+.0011*(1.-alignment));
   // A soft, compact penumbra keeps the table contact shadow free of grid lines.
-  float spread=layer==0?.0066:.0027;
+  float spread=layer==0||layer==4?.0066:.0027;
   const mat2 circle=mat2(-.73737,.67549,-.67549,-.73737);
   vec2 ray=vec2(0.,spread*.29);
   float lit=0.;
@@ -159,6 +164,13 @@ float shine(vec3 n,vec3 l, float p) {
   return pow(max(0.,dot(n,normalize(l+eye))),p);
 }
 void main() {
+  if(portrait && layer==0) {
+    vec2 u=gl_FragCoord.xy/screenSize;
+    float edge=distance(u,vec2(.62,.37));
+    vec3 wash=floorTint*(1.04-.18*smoothstep(.20,.85,edge));
+    pixel=vec4(wash+vec3(.08,.09,.11)*(1.-u.y),1.);
+    return;
+  }
   vec3 n=normalize(N);
   float incidence=max(dot(n,key),0.);
   float lit=visibility(incidence);
@@ -199,6 +211,16 @@ void main() {
   light*=.96+.04*clamp(P.z/2.,0.,1.);
   light+=mix(vec3(.14,.19,.25),spec,metal)*pow(1.-facing,3.)*(.57+.72*max(n.z,0.));
   light+=albedo*(gloss.y*4.75);
+  // Give the matte display head and hand broad, soft fill. Hard shadows
+  // from the frames would otherwise compete with the miniature electronics.
+  if(portrait && (layer==4 || (layer==3 && metal<.02 && rough>.50))) {
+    vec3 soft=normalize(.93*eye-.69*rightDir+vec3(0.,0.,.91));
+    float shade=max(0.,dot(n,soft));
+    float bounceLight=max(0.,dot(n,rim));
+    light=albedo*(vec3(.43,.45,.5)+.58*shade+.08*facing)*(.82+.18*lit);
+    light+=floorTint*.35*bounceLight+vec3(.08,.08,.09)*pow(1.-facing,3.);
+    occlusion=mix(1.,occlusion,.62);
+  }
   if(focus>0 && layer!=focus) light=mix(light,vec3(dot(light,vec3(.24,.66,.1))),.46)*.59;
   if(focus>0 && layer==focus) light+=vec3(.08,.22,.23)*pow(1.-facing,2.);
   vec3 rgb=pow(max(light,vec3(0.)),vec3(1./2.2));
@@ -215,7 +237,7 @@ const selectionFragment = `#version 300 es
 precision highp float;
 flat in int layer;
 out vec4 pixel;
-void main(){pixel=vec4(float(layer)/255.,0.,0.,1.);}`;
+void main(){pixel=vec4(float(layer==4?0:layer)/255.,0.,0.,1.);}`;
 
 function selectionBuffer(gl, count) {
   const pass = program(gl, selectionFragment);
@@ -288,7 +310,21 @@ function program(gl, source) {
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
   const uniforms = {};
-  for (const name of ["view", "sun", "offsets", "floorTint", "eye", "key", "rightDir", "focus", "viewDepth", "screenSize", "worldSize", "settled"]) {
+  for (const name of [
+    "view",
+    "sun",
+    "offsets",
+    "floorTint",
+    "eye",
+    "key",
+    "rightDir",
+    "focus",
+    "viewDepth",
+    "screenSize",
+    "worldSize",
+    "settled",
+    "portrait",
+  ]) {
     uniforms[name] = gl.getUniformLocation(p, name);
   }
   return { p, ...uniforms };
@@ -296,7 +332,7 @@ function program(gl, source) {
 export async function createRenderer(canvas, url, signal) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "low-power" });
   if (!gl || typeof DecompressionStream === "undefined") throw Error("Static view");
-  const { bytes, tris, camera } = await readMesh(url, signal);
+  const { bytes, tris, camera, hasBust } = await readMesh(url, signal);
   signal.throwIfAborted();
   const primary = program(gl, fragment),
     light = program(gl, shadowFragment);
@@ -363,7 +399,7 @@ export async function createRenderer(canvas, url, signal) {
     const span = (camera.width * Math.max(1, ratio / 1.5)) / zoom;
     const cam = frame(azimuth, elevation, span, span / ratio, center, pan);
     lastFrame = { view: cam.mat, offsets, w, h };
-    const sun = frame(azimuth - 53, 57, 11.6, 11.6, [0, 0, 1.5]);
+    const sun = frame(azimuth - 53, 57, 11.6, 11.6, [0, 0, hasBust ? 3.6 : 1.5]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadow.map);
     gl.viewport(0, 0, pixels, pixels);
     gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -393,6 +429,7 @@ export async function createRenderer(canvas, url, signal) {
     gl.uniform3fv(primary.key, sun.d);
     gl.uniform3fv(primary.floorTint, floor);
     gl.uniform1i(primary.focus, focus);
+    gl.uniform1i(primary.portrait, Number(hasBust));
     gl.uniform1i(primary.viewDepth, 1);
     gl.uniform2f(primary.screenSize, w, h);
     gl.uniform2f(primary.worldSize, span, span / ratio);

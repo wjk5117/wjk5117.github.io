@@ -34,7 +34,7 @@ from studio import (
     white,
 )
 
-# A snow-covered road section, viewed along the row of three tags.
+# A snow-covered road section, viewed along the three magnets of a single tag.
 plan = bool(os.getenv("BIRDVIEW"))
 if plan:
     scene.render.film_transparent = True
@@ -95,11 +95,17 @@ if not plan:
                     cyl((0, 0, z + 0.086), r, h, pine, 0.006, 10, r2=0.012)
                     cyl((0, 0, z + 0.153), r * 0.958, h * 0.994, snow, 0.009, 10, r2=0.01)
     with scope(group=2):
-        for y in [-0.683, -1.57, -2.456]:
+        # One transverse tag, Fig. 3(b). The car encounters S, N, S
+        # in this order with d1:d2 = 1:2. Gold contours are a visual key
+        # for magnets that would otherwise be hidden by the snow.
+        north = mat("F15545", 0.12, 0.32, 0.27)
+        south = mat("277CE0", 0.12, 0.32, 0.24)
+        for y, pole in [(-0.77, south), (-1.42, north), (-2.72, south)]:
             cyl((0, y, 0.6), 0.164, 0.052, "D56B20", 0.009, 40)
             cyl((0, y, 0.639), 0.142, 0.039, lamp, 0.009, 40)
-            arc((0, y, 0.61), 0.256, 0.020, "F69825", n=52)
-            arc((0, y, 0.6), 0.347, 0.011, gold, n=52)
+            cyl((0, y, 0.666), 0.097, 0.019, pole, 0.007, 36)
+            arc((0, y, 0.61), 0.229, 0.020, "F69825", n=52)
+            arc((0, y, 0.6), 0.302, 0.011, gold, n=52)
 with scope((0, 0, 0) if plan else (0, 1.217, 0.592), group=3):
     # Painted shell, dark windows and bumper-mounted reader
     rect((0, 0, 0.345), 1.394, 2.815, 0.28, 0.279, ink, 0.048)

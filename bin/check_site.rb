@@ -41,7 +41,7 @@ pages.each do |route, page|
       path = link["href"].split(/[?#]/, 2).first
       errors << "#{route} switches language at #{link["href"]}" if routes.include?(path)
     end
-    page.css(".news .news-text, .home-intro p, .study-lead, .work-entry p, .work-demo, .home-project p, .plate-lead, .plate-figure, .plate-scene, .plate-notes [data-piece]").each do |node|
+    page.css(".news .news-text, .home-intro p, .study-lead, .work-entry p, .work-demo, .home-project p, .plate-lead, .plate-figure, .plate-scene, .plate-reference, .plate-notes [data-piece] span").each do |node|
       errors << "Missing Chinese text on #{route}: #{node.text.strip[0, 55]}" unless node.text.match?(/\p{Han}/)
     end
     citations = ->(doc) { doc.css(".bibtex code, #cite pre").map { |node| node.text.strip } }
@@ -67,6 +67,15 @@ pages.each do |route, page|
     parts.each do |piece|
       view = piece["data-view"].to_s.split(",")
       errors << "Invalid camera preset on #{route} for #{name}" unless view.size == 6 && view.all? { |s| Float(s, exception: false)&.finite? }
+    end
+    guides = JSON.parse(model["data-guides"] || "[]")
+    targets_ok = guides.all? do |id, *coords|
+      (1..3).cover?(id) && [4, 6].include?(coords.size) && coords.all? { |v| v.is_a?(Numeric) && v.between?(0, 100) }
+    end
+    errors << "Invalid overview labels for #{name}" unless targets_ok && !guides.empty? && guides.map(&:first).uniq.size == guides.size
+    reference = card.at_css(".plate-reference")
+    unless reference && !reference.text.strip.empty? && reference["href"].to_s.match?(%r{\A(?:https://|/assets/pdf/[^#]+\.pdf#page=[1-9]\d*\z)})
+      errors << "Missing model reference for #{name} on #{route}"
     end
     offsets = JSON.parse(model["data-unpack"])
     errors << "Invalid layer offsets for #{name}" unless offsets.size == 3 && offsets.all? { |v| v.size == 3 && v.all?(Numeric) }
@@ -134,7 +143,9 @@ def valid_mesh?(file)
     vertices += copies * points
     indices += copies * faces
   end
-  pos == bytes.bytesize && layers.uniq.sort == [1, 2, 3] && vertices <= 600_000 && indices <= 2_000_000
+  # The wearable illustrations have a stationary display head (group 4).
+  expected = %w[oralsense mutouch].include?(File.basename(file, ".bin")) ? [1, 2, 3, 4] : [1, 2, 3]
+  pos == bytes.bytesize && layers.uniq.sort == expected && vertices <= 600_000 && indices <= 2_000_000
 rescue Zlib::Error, SystemCallError
   false
 end

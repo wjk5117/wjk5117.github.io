@@ -16,6 +16,7 @@ module Jekyll
           "title" => entry.title.to_s,
           "preview" => entry[:preview].to_s,
           "venue" => entry[:abbr].to_s,
+          "website" => entry[:website].to_s,
           "authors" => names.join(", "),
           "publication" => (entry[:journal] || entry[:booktitle]).to_s,
           "doi" => entry[:doi].to_s

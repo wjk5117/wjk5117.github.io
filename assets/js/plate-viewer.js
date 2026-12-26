@@ -12,7 +12,8 @@
   const stage = q(".plate-stage"),
     photo = q(".plate-stage img"),
     canvas = q("canvas"),
-    pieces = q(".plate-pieces");
+    pieces = q(".plate-pieces"),
+    guides = q(".plate-guides");
   const hint = q("#plate-hint"),
     description = q(".plate-caption"),
     original = q(".plate-original");
@@ -112,6 +113,52 @@
     refresh();
     if (isLive()) paint();
   }
+  // Points and labels share the camera's 3:2 frame, including letterboxing.
+  // Suppress them during navigation so a leader never points at a moving part.
+  function buildGuides() {
+    const ns = "http://www.w3.org/2000/svg";
+    guides.replaceChildren();
+    for (const [id, x, y, ...targets] of JSON.parse(link.dataset.guides)) {
+      const item = notes.querySelector('[data-piece="' + id + '"]');
+      const lines = document.createElementNS(ns, "svg");
+      lines.setAttribute("viewBox", "0 0 600 400");
+      lines.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < targets.length; i += 2) {
+        const tx = targets[i] * 6,
+          ty = targets[i + 1] * 4;
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute("d", "M" + x * 6 + " " + y * 4 + " L" + tx + " " + ty);
+        const dot = document.createElementNS(ns, "circle");
+        dot.setAttribute("cx", tx);
+        dot.setAttribute("cy", ty);
+        dot.setAttribute("r", 3.8);
+        lines.append(path, dot);
+      }
+      const guide = document.createElement("button");
+      guide.type = "button";
+      guide.dataset.guide = id;
+      guide.style.left = x + "%";
+      guide.style.top = y + "%";
+      guide.textContent = item.firstElementChild.textContent;
+      guides.append(lines, guide);
+    }
+  }
+  function syncGuides() {
+    let visible = canInspect() && !activePart && !apart;
+    if (visible && isLive()) {
+      const { azimuth, elevation, target } = renderer.camera;
+      const near = (n) => Math.abs(n) < 0.001;
+      visible =
+        near(Math.sin(((pose.azimuth - azimuth) * Math.PI) / 360)) &&
+        near(pose.elevation - elevation) &&
+        near(pose.zoom - 1) &&
+        near(pose.spread) &&
+        pose.pan.every(near) &&
+        pose.center.every((v, i) => near(v - target[i]));
+    } else visible = visible && imageView.zoom === 1 && photo.complete && photo.naturalWidth > 0;
+    guides.hidden = !visible;
+    if (visible) guides.style.width = Math.min(stage.clientWidth, 1.5 * stage.clientHeight) + "px";
+  }
   function refresh() {
     clearNotice();
     const live = !!isLive();
@@ -130,10 +177,19 @@
     }
     const part = canInspect() && activePart ? chosen() : null;
     description.textContent = source ? note("figure") : part ? part.lastElementChild.textContent : note("lead");
-    q(".plate-credit").textContent = source
+    const credit = q(".plate-credit");
+    credit.textContent = source
       ? (diagram ? tr("Route illustration", "路线示意图") : tr("Research figure", "研究配图")) + " · " + link.dataset.venue
-      : tr("Illustrative model · Not to scale", "原理示意，非等比例模型");
-    const modelLabel = live || request ? tr("3D model", "三维模型") : tr("Model views", "模型图");
+      : tr("Not to scale", "非等比例示意");
+    if (!source) {
+      const ref = notes.querySelector(".plate-reference").cloneNode(true);
+      const icon = document.createElement("i");
+      icon.className = "ti ti-arrow-up-right";
+      icon.setAttribute("aria-hidden", "true");
+      ref.append(icon);
+      credit.append(" · ", ref);
+    }
+    const modelLabel = renderer || request ? tr("3D model", "三维模型") : tr("Model views", "模型图");
     action("model").querySelector("span").textContent = modelLabel;
     action("source").querySelector("span").textContent = diagram ? tr("Route map", "路线图") : tr("Figure", "原图");
     if (live) {
@@ -171,7 +227,11 @@
     if (activePart) {
       const view = chosen().dataset.view.split(",").map(Number);
       [next.azimuth, next.elevation, next.zoom, ...next.center] = view;
-      if (apart) next.center = next.center.map((v, i) => v + unpack[activePart - 1][i]);
+      if (apart) {
+        // Keep some of the mounting context in frame when a part moves away.
+        next.center = next.center.map((v, i) => v + unpack[activePart - 1][i]);
+        if (next.zoom > 1) next.zoom = Math.max(1, next.zoom * 0.86);
+      }
     } else if (apart) {
       const top = Math.max(...unpack.map((v) => v[2]));
       next.center = [...next.center];
@@ -226,6 +286,7 @@
     action("minus").disabled = zoom <= (isLive() ? 0.66 : 1) + 0.001;
     action("plus").disabled = zoom >= (isLive() ? 3.8 : 5) - 0.001;
     stage.classList.toggle("zoomed", zoom > 1.01);
+    syncGuides();
   }
   function imagePan(dx = 0, dy = 0) {
     if (!photo.naturalWidth || !photo.naturalHeight) return;
@@ -260,7 +321,8 @@
     if (!isLive()) return;
     stop();
     pose.azimuth += az;
-    pose.elevation = clamp(pose.elevation + el, 7, 88.9);
+    pose.elevation = clamp(pose.elevation + el, 5, 88.9);
+    syncGuides();
     schedule();
   }
   function plain() {
@@ -287,7 +349,7 @@
     q(".plate-turn span").textContent = group.indexOf(item) + 1 + " / " + group.length;
     const related = q(".plate-related");
     related.replaceChildren();
-    for (const anchor of notes.querySelectorAll("a")) {
+    for (const anchor of notes.querySelectorAll("a:not(.plate-reference)")) {
       const a = anchor.cloneNode(true);
       const arrow = document.createElement("i");
       arrow.className = "ti ti-arrow-up-right";
@@ -295,6 +357,7 @@
       a.append(arrow);
       related.append(a);
     }
+    buildGuides();
     pieces.replaceChildren();
     for (const [i, node] of [...notes.querySelectorAll("[data-piece]")].entries()) {
       const b = document.createElement("button");
@@ -313,6 +376,7 @@
       activePart = [...pieces.children].some((b) => Number(b.dataset.piece) === id) ? id : 0;
       apart = preset.get("layers") === "split";
     }
+    stage.style.removeProperty("--source-aspect");
     canvas.setAttribute("aria-label", note("scene"));
     if (!dialog.open) {
       dialog.showModal();
@@ -362,6 +426,12 @@
     if (e.target.closest(".plate-related a") && !e.ctrlKey && !e.metaKey && !e.shiftKey) dialog.close();
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.guide && canInspect()) {
+      const piece = pieces.querySelector('[data-piece="' + b.dataset.guide + '"]');
+      piece.focus({ preventScroll: true });
+      choose(Number(b.dataset.guide));
+      return;
+    }
     if (b.dataset.piece && canInspect()) {
       choose(Number(b.dataset.piece));
       return;
@@ -423,6 +493,7 @@
       const url = new URL(location.href);
       for (const key of ["model", "part", "layers", "figure"]) url.searchParams.delete(key);
       history.replaceState(history.state, "", url);
+      document.dispatchEvent(new Event("site-url-change"));
       launchedFromLink = false;
       if (!location.hash) {
         link.scrollIntoView({ block: "center" });
@@ -443,7 +514,7 @@
     return Math.hypot(a[0] - b[0], a[1] - b[1]);
   }
   stage.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || pointers.size > 1) return;
+    if (e.button !== 0 || pointers.size > 1 || e.target.closest("button")) return;
     tap = pointers.size || !isLive() ? null : { id: e.pointerId, x: e.clientX, y: e.clientY };
     stage.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -490,6 +561,7 @@
     { passive: false }
   );
   stage.addEventListener("dblclick", (e) => {
+    if (e.target.closest("button")) return;
     if (isLive()) action("reset").click();
     else if (imageView.zoom > 1) {
       resetImage();
@@ -515,7 +587,11 @@
       if (dialog.open) refresh();
     });
   photo.addEventListener("load", () => {
-    if (!isLive()) imagePan();
+    if (!isLive() && dialog.open) {
+      if (source && photo.naturalHeight) stage.style.setProperty("--source-aspect", photo.naturalWidth / photo.naturalHeight);
+      imagePan();
+      syncGuides();
+    }
   });
   photo.addEventListener("error", () => {
     if (!dialog.open || source || request || renderer) return;
@@ -534,6 +610,7 @@
       if (!dialog.open) return;
       if (isLive()) schedule();
       else if (photo.naturalWidth) imagePan();
+      syncGuides();
     }).observe(stage);
   const preset = new URL(location.href).searchParams;
   const shared = links.find((a) => a.dataset.plate === preset.get("model"));

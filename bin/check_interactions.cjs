@@ -155,11 +155,27 @@ async function run(browser, phone) {
       assert.equal(await find('.plate-pieces [aria-pressed="true"]').getAttribute("data-piece"), "2");
       await activate(action("share"));
       assert.equal(await page.evaluate(() => window.copied), url);
+      // Verify that the labels in the initial view and the text controls
+      // address the same parts, even in the phone's static fallback.
+      const guides = find(".plate-guides");
+      assert.equal(await guides.isVisible(), false);
+      await activate(action("reset"));
+      const guide = guides.locator("button").first();
+      await guide.waitFor();
+      const id = await guide.getAttribute("data-guide");
+      assert.equal(await find(".plate-credit .plate-reference").isVisible(), true);
+      await activate(guide);
+      assert.equal(await find('.plate-pieces [aria-pressed="true"]').getAttribute("data-piece"), id);
+      assert.equal(await guides.isVisible(), false);
+      const tab = await action("model").innerText();
       await activate(action("source"));
       await find(".plate-stage img").evaluate((image) => image.decode());
+      assert.equal(await action("model").innerText(), tab);
+      assert.equal(await guides.isVisible(), false);
       await fits();
       await page.keyboard.press("Escape");
       await page.waitForURL(gallery);
+      assert.equal(await find(".language-link").evaluate((a) => a.search), "?view=gallery");
     }
     assert.deepEqual(errors, []);
     console.log(base, width + "px", demos.length + " figures,", entries.length + (phone ? " fixed views" : " models"), "OK");
