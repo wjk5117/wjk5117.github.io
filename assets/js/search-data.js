@@ -39,16 +39,24 @@ const searchEntries = [{
           description: "Jike Wang’s academic CV, including his position at Singapore Management University, education, publications, presentations, awards and service.",
           section: "Navigation",
             
-            resources: {pdf: "/assets/pdf/jikewang_cv_latest.pdf?v=1798298015"},href: editionPrefix + "/cv/",
+            resources: {pdf: "/assets/pdf/jikewang_cv_latest.pdf?v=1798347070"},href: editionPrefix + "/cv/",
           handler: () => {
             window.location.href = editionPrefix + "/cv/";
           },
         },{
     id: "nav-experiments",
-    title: searchChinese ? "互动演示" : "Interactive demos",
-    description: "interactive demos experiments try figures 互动演示 互动实验 交互原理 演示合集",
+    title: searchChinese ? "交互图表索引" : "Interactive figure index",
+    description: "interactive demos experiments figure index 互动演示 互动实验 交互图表索引 演示合集",
     section: "Navigation",
     href: editionPrefix + "/projects/experiments/",
+    handler() { window.location.href = this.href; },
+  },
+  {
+    id: "nav-observatory",
+    title: searchChinese ? "磁场观测站" : "Magnetic Observatory",
+    description: "Magnetic Observatory magnetic sensing interactive tour 磁场观测站 磁感知 交互体验 互动导览",
+    section: "Navigation",
+    href: editionPrefix + "/projects/observatory/",
     handler() { window.location.href = this.href; },
   },
   {

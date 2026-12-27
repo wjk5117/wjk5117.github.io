@@ -115,3 +115,15 @@
 .study-lab .switch-sketch {
   display: none !important;
 }
+
+.observatory .stage-screen {
+  border-radius: 16px;
+}
+.observatory .observatory-field {
+  cursor: default;
+}
+@media (max-width: 767px) {
+  .observatory {
+    --nav-height: 0px;
+  }
+}

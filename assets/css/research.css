@@ -53,6 +53,19 @@
 .work-story .work-entry {
   width: 100%;
 }
+.research-index .figure-directory {
+  border-top: 1px solid var(--line);
+  margin-top: 38px;
+  padding-block-start: 22px;
+}
+.research-index .figure-directory a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sea);
+  font-weight: 500;
+  min-height: 44px;
+}
 .projects a.work-demo {
   display: inline-flex;
   align-items: center;
