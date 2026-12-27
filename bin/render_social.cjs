@@ -164,7 +164,22 @@ async function render() {
           return `<div><img src="${uri("assets/research/previews/" + key + ".webp")}">${data.titles[id]}</div>`;
         })
         .join("");
-      await renderCard("experiments", `<h1>${zh ? "互动演示" : "Interactive demos"}</h1><div class="strip">${demos}</div>`, { footer: research });
+      const index = await parser.evaluate(
+        (html) => {
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          return {
+            title: doc.querySelector(".demo-index h1").textContent.trim(),
+            projects: doc.querySelectorAll(".demo-set").length,
+            figures: doc.querySelectorAll(".demo-tile").length,
+          };
+        },
+        read(`_site/${zh ? "zh/" : ""}projects/experiments/index.html`)
+      );
+      await renderCard("experiments", `<h1>${index.title}</h1><div class="strip">${demos}</div>`, {
+        footer: zh
+          ? `${index.projects} 个项目 · ${index.figures} 张交互图表`
+          : `${index.figures} interactive figures across ${index.projects} projects`,
+      });
       const wave = Array.from(
         { length: 17 },
         (_, i) =>

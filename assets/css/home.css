@@ -623,6 +623,9 @@ html[data-theme="dark"] .field-portrait {
   }
 }
 @media (max-width: 370px) {
+  .home h2#projects {
+    font-size: 21px;
+  }
   .home-email,
   .home-scholar {
     padding-inline: 7px;
@@ -856,7 +859,7 @@ html[data-theme="dark"] .field-portrait {
   }
 }
 @media (max-width: 680px) {
-  .home-section:is([aria-labelledby="papers"], [aria-labelledby="projects"]) .home-heading {
+  .home-section[aria-labelledby="papers"] .home-heading {
     flex-direction: column;
     align-items: flex-start;
     gap: 11px;

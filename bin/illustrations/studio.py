@@ -24,6 +24,7 @@ parser.add_argument(
         "freeloop",
         "switch",
         "winter",
+        "observatory",
         "defense",
         "clearance",
         "keyboard",

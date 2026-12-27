@@ -18,7 +18,7 @@ trajectory:
     <h1>Projects</h1>
     <p>We first used magnetic markers to guide vehicles and robots. In our work on concrete inspection, the steel itself provides the signal.</p>
     <div class="project-actions">
-      <a class="open-demos" href="{{ '/projects/experiments/' | relative_url }}"><i class="ti ti-hand-click" aria-hidden="true"></i> Interactive demos</a>
+      <a class="open-demos" href="{{ '/projects/observatory/' | relative_url }}"><i class="ti ti-hand-click" aria-hidden="true"></i> Interactive tour</a>
       {% include field-toggle.liquid %}
     </div>
   </header>
@@ -45,5 +45,8 @@ trajectory:
         {% include experiment-link.liquid project=project %}
       </article>
     {% endfor %}
+  </div>
+  <div class="figure-directory">
+    <a href="{{ '/projects/experiments/' | relative_url }}"><i class="ti ti-layout-grid" aria-hidden="true"></i> Index of interactive figures <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
   </div>
 </div>

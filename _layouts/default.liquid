@@ -22,7 +22,7 @@
     {% include header.liquid %}
 
     <!-- Content -->
-    <main id="main-content" tabindex="-1" class="container mt-5" role="main">
+    <main id="main-content" tabindex="-1" class="{% if page.observatory %}observatory{% else %}container mt-5{% endif %}" role="main">
       {% if site.data.zh.pages[page.url] and page.url != '/404.html' %}
         <div class="print-byline" hidden>
           <span>

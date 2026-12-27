@@ -45,6 +45,125 @@ async function checkSwipe(page, base) {
   await session.detach();
 }
 
+// Check the readings independently of the field animation. The two editions
+// should agree on the selected task, scan footprint, shield, angle and tag.
+async function checkObservatory(page, base, phone) {
+  const url = base + "projects/observatory/";
+  const find = (s) => page.locator(s);
+  const click = (selector) => (phone ? find(selector).tap() : find(selector).click());
+  const enter = async (id) => {
+    await click('.observatory-track a[href="#' + id + '"]');
+    await find("#" + id + " .stage-view").waitFor();
+    assert.equal(await find(".observatory-scene:visible").count(), 1);
+    assert.equal(await find(".observatory-track [aria-current]").getAttribute("href"), "#" + id);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+  };
+  const seek = async (id, n) => {
+    await find("#" + id + " input").evaluate((input, value) => {
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }, n);
+  };
+  await page.goto(base);
+  await click(".observatory-link");
+  await page.waitForURL(url);
+  await find(".observatory-field.ready").waitFor();
+  assert.equal(await find(".field-toggle").getAttribute("aria-pressed"), "false");
+  await click(".observatory-reverse");
+  assert.equal(await find(".observatory-reverse").getAttribute("aria-pressed"), "true");
+
+  assert.deepEqual(await find(".observatory-track a").evaluateAll((links) => links.map((link) => link.hash)), [
+    "#maglens",
+    "#dualstrike",
+    "#polaris",
+    "#metro",
+  ]);
+  const film = async (id, name) => {
+    await click("#" + id + " .stage-film");
+    await find(".observatory-film[open]").waitFor();
+    assert.match(await find("#film-name").textContent(), new RegExp(name));
+    assert.ok((await find(".observatory-film video").getAttribute("src")).includes(id + ".mp4"));
+    await click(".observatory-film button");
+    await find(".observatory-film").waitFor({ state: "hidden" });
+  };
+  await enter("metro");
+  for (const [i, expected] of ["NNN", "SSS", "SNS"].entries()) {
+    await click("#metro .stage-choice button:nth-child(" + (i + 1) + ")");
+    for (const n of [0, 1, 2, 3]) {
+      await seek("metro", n * 250);
+      assert.equal(await find("#metro .stage-signal").textContent(), expected.slice(0, n).padEnd(3, "·"));
+    }
+  }
+  assert.equal(
+    await find("#metro .stage-source").evaluate((link) => link.href),
+    base + "projects/metro_project/?arrow=either&snow=heavy#interactive"
+  );
+  await film("metro", "METRO");
+  await enter("polaris");
+  await find("#polaris select").selectOption("45");
+  assert.equal(await find("#polaris details").evaluate((el) => el.open), false);
+  await seek("polaris", 500);
+  assert.equal(await find("#polaris .stage-signal .read").count(), 4);
+  await find("#polaris input").press("End");
+  await find("#polaris details[open]").waitFor();
+  assert.equal(await find(".stage-error").innerText(), "1.25°");
+  assert.equal(await find("#polaris .stage-signal .read").count(), 5);
+  assert.match(await find("#polaris output").innerText(), /45°/);
+  assert.match(await find("#polaris .stage-source").getAttribute("href"), /heading=45#headings$/);
+  await click("#polaris .stage-source");
+  await page.waitForURL(base + "projects/polaris_project/?heading=45#headings");
+  assert.equal(await find(".bearing-results [aria-pressed=true]").getAttribute("data-angle"), "45");
+  await page.goBack();
+  await find("#polaris .stage-view").waitFor();
+  assert.equal(await find("#polaris select").inputValue(), "45");
+  assert.equal(await find("#polaris input").inputValue(), "1000");
+
+  await enter("maglens");
+  assert.equal(await find("#maglens details").evaluate((el) => el.open), false);
+  await click("#maglens .stage-view");
+  await click(".stage-scan-next");
+  assert.equal(await find("#maglens .stage-signal .read").count(), 2);
+  await click(".language-link");
+  await page.waitForURL((u) => u.pathname === (phone ? "/projects/observatory/" : "/zh/projects/observatory/") && u.hash === "#maglens");
+  await find("#maglens .stage-view").waitFor();
+  assert.equal(await find("#maglens .stage-signal .read").count(), 2);
+  for (let n = 2; n < 9; n++) await seek("maglens", n);
+  assert.equal(await find("#maglens .stage-signal .read").count(), 9);
+  await find("#maglens details[open]").waitFor();
+  await click(".stage-scan-next");
+  await find(".observatory-compare[open]").waitFor();
+  await find(".lab-pair img").evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())));
+  await click(".observatory-compare button");
+  await click("#maglens .stage-reset");
+  assert.equal(await find("#maglens .stage-signal .read").count(), 0);
+
+  await click("#maglens .stage-next");
+  await find("#dualstrike .stage-view").waitFor();
+  assert.equal(await find("#dualstrike .stage-signal .read").count(), 10);
+  await seek("dualstrike", 500);
+  await click("#dualstrike [data-layer=local]");
+  assert.equal(await find("#dualstrike input").inputValue(), "500");
+  assert.equal(await find("#dualstrike .stage-signal .read").count(), 1);
+  assert.match(await find("#dualstrike output").innerText(), /≈10%/);
+  await find("#dualstrike details[open]").waitFor();
+  await film("dualstrike", "DualStrike");
+  await enter("maglens");
+  await enter("dualstrike");
+  await click(".language-link");
+  await page.waitForURL((u) => u.pathname === new URL(url).pathname && u.hash === "#dualstrike");
+  await find("#dualstrike .stage-view").waitFor();
+  assert.equal(await find("#dualstrike input").inputValue(), "500");
+  assert.equal(await find("#dualstrike [data-layer=local]").getAttribute("aria-pressed"), "true");
+  await find("#dualstrike input").press("End");
+  await click("#dualstrike [data-layer=plate]");
+  assert.equal(await find("#dualstrike input").inputValue(), "0");
+  assert.equal(await find("#dualstrike .stage-signal .read").count(), 10);
+  await click("#dualstrike .stage-reset");
+  assert.equal(await find("#dualstrike details").evaluate((el) => el.open), false);
+  await click("#dualstrike summary");
+  await find("#dualstrike details[open]").waitFor();
+}
+
 async function run(browser, phone) {
   const width = phone ? 375 : 1366;
   const base = origin + (phone ? "/zh/" : "/");
@@ -207,8 +326,9 @@ async function run(browser, phone) {
       await page.waitForURL(gallery);
       assert.equal(await find(".language-link").evaluate((a) => a.search), "?view=gallery");
     }
+    await checkObservatory(page, base, phone);
     assert.deepEqual(errors, []);
-    console.log(base, width + "px", demos.length + " figures,", entries.length + (phone ? " fixed views" : " models"), "OK");
+    console.log(base, width + "px", "4 observatory scenes,", demos.length + " figures,", entries.length + (phone ? " fixed views" : " models"), "OK");
   } finally {
     await page.close();
   }
@@ -231,7 +351,11 @@ async function checkPlain(browser) {
       assert.ok((await disclosures.nth(i).boundingBox()).width > 300);
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
-    console.log("Navigation, abstract and BibTeX without JavaScript OK");
+    await page.goto(origin + "/zh/projects/observatory/");
+    assert.equal(await page.locator(".stage-still:visible").count(), 4);
+    assert.equal(await page.locator(".stage-controls:visible").count(), 0);
+    assert.equal(await page.locator(".stage-resources a[href$='.pdf']").count(), 4);
+    console.log("Navigation, abstract, BibTeX and observatory without JavaScript OK");
   } finally {
     await page.close();
   }

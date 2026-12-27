@@ -48,10 +48,7 @@ layout: default
   <section class="home-section" aria-labelledby="projects">
     <div class="home-heading">
       <h2 id="projects">Research projects</h2>
-      <div class="home-paths">
-        <a href="{{ '/projects/experiments/' | relative_url }}"><i class="ti ti-hand-click" aria-hidden="true"></i> Interactive demos</a>
-        <a href="{{ '/projects/' | relative_url }}">All projects <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
-      </div>
+      <a href="{{ '/projects/' | relative_url }}">All projects <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
     </div>
     <div class="home-projects">
       {% assign projects = site.projects | where: 'category', 'work' | sort: 'importance' %}
@@ -69,6 +66,7 @@ layout: default
         </a>
       {% endfor %}
     </div>
+    {% include observatory-link.liquid %}
   </section>
 
   <div class="home-columns">

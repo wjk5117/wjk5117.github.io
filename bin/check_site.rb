@@ -349,8 +349,9 @@ examples.each do |scene, items|
     unless gallery.at_css("#demo-#{scene}") && pages[prefix + route].at_css(%(.study-next a[href="#{return_url}"]))
       errors << "Missing return link for #{scene} demos on #{prefix}#{route}"
     end
-    featured_demo = "#{prefix}#{route}##{items.first.first}"
-    errors << "Missing link to #{featured_demo}" unless pages["#{prefix}/projects/"].at_css(%(.work-demo[href="#{featured_demo}"]))
+    tour_url = "#{prefix}/projects/observatory/##{scene}"
+    card = pages.fetch("#{prefix}/projects/").at_css("#project-#{scene}")
+    errors << "Missing tour shortcut to #{tour_url}" unless card&.at_css(%(.work-demo[href="#{tour_url}"]))
     items.each do |anchor, title, chinese|
       tile = gallery.at_css(%(a.demo-tile[href="#{prefix}#{route}##{anchor}"]))
       media = "/assets/research/previews/#{scene}-#{anchor}"
@@ -365,8 +366,27 @@ examples.each do |scene, items|
 end
 
 ["", "/zh"].each do |prefix|
+  tour_path = "#{prefix}/projects/observatory/"
+  tour = pages.fetch(tour_path)
+  list = pages.fetch("#{prefix}/projects/")
+  order = list.css(".work-story").map { |node| node["id"].delete_prefix("project-") }
+  errors << "Tour scenes differ from Projects on #{tour_path}" unless order == tour.css(".observatory-scene").map { |node| node["id"] }
+  errors << "Tour navigation differs on #{tour_path}" unless order.map { |id| "##{id}" } == tour.css(".observatory-track a").map { |link| link["href"] }
+  errors << "Tour starts at the wrong scene on #{tour_path}" unless tour.at_css(".field-start")&.[]("href") == "##{order.first}"
+  order.each_with_index do |id, index|
+    scene = tour.at_css("##{id}")
+    target = "##{order[index + 1] || 'field'}"
+    errors << "Broken tour sequence at #{tour_path}##{id}" unless scene&.at_css(".stage-next")&.[]("href") == target
+    route = list.at_css("#project-#{id} .work-entry")["href"]
+    unless scene&.at_css(%(.stage-venue[href="#{route}"])) && scene.at_css('.stage-resources a[href$=".pdf"]')
+      errors << "Missing project or paper for #{id} on #{tour_path}"
+    end
+  end
   ["#{prefix}/", "#{prefix}/projects/"].each do |page|
-    errors << "Missing experiment index link on #{page}" unless pages.fetch(page).at_css(%(a[href="#{prefix}/projects/experiments/"]))
+    errors << "Missing tour link on #{page}" unless pages.fetch(page).at_css(%(a[href="#{tour_path}"]))
+  end
+  ["#{prefix}/projects/", tour_path].each do |page|
+    errors << "Missing figure index on #{page}" unless pages.fetch(page).at_css(%(a[href="#{prefix}/projects/experiments/"]))
   end
 end
 

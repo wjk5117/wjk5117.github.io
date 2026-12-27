@@ -72,6 +72,52 @@ EXPERIMENT_OUTPUT=/tmp/jike-previews node bin/render_experiments.cjs maglens-cor
 
 Omit the final argument to render all entries. The first command captures the seven preset views for each model using WebGL 2. Copy the WebPs to `assets/research/views/` when the mesh, shader, camera or layer offsets change. The second command builds posters and preview strips from the working figures. Copy these to `assets/research/previews/`. The Hall switch preview uses the Blender target above. Omit an output variable only to update the corresponding assets in place.
 
+## Magnetic Observatory
+
+The tour in `_pages/observatory.md` follows the project gallery’s `importance` order. Each `cover_scene` selects one activity from `_data/observatory.yml`. The corresponding translations are in `_data/zh/observatory.yml`. Project cards link to the same activities. Keep the findings and their source figures expandable, with full papers, videos and code drawn from the project records. The existing `/projects/experiments/` links point to the interactive figure index. The header animation traces a two-pole magnetic field in `assets/js/observatory-field.js`. It illustrates the direction of the field without a calibrated field scale.
+
+The static terrain and transparent devices use matching orthographic cameras. Keep the azimuth, elevation, scene width, device size and reader offset in `assets/js/observatory-painter.js` consistent with `observatory.py`. A position is evaluated in the ground plane before it is projected onto the screen. The page, posters and silent video all use the same painter.
+
+- METRO uses the three ordered pole sequences in the project record (paper §8.3, Table 3). Amber marks show magnets hidden under snow. The clip is an illustration.
+- Polaris uses the five-disc pattern from Fig. 18a and nine sensors at 2 cm intervals. The offset in the animation is the simulated reader position relative to the center of the tag. The mean heading errors are from `_data/polaris_headings.yml`, Fig. 19.
+- MagLens uses the 60 × 60 cm test wall from Fig. 26. The cutaway shows the layout. The comparison uses the actual test photo and measurement from the project page.
+- DualStrike illustrates a section of a keyboard. The keys, sensors and shields share the grid in `defense.py`. The material comparison comes from the project record. The measured findings apply to the two prototypes in Fig. 24 and Table VI.
+
+To regenerate the layers, run from the repository root with Blender 4.3, ImageMagick and a separate staging directory.
+
+```sh
+proof=/tmp/magnetic-observatory
+mkdir -p "$proof/raw" "$proof/layers"
+render_layers() {
+  size=$1
+  samples=$2
+  shift 2
+  for model in "$@"; do
+    blender -b -noaudio --factory-startup --python-exit-code 1 --python bin/illustrations/inside_blender.py -- \
+      observatory "$proof/raw/$model.webp" --size "$size" --samples "$samples" --quality 94 || return 1
+  done
+}
+render_layers 768 56 car robot scanner
+render_layers 1280 42 keys board plate local
+render_layers 1648 30 road lab
+render_layers 1648 24 wall steel
+cp "$proof"/raw/{car,robot,scanner}.webp "$proof/layers/"
+for model in keys board plate local; do
+  magick "$proof/raw/$model.webp" -define webp:method=6 -quality 87 "$proof/layers/$model.webp"
+done
+for model in road lab wall steel; do
+  magick "$proof/raw/$model.webp" -resize 1440x900 -quality 84 "$proof/layers/$model.webp"
+done
+```
+
+After reviewing the layers, copy the WebPs from `layers/` into `assets/research/observatory/`. Use Chromium, Playwright, FFmpeg with libx264 and Noto Sans CJK SC to render the remaining assets directly from the sources.
+
+```sh
+node bin/illustrations/observatory-media.cjs "$proof/media"
+```
+
+Copy the two JPEGs to `assets/social/` and the WebPs and MP4 to `assets/research/observatory/`. The optional `--stills` argument skips the MP4. Rebuild Jekyll after changing media so the cache keys match. Run `node bin/check_interactions.cjs` to exercise both editions, site navigation and the no-script view.
+
 ## Check the site
 
 Build Jekyll and run `bundle exec ruby bin/check_site.rb`. If a thumbnail changes, regenerate both editions of the sharing images with `node bin/render_social.cjs` after the build. Set `CARD_OUTPUT` to stage those images separately for review. Rebuild after installing the images. See [the site maintenance guide](../../AGENTS.md).

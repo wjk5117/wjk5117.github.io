@@ -1,8 +1,8 @@
 ---
 layout: default
 permalink: /projects/experiments/
-title: Interactive demos
-description: Explore Jike Wang’s research through hands-on demonstrations of magnetic imaging, keyboard sensors, robot localization and road markings.
+title: Interactive figure index
+description: Browse interactive figures from MagLens, DualStrike, Polaris and METRO. Each preview links directly to the corresponding figure on the project page.
 og_image: /assets/social/experiments.jpg
 og_image_alt: Four interactive figures from MagLens, DualStrike, Polaris and METRO
 ---
@@ -10,9 +10,9 @@ og_image_alt: Four interactive figures from MagLens, DualStrike, Polaris and MET
 <div class="demo-index">
   <header>
     <a class="demo-back" href="{{ '/projects/' | relative_url }}"><i class="ti ti-arrow-left" aria-hidden="true"></i> All projects</a>
-    <h1>Interactive demos</h1>
+    <h1>Interactive figure index</h1>
     <p class="static-note" hidden>Static view. Enable JavaScript to try the interactive figures.</p>
-    <p class="demo-hint" hidden>Slide across an image or use the arrow keys to preview a demo. Select it to try it yourself.</p>
+    <p class="demo-hint" hidden>Swipe or use the arrow keys to preview a figure. Select it to open the experiment on the project page.</p>
   </header>
   {% assign projects = site.projects | where: 'category', 'work' | sort: 'importance' %}
   {% for project in projects %}

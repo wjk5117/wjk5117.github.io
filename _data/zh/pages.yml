@@ -7,9 +7,12 @@
 /projects/:
   title: 项目
   description: 王纪科与合作者在磁感知方面的研究，包括道路标线识别、机器人定位、混凝土内部成像和磁轴键盘安全。
+/projects/observatory/:
+  title: 磁场观测站
+  description: 试着扫描墙内的钢筋、比较磁轴键盘的屏蔽方案、给机器人定位，再读出积雪下的道路标线。
 /projects/experiments/:
-  title: 互动演示
-  description: 通过王纪科与合作者的互动演示，了解钢筋成像、磁轴键盘安全、机器人定位和道路标线识别。
+  title: 交互图表索引
+  description: 按项目查找 MagLens、DualStrike、Polaris 和 METRO 的交互图表。点击预览图，直接查看项目页中的对应实验。
 /news/:
   title: 动态
   description: 王纪科的学术报告、论文录用、获奖消息和近况。

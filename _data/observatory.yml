@@ -1,0 +1,52 @@
+maglens:
+  task: Scan
+  action: Scan a wall
+  question: How many steel bars are in this wall?
+  text: Steel changes the magnetic field around it. Each turn of the scanner reveals a small patch of the wall.
+  hint: Select the nine dots in any order, or run a full scan. Follow the bright lines from patch to patch.
+  reference: wall
+  result: Three vertical bars lay 3 cm below the surface. We stitched nine scans into one image of the 60 × 60 cm test wall.
+  source: See the measured image · Fig. 26
+  layers: [wall, steel, scanner]
+  alt: A rotating scanner reveals the steel bars inside a concrete wall one area at a time.
+  slider: Scanner position on the grid
+  start: Scan wall
+dualstrike:
+  task: Shield
+  action: Shield a keyboard
+  question: Can less metal protect a keyboard?
+  text: A magnetic key can register a press even when it stays still. A shield helps keep stray fields away from the sensor.
+  hint: Switch between Full plate and Per key. Drag the slider to see where the gold pieces fit.
+  reference: defense
+  result: Individual shields used about a tenth of the material. In our tests, neither prototype registered a false keypress with these shields.
+  source: Shielding tests · Fig. 24 and Table VI
+  layers: [keys, board, plate, local]
+  alt: An exploded keyboard with keycaps, a Hall sensor board and a gold shield. Compare a single plate with a small shield under each sensor.
+  slider: Keyboard assembly
+  start: Assemble
+polaris:
+  task: Locate
+  action: Locate a robot
+  question: Which way is the robot facing?
+  text: Five magnets form a pattern on the floor. Nine sensors on the robot read it to work out the robot’s position and heading.
+  hint: Choose an angle and drag the robot across the tag. Watch the sensor array in the inset.
+  reference: headings
+  result: Mean heading error over ten passes at this angle.
+  source: Compare all five angles · Fig. 19
+  layers: [lab, robot]
+  alt: A robot passes over five magnetic discs. A top view shows the detected pattern and the heading.
+  slider: Robot position along the track
+  start: Cross tag
+metro:
+  task: Decode
+  action: Read the road
+  question: Which way does the hidden arrow point?
+  text: Under the snow, three magnets encode a painted arrow. The car reads their poles in sequence as it passes.
+  hint: Drag the car past all three rings. Switch tags to read another arrow.
+  reference: interactive
+  result: Across three arrows in simulated heavy snow, METRO read all 30 passes. The camera missed every one.
+  source: Compare with the camera · Table 3
+  layers: [road, car]
+  alt: A car drives along a snowy road. Amber rings mark the three hidden magnets.
+  slider: Car position along the road
+  start: Drive
