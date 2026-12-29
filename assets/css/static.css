@@ -10,10 +10,11 @@
 .plate-launch .sr-only,
 .plate-project .plate-launch > :not(.plain-figure),
 #cite button,
-.lab-actions,
+.action-cue,
+.lab-actions:not(.study-result .lab-actions),
 .lab-travel,
 .lab-bits,
-.lab-passes,
+.study-lab .lab-passes,
 .study-split input,
 .study-handle,
 .study-controls,
@@ -94,8 +95,9 @@
   grid-template-columns: 1fr 1fr;
   aspect-ratio: 2.25;
 }
-.study-split .scan-photo,
-.study-split .scan-result {
+.wall-measured .study-split .scan-photo,
+.wall-measured .study-split .scan-result {
+  width: 100%;
   position: static;
   clip-path: none;
   min-width: 0;
@@ -103,6 +105,7 @@
 .study-split .scan-photo {
   order: -1;
 }
+.study-result button:disabled,
 .study-lab :is(.switch-panel, .disc-panel),
 .study-text button:disabled,
 .lab-plan .scan-hit {

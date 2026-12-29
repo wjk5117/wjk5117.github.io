@@ -75,6 +75,13 @@ dialog,
 .home-profiles,
 .work-demo,
 .study-switcher,
+.action-cue,
+.study-questions,
+.result-route,
+.keyboard-scope,
+.study-result .lab-plan,
+.study-result .study-handle,
+.study-result .wall-replay,
 .study-tools,
 .study-links,
 .study-field,
@@ -527,15 +534,74 @@ progress {
   margin: 0;
   font-size: 12pt;
 }
-#main-content #ex-tour[hidden],
-#main-content #ex-tour .tour {
+#main-content .experiment #ex-tour {
+  display: none !important;
+}
+#main-content .study-intro .experiment .study-result {
   display: block !important;
-  margin: 0;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
 }
-#main-content #ex-tour .tour-screen img {
-  visibility: visible;
-  opacity: 1;
+#main-content .study-result .study-split {
+  --split: 52% !important;
 }
+#main-content .study-result .result-topline h2 {
+  font-size: 12pt;
+}
+#main-content .study-result .lab-actions {
+  display: flex !important;
+}
+#main-content .study-result .lab-actions a {
+  font-size: 9pt;
+}
+#main-content .study-result :is(.arrow-controls, .snow-controls) {
+  display: flex;
+  justify-content: center;
+}
+#main-content .study-result :is(.arrow-controls, .snow-controls) button[aria-pressed="true"] {
+  display: flex !important;
+  justify-content: center;
+  padding: 1mm;
+  min-height: 0;
+}
+#main-content .keyboard-strip [data-board]:not(.keyboard-all) {
+  display: block !important;
+}
+#main-content .study-result .keyboard-notes[hidden] {
+  display: block !important;
+}
+#main-content .study-result .keyboard-notes .keyboard-summary {
+  display: flex !important;
+  flex-direction: column;
+  gap: 1mm;
+  align-items: start;
+}
+#main-content .study-result .keyboard-summary small {
+  font-size: 8.5pt;
+}
+#main-content .study-result .keyboard-sheet {
+  --test-grid: 32mm repeat(6, minmax(0, 1fr));
+  padding-top: 1mm;
+}
+#main-content .study-result .keyboard-tests button span:first-child {
+  padding-left: 0;
+}
+#main-content .study-result .bearing-plan > svg {
+  max-height: 44mm;
+}
+#main-content .study-result .bearing-results button {
+  min-height: 8mm;
+}
+#main-content .study-result :is(.bearing-study, .keyboard-study) figcaption {
+  display: none;
+}
+#main-content .depth-lab {
+  break-inside: avoid;
+}
+#main-content .depth-study .depth-choices button {
+  display: grid !important;
+}
+
 #main-content .study-facts {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -613,12 +679,9 @@ progress {
   max-height: 87mm;
   object-fit: contain;
 }
-/* Keep the pipeline, depth table and associated reference readable together. */
+/* Retain the pipeline and the published measurements. */
 #main-content .study-text #fig-pipeline img {
   max-height: 52mm;
-}
-#main-content .study-text .depth-study :is(th, td) {
-  padding-block: 1.3mm;
 }
 #main-content .study-text figcaption {
   margin-top: 1.5mm;
@@ -638,13 +701,13 @@ progress {
   -webkit-print-color-adjust: exact;
 }
 /* These rows carry measurements and symbols even with interaction disabled. */
-#main-content .study-text .bearing-results button {
+#main-content .study-result .bearing-results button {
   display: grid !important;
 }
-#main-content .study-text .bearing-results {
+#main-content .study-result .bearing-results {
   padding-block: 3mm;
 }
-#main-content .study-text .bearing-results :is(button, .bearing-labels) {
+#main-content .study-result .bearing-results :is(button, .bearing-labels) {
   font-size: 10pt;
 }
 #main-content .study-text .road-presets button {
@@ -705,14 +768,15 @@ progress {
 #main-content .keyboard-notes {
   font-size: 10pt;
 }
-#main-content .keyboard-notes div {
+#main-content .study-result .keyboard-notes > div {
+  column-gap: 3mm;
   display: grid !important;
-  grid-template-columns: 38mm 1fr;
+  grid-template-columns: 25mm 1fr;
   align-items: center;
   padding: 2mm 4mm;
   min-height: 0;
 }
-#main-content .keyboard-notes div strong {
+#main-content .keyboard-notes .keyboard-summary strong {
   font-size: 11pt;
 }
 #main-content .keyboard-strip img {

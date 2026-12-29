@@ -39,7 +39,7 @@ const searchEntries = [{
           description: "Jike Wang’s academic CV, including his position at Singapore Management University, education, publications, presentations, awards and service.",
           section: "Navigation",
             
-            resources: {pdf: "/assets/pdf/jikewang_cv_latest.pdf?v=1798525837"},href: editionPrefix + "/cv/",
+            resources: {pdf: "/assets/pdf/jikewang_cv_latest.pdf?v=1798531398"},href: editionPrefix + "/cv/",
           handler: () => {
             window.location.href = editionPrefix + "/cv/";
           },
@@ -85,11 +85,11 @@ const searchEntries = [{
       handler: () => { window.location.href = editionPrefix + "/projects/maglens_project/"; },
     },{
         id: "demo-maglens-interactive",
-        title: searchChinese ? "分九次扫描墙内的钢筋" : "Scan a wall in nine steps",
-        description: "interactive Scan a wall in nine steps 分九次扫描墙内的钢筋 concrete wall scan image 混凝土 墙体 成像 MagLens interactive demo experiment 互动演示",
+        title: searchChinese ? "对照试验墙实景和钢筋重建图" : "Compare the wall with its magnetic image",
+        description: "interactive Compare the wall with its magnetic image 对照试验墙实景和钢筋重建图 concrete wall nine scans rebar image 混凝土 墙体 九次扫描 成像 MagLens interactive demo experiment 互动演示",
         venue: "MagLens",
         
-        preview: "/assets/research/previews/maglens-interactive.webp?a804450399c82736088c4234953d5af8",
+        preview: "/assets/research/previews/maglens-interactive.webp?48009b6d57408243a645486847d68661",
         featured: true,
         section: searchChinese ? "互动演示" : "Experiment",
         href: editionPrefix + "/projects/maglens_project/#interactive",
@@ -126,6 +126,17 @@ const searchEntries = [{
         featured: false,
         section: searchChinese ? "互动演示" : "Experiment",
         href: editionPrefix + "/projects/maglens_project/#corrosion",
+        handler() { window.location.href = this.href; },
+      },{
+        id: "demo-maglens-results",
+        title: searchChinese ? "钢筋埋得越深，成像误差有多大？" : "How deep can MagLens see?",
+        description: "results How deep can MagLens see? 钢筋埋得越深，成像误差有多大？ depth distance reconstruction contour error pre-magnetization 深度 测距 轮廓 预磁化 MagLens interactive demo experiment 互动演示",
+        venue: "MagLens",
+        
+        preview: "/assets/research/previews/maglens-results.webp?5bd9af07f370c041467e97cd867d0c22",
+        featured: false,
+        section: searchChinese ? "互动演示" : "Experiment",
+        href: editionPrefix + "/projects/maglens_project/#results",
         handler() { window.location.href = this.href; },
       },{
       id: "project-dualstrike",

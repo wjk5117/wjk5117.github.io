@@ -283,8 +283,12 @@
   grid-template-rows: auto 1fr;
   gap: 24px 5.1%;
   padding: clamp(42px, 5vw, 68px) 0;
-  scroll-margin-top: calc(var(--nav-height) + var(--track-height));
   border-bottom: 1px solid var(--line);
+}
+/* The section itself receives focus on entry. Only the controls inside it
+   need extra clearance from the edge of the sticky scene picker. */
+.observatory .observatory-scene {
+  scroll-margin-top: calc(var(--nav-height) + var(--track-height) + 1px);
 }
 .observatory .observatory-scene:focus {
   outline: none;
@@ -357,13 +361,86 @@
   line-height: 1.5;
   font-size: 16px;
 }
-.stage-evidence .stage-source {
-  width: fit-content;
-  margin-top: 6px;
+/* The finding is the first action after the playback controls. */
+.stage-path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.stage-path .stage-source {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  font-weight: 550;
+  font-size: 16px;
+  line-height: 1.3;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: var(--wash);
   color: var(--sea);
-  font-weight: 500;
-  font-size: 15px;
-  gap: 4px;
+  text-decoration: none;
+}
+.is-observed .stage-path .stage-source,
+.stage-path .stage-source:hover {
+  background: var(--sea);
+  color: var(--global-bg-color);
+}
+.stage-source i {
+  font-size: 19px;
+}
+.stage-path a:hover i {
+  transform: translateX(3px);
+}
+.stage-hint:not([hidden]) {
+  display: block;
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-path a {
+    transition:
+      background-color 0.24s ease,
+      color 0.24s ease;
+  }
+  .stage-path i {
+    transition: transform 0.22s ease;
+  }
+}
+@media (max-width: 536px) {
+  .stage-path {
+    gap: 2px 8px;
+  }
+  .stage-path .stage-source {
+    font-size: 14px;
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .stage-path .stage-next {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .stage-next small {
+    display: none;
+  }
+  .stage-path i {
+    font-size: 16px;
+  }
+}
+@media (max-width: 388px) {
+  .stage-path {
+    flex-wrap: nowrap;
+  }
+  .stage-path .stage-source {
+    text-wrap: balance;
+    padding-inline: 8px;
+  }
+  .stage-path .stage-next {
+    flex-shrink: 0;
+  }
 }
 .stage-error {
   display: block;
@@ -386,12 +463,11 @@
   line-height: 1.42;
   padding: 6px 0;
 }
-.stage-details .stage-next {
+.stage .stage-next {
   display: inline-flex;
   align-items: center;
   gap: 9px;
   min-height: 44px;
-  margin-top: 13px;
   color: var(--ink);
   font-size: 17px;
   font-weight: 550;
@@ -735,7 +811,7 @@
 }
 .observatory-compare .lab-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   padding: 0 22px;
 }
@@ -747,7 +823,8 @@
   display: block;
   object-fit: contain;
   width: 100%;
-  height: min(44vw, 50svh, 438px);
+  height: auto;
+  max-height: 68svh;
   background: #000;
   border-radius: 10px;
 }
@@ -773,9 +850,7 @@
     gap: 6px;
     padding-inline: 13px;
   }
-  .observatory-compare img {
-    height: min(65vw, 29svh);
-  }
+
   .observatory-compare figcaption,
   .observatory-compare .lab-source {
     font-size: 14px;
@@ -789,7 +864,7 @@
 @media (min-width: 900px) and (max-height: 840px) {
   .observatory {
     --track-height: 72px;
-    --stage-width: min(91%, max(1000px, calc((100svh - 284px) * 2.65)), 1184px);
+    --stage-width: min(91%, max(982px, calc((100svh - 370px) * 2.65)), 1184px);
   }
   .observatory-scene {
     padding-block: clamp(31px, calc(50svh - 348px), 72px);
@@ -1052,8 +1127,9 @@
   .observatory-exit a:last-child {
     text-align: right;
   }
-  .stage-details .stage-next {
-    margin-top: 8px;
+  .stage .stage-next {
+    font-size: 14px;
+    gap: 4px;
   }
 }
 @media (max-width: 374px) {
@@ -1143,7 +1219,7 @@
     position: relative;
     top: 0;
   }
-  .observatory-scene {
+  .observatory .observatory-scene {
     scroll-margin-top: var(--nav-height);
     padding: 24px 0;
     gap: 22px 4%;

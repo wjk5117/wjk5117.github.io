@@ -162,6 +162,27 @@
 .demo-index .demo-tile:is(:hover, :focus-visible) > span i {
   transform: translate(1px, -1px);
 }
+@media (min-width: 941px) {
+  .demo-tiles:has(> :nth-child(5)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(15px, 1.5vw, 20px);
+  }
+  .demo-tiles:has(> :nth-child(5)) .demo-tile > span {
+    font-size: clamp(16px, 1.32vw, 18px);
+    text-wrap: pretty;
+  }
+}
+@media (min-width: 681px) and (max-width: 940px) {
+  .demo-index .demo-tiles:has(> :nth-child(5)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .demo-tiles:has(> :nth-child(5)) .demo-tile {
+    grid-column: span 2;
+  }
+  .demo-tiles:has(> :nth-child(5)) .demo-tile:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
 @media (max-width: 940px) {
   .demo-index {
     margin-top: 24px;
