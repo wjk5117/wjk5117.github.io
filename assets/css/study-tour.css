@@ -1479,8 +1479,21 @@ body:has(.tour-dialog[open]) {
   }
   .chapter-picker {
     display: grid;
-    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    grid-template-columns: 42px minmax(0, 1fr) repeat(2, 42px);
     gap: 7px;
+  }
+  .chapter-picker .chapter-actions {
+    margin: 0;
+  }
+  .chapter-picker .chapter-share:not([hidden]) {
+    height: 43px;
+    width: 100%;
+    font-size: 18px;
+  }
+  .chapter-picker .share-feedback:not(:empty) {
+    left: auto;
+    right: 0;
+    transform: none;
   }
   .chapter-picker button {
     display: flex;
@@ -1567,18 +1580,10 @@ body:has(.tour-dialog[open]) {
   }
 }
 @media (max-width: 580px) {
-  .chapter-heading .chapter-actions {
-    position: static;
-  }
   .share-feedback:not(:empty) {
     left: auto;
     right: 0;
     transform: none;
-  }
-  .chapter-actions .chapter-share:not([hidden]) {
-    width: 34px;
-    height: 34px;
-    font-size: 17px;
   }
   .study-body .has-picker #chapter-options:not([hidden]) {
     grid-template-columns: 1fr;
@@ -1636,7 +1641,7 @@ body:has(.tour-dialog[open]) {
 @media (max-width: 400px) {
   .chapter-picker {
     gap: 4px;
-    grid-template-columns: 37px minmax(0, 1fr) 37px;
+    grid-template-columns: 38px minmax(0, 1fr) repeat(2, 38px);
   }
   .chapter-picker .chapter-choose {
     padding-inline: 8px;
@@ -1648,15 +1653,10 @@ body:has(.tour-dialog[open]) {
   .chapter-choose span {
     font-size: 12px;
   }
-  .chapter-actions .chapter-share:not([hidden]) {
-    width: 29px;
-    height: 33px;
-    border-color: transparent;
-  }
 }
 @media (max-width: 360px) {
   .chapter-choose span {
-    font-size: 11px;
+    display: none;
   }
   .chapter-choose b {
     font-size: 13px;

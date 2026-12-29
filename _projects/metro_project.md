@@ -21,7 +21,6 @@ intro: A car reads magnets in the road even when snow hides the painted arrows.
 paper: /assets/pdf/METRO_SenSys23.pdf
 code: https://github.com/wjk5117/METRO
 doi: https://doi.org/10.1145/3625687.3625809
-interactive: research-snow.liquid
 snow_trials:
   - photo: clear
     label: No snow

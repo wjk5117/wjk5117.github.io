@@ -7,6 +7,8 @@
   if (!study) return;
   const zh = document.documentElement.lang === "zh-Hans";
   const settings = new Map();
+  const viewer = study.querySelector(".experiment");
+  const evidence = viewer.querySelector(".study-result");
   const selected = (root) => root.querySelector('[aria-pressed="true"]');
 
   function range(selector, scale = 1, offset = 0) {
@@ -23,12 +25,13 @@
       },
     };
   }
-  function choices(selector, key) {
+  function choices(selector, key, omit) {
     const root = study.querySelector(selector);
     if (!root) return;
     const buttons = [...root.querySelectorAll("button")];
     const id = (button) => (typeof key === "function" ? key(button) : key[buttons.indexOf(button)]);
     return {
+      omit,
       read: () => id(selected(root)),
       apply(value) {
         const choice = buttons.find((button) => id(button) === value);
@@ -44,17 +47,23 @@
 
   switch (study.dataset.project) {
     case "maglens":
+      figure("model", { layer: choices(".ex-choices", ["surface", "scan", "cutaway"]), frame: range(".ex-bar input") });
       figure("interactive", { photo: range(".study-split input"), scan: range(".lab-plan input") });
       figure("overview", { shape: choices(".bend-options", (b) => b.getAttribute("aria-controls").slice(6)) });
+      figure("results", { distance: choices(".depth-choices", (button) => button.dataset.distance) });
       figure("hardware", { progress: range(".scan-controls input") });
       figure("corrosion", { point: choices(".corrosion-head", ["top", "middle", "bottom"]), hours: range(".corrosion-probe", 18) });
       break;
     case "dualstrike":
       figure("interactive", { travel: range(".switch-travel") });
-      figure("results", { test: choices(".keyboard-tests", ["input", "recognition", "shielding"]) });
+      figure("results", {
+        test: choices(".keyboard-tests", ["input", "recognition", "shielding"]),
+        board: choices(".keyboard-strip", (button) => button.dataset.board, "all"),
+      });
       figure("defense", { lift: range(".shield-controls input") });
       break;
     case "polaris": {
+      figure("model", { start: choices(".ex-choices", ["30", "45", "60"]), frame: range(".ex-bar input") });
       figure("interactive", { angle: range(".magnet-angle", 45) });
       figure("headings", { heading: choices(".bearing-results", (b) => b.dataset.angle), progress: range(".bearing-scrub input") });
       const array = study.querySelector(".trace-array");
@@ -79,10 +88,12 @@
       break;
     }
     case "metro": {
-      figure("interactive", {
+      const trial = {
         arrow: choices(".arrow-controls", ["straight", "left", "either"]),
         snow: choices(".snow-controls", (b) => b.dataset.weather),
-      });
+      };
+      figure("interactive", trial);
+      figure("model", { ...trial, frame: range(".ex-bar input") });
       const magnets = [...study.querySelectorAll(".road-flip button")];
       figure("decoder", {
         tag: {
@@ -101,6 +112,9 @@
     }
   }
 
+  const parts = study.querySelector(".tour-parts");
+  if (parts) figure("ex-tour", { component: choices(".tour-parts", ["1", "2", "3"]) });
+
   // Only predefined choices and valid integer stops reach a control.
   const query = new URL(location.href).searchParams;
   const target = location.hash.slice(1);
@@ -109,6 +123,10 @@
       if (query.getAll(name).length === 1) control.apply(query.get(name));
     }
   }
+  // Switching language from another panel should keep the experiment behind
+  // it. Share links still describe just the selected figure.
+  const otherPanel = (id) => id === viewer.id || id === "ex-tour";
+  if (otherPanel(target)) restore(evidence.id);
   restore(target);
 
   function paramsFor(id) {
@@ -122,7 +140,10 @@
       fields.some(([, control]) => control.read() !== control.initial) ||
       (id === "hardware" && document.documentElement.classList.contains("field-playing"))
     ) {
-      for (const [name, control] of fields) params.set(name, control.read());
+      for (const [name, control] of fields) {
+        const value = control.read();
+        if (value !== control.omit) params.set(name, value);
+      }
     }
     return params;
   }
@@ -133,11 +154,14 @@
   let lastEdited;
   function edited(event) {
     const element = event.target;
-    if (element.closest("a")) return;
-    const id = element.closest(".chapter")?.firstElementChild.id || element.closest(".study-lab, .experiment[id]")?.id;
+    if (element.closest("a, .lab-share, .chapter-share, .result-share, .ex-share")) return;
+    const id =
+      element.closest(".chapter")?.firstElementChild.id ||
+      element.closest(".study-result, .study-lab")?.id ||
+      element.closest("#ex-model")?.closest(".experiment")?.id;
     if (id && settings.has(id)) lastEdited = id;
   }
-  study.querySelector("#injection canvas")?.addEventListener("pointerup", edited);
+  viewer.querySelector("#ex-model canvas")?.addEventListener("pointerup", edited);
   study.addEventListener("input", edited);
   study.addEventListener("click", edited);
   window.addEventListener("hashchange", () => {
@@ -146,13 +170,27 @@
   language?.addEventListener("edition-link", () => {
     let id = language.hash.slice(1);
     if (lastEdited) {
-      const section = document.getElementById(lastEdited)?.closest(".chapter, .study-lab, .experiment");
+      const section = document.getElementById(lastEdited)?.closest(".chapter, .study-result, .study-lab, .experiment");
       const rect = section?.getBoundingClientRect();
       if (rect && rect.height && rect.top < innerHeight && rect.bottom > 80) id = lastEdited;
     }
-    if (!settings.has(id)) return;
-    language.hash = id;
-    language.search = paramsFor(id).toString();
+    const box = viewer.getBoundingClientRect();
+    const lookingAtViewer = box.bottom > 96 && box.top < innerHeight * 0.78;
+    if (lookingAtViewer && (!id || [viewer.id, "ex-tour", evidence.id].includes(id))) {
+      // Preserve a changed panel even when its parent also has a fragment.
+      if (id || lastEdited || viewer.dataset.view !== evidence.id) id = viewer.dataset.view;
+    }
+    if (settings.has(id) || id === "ex-tour" || id === "model") {
+      language.hash = id;
+      const params = paramsFor(id);
+      if (otherPanel(id)) {
+        for (const [key, value] of paramsFor(evidence.id)) {
+          if (!params.has(key)) params.set(key, value);
+        }
+      }
+      if (viewer.dataset.tour) params.set("tour", viewer.dataset.tour);
+      language.search = params.toString();
+    }
   });
 
   const current = () => study.querySelector("#chapter-options [aria-current]")?.hash.slice(1);
@@ -199,6 +237,7 @@
   }
   enable(study.querySelector(".chapter-share"), current);
   enable(study.querySelector(".lab-share"), () => "interactive");
+  enable(study.querySelector(".result-share"), () => evidence.id);
 
   const keyFigure = study.querySelector("#injection");
   if (keyFigure) {
@@ -211,7 +250,7 @@
       enable(keyFigure.querySelector(".ex-share"), () => "injection");
     }
     // Image decoding may finish either side of this deferred script.
-    if (keyFigure.querySelector(".ex-views").hidden) keyFigure.addEventListener("key-figure-ready", bindKeyFigure, { once: true });
+    if (!keyFigure.dataset.keyReady) keyFigure.addEventListener("key-figure-ready", bindKeyFigure, { once: true });
     else bindKeyFigure();
   }
 })();

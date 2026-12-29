@@ -15,7 +15,7 @@ importance: 2
 category: work
 related_publications: false
 paper_key: wang2024polaris
-featured_section: headings
+featured_section: recording
 intro: Robots read magnetic landmarks to find their position and heading without a camera.
 paper: /assets/pdf/Polaris_MobiCom24-compressed.pdf
 demo: https://www.youtube.com/watch?v=gdAEeNdMJk0
@@ -32,7 +32,7 @@ facts:
 sections:
   - [overview, Overview]
   - [recording, Sensor recording]
-  - [headings, Approach angle]
+  - [approach, Approach angle]
   - [method, Tag design]
   - [hardware, Hardware]
   - [results, Robot trials]
@@ -60,17 +60,17 @@ Each passive marker, or _fiducial_, carries an identifier and a reference direct
 
 <h2 id="recording">One pass over a magnetic tag</h2>
 
-Drag across the traces to compare the signals. Select a sensor to see its X, Y and Z readings.
+Drag across this recording to compare the sensors. Each row in the color map shows how one sensor’s vertical field changed from the first sample. Select a sensor to inspect all three axes.
 
 {% include polaris-trace.liquid %}
 
 On this pass, the estimated position was **1.42 mm** from the reference position. The **0.58 mm** average at the top of this page comes from a separate test with the miniature car.
 
-<h2 id="headings">Does it matter which way the robot approaches?</h2>
+<h2 id="approach">Does it matter which way the robot approaches?</h2>
 
 The robot drove over the same tag **ten times from each of five directions**. It detected all five magnets on every pass. Compare the mean errors in magnet location and robot heading.
 
-{% include polaris-headings.liquid %}
+[Compare all five directions](#headings)
 
 These trials used the **nine-sensor car** and an 8 cm square tag. [Paper, Fig. 19]({{ page.paper | relative_url }}#page=11)
 

@@ -1,19 +1,30 @@
 {% assign experiment = site.data.experiments[page.cover_scene] %}
-<div
-  class="experiment"
-  {% if page.cover_scene == 'dualstrike' %}
-    id="injection"
-  {% endif %}
->
+{% assign tour_url = '/projects/observatory/' | relative_url %}
+{% for study in projects %}
+  {% if study.url == page.url %}{% assign next_study = projects[forloop.index] %}{% endif %}
+{% endfor %}
+<div class="experiment" id="{% if page.cover_scene == 'dualstrike' %}injection{% else %}model{% endif %}">
+  <nav class="result-route" hidden aria-label="Continue the tour">
+    <a class="result-back" href="{{ tour_url }}#{{ page.cover_scene }}"><i class="ti ti-arrow-left" aria-hidden="true"></i> Observatory</a>
+    <strong>{{ page.short_title }}</strong>
+    {% if next_study %}
+      <a href="{{ tour_url }}#{{ next_study.cover_scene }}"
+        ><span>Next</span> {{ next_study.short_title }}
+        <i class="ti ti-arrow-right" aria-hidden="true"></i
+      ></a>
+    {% else %}
+      <a href="{{ tour_url }}#field">Back to the magnet <i class="ti ti-arrow-up" aria-hidden="true"></i></a>
+    {% endif %}
+  </nav>
   <div class="ex-head">
     <div class="ex-views" role="group" aria-label="Choose a view" hidden>
-      <button type="button" aria-pressed="true" aria-controls="ex-model">
-        <i class="ti ti-hand-finger" aria-hidden="true"></i> Interactive model
-      </button>
-      <button type="button" aria-pressed="false" aria-controls="ex-tour"><i class="ti ti-focus-2" aria-hidden="true"></i> Parts &amp; video</button>
+      <button type="button" aria-pressed="true" aria-controls="{{ trial.reference }}">Measurements</button>
+      <button type="button" aria-pressed="false" aria-controls="ex-model" hidden>Model</button>
+      <button type="button" aria-pressed="false" aria-controls="ex-tour">Parts &amp; video</button>
     </div>
     {% include plate-link.liquid key=page.paper_key compact=true %}
   </div>
+  {% include study-evidence.liquid %}
   <div class="ex-mount">
     <div id="ex-model" hidden>
       {% if page.cover_scene == 'dualstrike' %}
@@ -50,6 +61,6 @@
       <div id="ex-caption" role="status"></div>
     </div>
   </div>
-  <div id="ex-tour">{% include study-tour.liquid %}</div>
+  <div id="ex-tour" hidden>{% include study-tour.liquid %}</div>
   <dialog class="ex-wide" aria-label="{{ experiment.name }}"></dialog>
 </div>

@@ -43,12 +43,17 @@
         <div>
           <b>{{ reader }}</b>
           <div aria-hidden="true">
+            {% assign good = forloop.first %}
             {% for i in (1..10) -%}
-              <i></i>
+              <i
+                {% if good %}
+                  class="pass-correct"
+                {% endif %}
+              ></i>
             {%- endfor %}
           </div>
           <strong>
-            {%- if forloop.first %}10{% else %}7{% endif %}/10</strong
+            {%- if forloop.first %}10{% else %}0{% endif %}/10</strong
           >
         </div>
       {% endfor %}

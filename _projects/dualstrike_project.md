@@ -15,7 +15,7 @@ importance: 1
 category: work
 related_publications: false
 paper_key: chen2026dualstrike
-featured_section: results
+featured_section: findings
 intro: An electromagnet beneath a Hall-effect keyboard can send a K to the computer without moving the key.
 paper: /assets/pdf/DualStrike_NDSS26.pdf
 project_site: https://sites.google.com/view/magkey-anonymous?usp=sharing
@@ -31,22 +31,29 @@ facts:
     - ["99.54%", Best key recognition accuracy, privacy-of-typed-input]
 sections:
   - [overview, Overview]
-  - [results, Findings]
+  - [findings, Findings]
   - [defense, Hardware defense]
   - [publication, Publication]
 keyboard_tests:
   - label: Injection
+    page: 10
     models: [1, 2, 3, 4, 5, 6]
     count: 6 models
-    finding: All six models registered keystrokes without a physical press.
+    metric: ">98.9%"
+    finding: All six keyboards registered input without a press. Injection accuracy exceeded 98.9% on each model.
   - label: Eavesdropping
+    page: 10
     models: [1, 6]
-    count: 2 models
-    finding: We identified 99.41% of individual keystrokes on keyboard 1 and 99.54% on keyboard 6.
+    accuracy: ["99.41%", "99.54%"]
+    count: Best of two
+    metric: "99.54%"
+    finding: We recognized 99.54% of individual keystrokes on keyboard 6 and 99.41% on keyboard 1.
   - label: Shielding
+    page: 13
     models: [4, 6]
     count: 2 prototypes
-    finding: We compared two shielding designs on keyboards 4 and 6.
+    metric: "0%"
+    finding: On keyboards 4 and 6, individual shields stopped all unintended keystrokes in this test.
 shielding:
   - [Full plate, plate, 100% of the material, 100]
   - [Individual shields, local, About 10% of the material, 10]
@@ -59,9 +66,7 @@ A Hall sensor tracks the magnet in the key stem. The user can choose how far the
 
 An external field can change the sensor reading while the key stays still. The reverse is also a risk. When someone types, changes in the magnetic field can reveal which key they pressed.
 
-<h2 id="results">What we found</h2>
-
-{% include dualstrike-sample.liquid %}
+<h2 id="findings">What we found</h2>
 
 <h3 id="integrity-of-reported-input">A keystroke without a press</h3>
 

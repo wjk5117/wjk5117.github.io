@@ -2,12 +2,13 @@
   "use strict";
   const zh = document.documentElement.lang === "zh-Hans";
   const study = document.querySelector(".research-study");
+  const paperTitle = (page) => (zh ? `在新标签页中阅读论文第 ${page} 页（PDF）` : `Open page ${page} of the paper (PDF) in a new tab`);
   // Keep the current experiment intact when a reader checks the cited figure.
   for (const link of study.querySelectorAll('a[href*=".pdf#page="]')) {
     const page = new URLSearchParams(link.hash.slice(1)).get("page");
     link.target = "_blank";
     link.relList.add("noopener");
-    link.title ||= zh ? `在新标签页中阅读论文第 ${page} 页（PDF）` : `Open page ${page} of the paper (PDF) in a new tab`;
+    link.title ||= paperTitle(page);
   }
   // The instrument stays fixed while the field shifts subtly with the pointer.
   const hero = study.querySelector(".study-intro");
@@ -27,15 +28,68 @@
   const sample = study.querySelector(".keyboard-study");
   if (sample) {
     const tests = [...sample.querySelectorAll("[data-group-ids]")];
-    const boards = sample.querySelectorAll("[data-board]");
-    const showTest = (selected) => {
-      const ids = selected.dataset.groupIds.split(" ");
-      for (const board of boards) board.classList.toggle("in-study", ids.includes(board.dataset.board));
+    const boards = [...sample.querySelectorAll("[data-board]")];
+    const note = sample.querySelector(".keyboard-scope");
+    const notes = sample.querySelector(".keyboard-notes");
+    const link = study.querySelector(".result-citation");
+    const summary = (test) => document.getElementById(test.getAttribute("aria-controls"));
+    const covers = (test, id) => test.dataset.groupIds.split(" ").includes(id);
+    // Only the recognition study reports these two individual rates.
+    // Keep the aggregate caption for the other tests.
+    const individual = tests
+      .filter((item) => item.dataset.accuracy)
+      .map((test) => {
+        const value = summary(test).querySelector("strong");
+        const caption = summary(test).querySelector("small");
+        const overall = [value.textContent, caption.textContent];
+        const accuracy = test.dataset.accuracy.split(" ");
+        return (id, label) => {
+          const rate = accuracy[test.dataset.groupIds.split(" ").indexOf(id)];
+          value.textContent = rate || overall[0];
+          caption.textContent = rate ? label : overall[1];
+        };
+      });
+    let selected = tests[0];
+    let focus = "all";
+    function showTest(test) {
+      selected = test;
+      const page = test.dataset.page;
+      link.hash = "page=" + page;
+      link.firstChild.textContent = zh ? `第 ${page} 页 ` : `p. ${page} `;
+      link.title = paperTitle(page);
       for (const button of tests) {
         button.setAttribute("aria-pressed", String(button === selected));
-        document.getElementById(button.getAttribute("aria-controls")).hidden = button !== selected;
+        summary(button).hidden = button !== selected;
       }
-    };
+      for (const board of boards) {
+        const id = board.dataset.board;
+        board.classList.toggle("in-study", covers(test, id));
+        board.setAttribute("aria-pressed", String(id === focus));
+      }
+      for (const cell of sample.querySelectorAll("[data-col]")) cell.classList.toggle("keyboard-focus", cell.dataset.col === focus);
+      const label = zh ? focus + " 号键盘" : "Keyboard " + focus;
+      for (const update of individual) update(focus, label);
+      note.hidden = focus === "all";
+      notes.hidden = !note.hidden && !covers(test, focus);
+      if (!note.hidden) {
+        const included = tests.filter((item) => covers(item, focus)).map((item) => item.firstElementChild.textContent);
+        if (notes.hidden) {
+          note.textContent = zh
+            ? `${label}未纳入这项实验，只测试了${included.join("和")}。`
+            : `${label} was not in this test. It was evaluated for ${included.join(" and ").toLowerCase()} only.`;
+        } else {
+          note.textContent = label + " · " + included.join(zh ? "、" : " · ");
+        }
+      }
+    }
+    for (const board of boards) {
+      board.disabled = false;
+      board.addEventListener("click", () => {
+        const id = board.dataset.board;
+        focus = focus === id ? "all" : id;
+        showTest(selected);
+      });
+    }
     for (const button of tests) {
       button.disabled = false;
       button.addEventListener("click", () => showTest(button));
@@ -74,7 +128,7 @@
   }
 
   // A native slider can jump on touch-down before the browser takes over a vertical scroll.
-  for (const range of study.querySelectorAll('.study-lab input[type="range"], .trace-probe, .clearance-probe')) {
+  for (const range of study.querySelectorAll('.study-lab input[type="range"], .study-result input[type="range"], .trace-probe, .clearance-probe')) {
     let touch;
     range.addEventListener("pointerdown", (event) => {
       if (event.isPrimary && event.pointerType === "touch") touch = { id: event.pointerId, value: range.value };
@@ -93,6 +147,9 @@
     const split = slider.closest(".study-split");
     const update = () => {
       split.style.setProperty("--split", slider.value + "%");
+      for (const button of study.querySelectorAll(".wall-measured [data-value]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.value === slider.value));
+      }
       slider.setAttribute(
         "aria-valuetext",
         zh
@@ -278,6 +335,7 @@
 
   const narrow = matchMedia("(max-width: 899px)");
   const picker = nav.querySelector(".chapter-picker");
+  const actions = body.querySelector(".chapter-actions");
   const options = nav.querySelector("#chapter-options");
   const choose = picker.querySelector(".chapter-choose");
   const previous = picker.querySelector(".chapter-prev");
@@ -294,6 +352,10 @@
     options.hidden = narrow.matches && !expand;
   }
   function setupPicker() {
+    // On small screens a section link lands below the heading. Keep copying
+    // available beside the section name without scrolling away from its data.
+    if (narrow.matches) picker.append(actions);
+    else mode.before(actions);
     picker.hidden = !narrow.matches;
     expandList(false);
     nav.classList.toggle("has-picker", narrow.matches);
@@ -302,6 +364,7 @@
     narrow.addEventListener("change", setupPicker);
     setupPicker();
     choose.addEventListener("click", () => expandList(options.hidden));
+    actions.addEventListener("click", () => expandList(false));
     choose.addEventListener("keydown", (e) => {
       if (e.key !== "ArrowDown") return;
       e.preventDefault();

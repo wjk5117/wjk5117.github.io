@@ -9,7 +9,6 @@
   const activeScenes = new Map();
   const saved = history.state?.tour || {};
   const language = document.querySelector(".language-link");
-  const result = document.querySelector(".stage-result");
   const pair = document.querySelector(".observatory-compare");
   // The four anchors also work as ordinary sections without JavaScript.
   // In the tour, keep one instrument on screen and retain each visit's settings.
@@ -87,6 +86,7 @@
       this.retry = find(".stage-retry");
       this.evidence = find(".stage-evidence");
       this.source = find(".stage-source");
+      this.venue = find(".stage-venue");
       this.reported = this.evidence.open = false;
       this.distance = find(".stage-offset");
       this.lift = this.transit = 0;
@@ -214,7 +214,26 @@
       this.restoreClosed = evidence === "hide";
       return true;
     }
+    // A tour visit should open the result for this trial. Keep transient
+    // playback state on the return link, separate from citable figure settings.
+    syncProject() {
+      const url = new URL(this.source.href);
+      url.searchParams.set("tour", this.encode());
+      if (this.angle) url.searchParams.set("heading", this.mode);
+      if (this.id === "metro") {
+        url.searchParams.set("arrow", ["straight", "left", "either"][this.mode]);
+        url.searchParams.set("snow", "heavy");
+      }
+      this.source.href = this.venue.href = url.href;
+    }
     listen() {
+      for (const link of [this.source, this.venue]) {
+        for (const type of ["focus", "pointerdown", "contextmenu", "click"]) {
+          link.addEventListener(type, () => this.syncProject());
+        }
+      }
+      this.evidence.addEventListener("toggle", () => this.syncProject());
+      this.range.addEventListener("change", () => this.syncProject());
       this.retry.addEventListener("click", () => this.load());
       this.play.addEventListener("click", () => {
         if (this.playing) {
@@ -254,7 +273,8 @@
       this.next?.addEventListener("click", () => {
         this.stop();
         if (this.complete()) {
-          result.click();
+          if (pair?.showModal) pair.showModal();
+          else this.source.click();
           return;
         }
         const next = Array.from({ length: 9 }, (_, j) => (this.index + j) % 9).find((i) => !(this.mask & (1 << cells[i])));
@@ -450,7 +470,7 @@
       if (this.wall) {
         const count = this.detected.filter(Boolean).length;
         text = this.complete() ? say("3 bars revealed", "发现 3 根钢筋") : say(count + " / 9 scans", "已扫 " + count + " / 9 处");
-        this.next.textContent = this.complete() ? say("Lab result", "看实测图") : say("Next spot", "下一处");
+        this.next.textContent = this.complete() ? say("Scan plan", "扫描布局") : say("Next spot", "下一处");
       } else if (this.id === "metro") {
         const tag = this.choices[this.mode];
         const count = this.detected.filter(Boolean).length;
@@ -482,11 +502,14 @@
       }
       this.restoreClosed = false;
       // Take the visitor straight to the matching trial on the detailed page.
-      if (this.trial !== this.mode) {
+      if (this.trial !== this.mode || this.observed !== observed) {
         this.trial = this.mode;
         if (this.keyboard) this.canvas.setAttribute("aria-label", KeyEventScene.description(this.mode, zh, this.initialAlt));
-        if (this.angle) this.source.search = "heading=" + this.mode;
-        if (this.id === "metro") this.source.search = "arrow=" + ["straight", "left", "either"][this.mode] + "&snow=heavy";
+        this.syncProject();
+      }
+      if (this.observed !== observed) {
+        this.observed = observed;
+        this.root.classList.toggle("is-observed", observed);
       }
       this.dots.forEach((el, i) => {
         const index = this.angle ? discs.findIndex(([x, y]) => 4 + x - y * 3 === i) : i;
@@ -528,16 +551,7 @@
     const id = location.hash.slice(1);
     if (id !== "field") showScene(id, Boolean(id));
   });
-  if (result && pair?.showModal) {
-    result.setAttribute("aria-haspopup", "dialog");
-    result.addEventListener("click", (e) => {
-      if (e.metaKey || e.altKey || e.shiftKey || e.ctrlKey) return;
-      e.preventDefault();
-      activeScenes.get("maglens").stop();
-      pair.showModal();
-    });
-    pair.querySelector("button").addEventListener("click", () => pair.close());
-  }
+  pair?.querySelector("button").addEventListener("click", () => pair.close());
   const dialog = document.querySelector(".observatory-film");
   if (dialog?.showModal) {
     const video = dialog.querySelector("video");

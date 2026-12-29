@@ -210,6 +210,10 @@
     }
     function steer(button, play) {
       angle = Number(button.dataset.angle);
+      const mean = button.dataset.mean;
+      document.getElementById("result-title").textContent = zh
+        ? angle + "° 驶入，平均航向误差 " + mean + "°"
+        : angle + "° approach · " + mean + "° mean heading error";
       choices.forEach((row) => row.setAttribute("aria-pressed", String(row === button)));
       const rad = (angle * Math.PI) / 180;
       const origin = bearing.querySelector(".bearing-origin");
@@ -315,7 +319,7 @@
     reader.querySelector(".road-flip").hidden = false;
     preset(presets.find((row) => row.getAttribute("aria-pressed") === "true").dataset.poles);
     // Follow the arrow selected in the camera comparison when entering here.
-    document.querySelector('.lab-guide a[href="#decoder"]')?.addEventListener("click", () => {
+    document.querySelector('.study-questions a[href="#decoder"]')?.addEventListener("click", () => {
       const trial = document.querySelector(".snow-trial:not([hidden])");
       if (trial) preset(presets[Number(trial.dataset.arrow)].dataset.poles);
     });

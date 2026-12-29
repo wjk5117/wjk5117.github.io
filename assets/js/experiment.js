@@ -42,7 +42,6 @@
     road = project === "metro";
   const mount = q(".ex-mount"),
     model = q("#ex-model"),
-    tour = q("#ex-tour"),
     views = q(".ex-views");
   const hint = q(".ex-hint"),
     play = q(".ex-play"),
@@ -56,6 +55,21 @@
   const motion = () => document.documentElement.classList.contains("field-playing");
   const still = wall ? 0.87 : key ? 1 : 0.46;
   let mode = road ? 2 : key ? 0 : 1;
+  const snowControls = [...root.querySelectorAll(".snow-controls button")];
+  const arrows = [...root.querySelectorAll(".arrow-controls button")];
+  let arrow = 2;
+  function useRoadTrial() {
+    const current = root.querySelector(".snow-trial:not([hidden])");
+    arrow = Number(current.dataset.arrow);
+    const index = snowControls.findIndex((b) => b.dataset.weather === current.dataset.weather);
+    options.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    mode = index;
+    const name = arrows[arrow].textContent.trim();
+    canvas.setAttribute(
+      "aria-label",
+      zh ? "车辆沿行驶方向依次读到三枚磁体，识别出" + name + "箭头。" : "The car reads three magnets in sequence. Road marking: " + name + "."
+    );
+  }
   let t = still,
     pinned = false,
     active = false,
@@ -135,16 +149,14 @@
       reading(label, note);
     } else if (road) {
       const n = Number(t >= 0.3) + Number(t >= 0.5) + Number(t >= 0.7);
+      const label = [tr("Straight", "直行"), tr("Left", "左转"), tr("Straight / right", "直行或右转")][arrow];
       const note =
         n === 3
-          ? tr(
-              "Polarity and spacing encode the arrow. The car can go straight or turn right.",
-              "根据三枚磁体的极性和间距，车辆识别出直行或右转箭头。"
-            )
+          ? tr("The direction comes from the three magnetic poles read in sequence.", "传感器依次读到三枚磁体的磁极，解码出路面箭头的方向。")
           : mode === 2
             ? tr("Snow hides the arrow. The glowing dots show the magnets under the snow.", "积雪遮住了箭头。图中的光点标出了雪下磁体的位置。")
             : tr("The reader under the front bumper detects each magnet in turn.", "前保险杠下的传感器会依次读到三枚磁体。");
-      reading(n === 3 ? tr("Straight / right", "直行或右转") : n + " / 3", note);
+      reading(n === 3 ? label : n + " / 3", note);
     } else {
       const start = t < 0.095,
         end = t >= 0.878;
@@ -249,7 +261,7 @@
     }
     ctx.save();
     ctx.setTransform(canvas.width / 900, 0, 0, canvas.height / 500, 0, 0);
-    paint(ctx, t, mode, zh, width < 510);
+    paint(ctx, t, mode, zh, width < 510, arrow);
     ctx.restore();
     if (magnified) loupe(width);
     seek.value = Math.round(t * 1000);
@@ -316,10 +328,7 @@
       mode = i;
       button.setAttribute("aria-pressed", "true");
       if (key) canvas.setAttribute("aria-label", KeyEventScene.description(mode, zh, initialAlt));
-      if (road) {
-        document.querySelector(".arrow-controls button:last-child").click();
-        document.querySelectorAll(".snow-controls button")[i].click();
-      }
+      if (road && snowControls[i].getAttribute("aria-pressed") !== "true") snowControls[i].click();
       if (wall || road) {
         // Compare the layers/weather at the exact same place, even mid-sweep.
         jump(t);
@@ -378,15 +387,21 @@
       drag = null;
     }
   });
-  [...views.children].forEach((tab, i) =>
-    tab.addEventListener("click", () => {
-      model.hidden = i === 1;
-      tour.hidden = i === 0;
-      [...views.children].forEach((b) => b.setAttribute("aria-pressed", String(tab === b)));
-      if (!i) render();
-      sync();
-    })
-  );
+  // The trial and its illustration share the arrow and snow setting, but
+  // moving the car never changes a measured value.
+  if (road) {
+    useRoadTrial();
+    for (const button of [...arrows, ...snowControls]) {
+      button.addEventListener("click", () => {
+        useRoadTrial();
+        if (!model.hidden) render();
+      });
+    }
+  }
+  root.addEventListener("study-view", () => {
+    if (!model.hidden) render();
+    sync();
+  });
   if (modal.showModal) {
     const openLabel = expand.getAttribute("aria-label");
     expand.title = openLabel;
@@ -419,10 +434,9 @@
     console.warn(error);
     return;
   }
-  tour.hidden = true;
-  views.hidden = false;
+  model.hidden = true;
+  root.dispatchEvent(new Event("model-ready"));
   new ResizeObserver(render).observe(canvas);
-  if (road) document.querySelectorAll(".snow-controls button")[mode].click();
   requested = motion();
   if (requested) {
     t = 0;
@@ -452,18 +466,25 @@
       .querySelector('.lab-shortcut[href="#injection"]')
       ?.addEventListener("click", (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
-        if (model.hidden) views.firstElementChild.click();
+        if (model.hidden) views.querySelector('[aria-controls="ex-model"]').click();
         if (magnified) magnify(false);
         options[0].click();
         // This dedicated replay link, like the Play button, is intentional even
         // when autoplay is disabled.
         if (!motion()) jump(0, true);
       });
+    root.dataset.keyReady = "true";
     root.dispatchEvent(new Event("key-figure-ready"));
   }
   document.fonts.ready.then(render);
-  if (motion())
-    setTimeout(() => {
+  // Delay the gesture hint until the model actually becomes visible.
+  let hintTimer;
+  function explain() {
+    if (hint.hidden || hintTimer || !motion() || model.hidden) return;
+    hintTimer = setTimeout(() => {
       hint.hidden = true;
     }, 4900);
+  }
+  root.addEventListener("study-view", explain);
+  explain();
 })();

@@ -4,7 +4,7 @@
   const X = (x, y) => 0.83 * x - 0.558 * y;
   const Y = (x, y, z = 0) => 0.38 * x + 0.565 * y - 0.733 * z;
   const tau = 2 * Math.PI;
-  let scenery, weather, car;
+  let scenery, weather, marking, car;
   let c;
   function tile(width, height, paint) {
     const layer = document.createElement("canvas");
@@ -73,28 +73,35 @@
       box(-900, d * 156, 1800, 5, 0, "#c8d6e2");
       for (let i = -720; i < 809; i += 54) box(i, 156 * d, 9, 5, 1, "#8197a5");
     }
-    // The painted straight-or-right arrow disappears under heavier snow.
-    path(
-      [
+    // The marking and magnetic code follow the selected snow trial.
+    // Movement is along +x. A left turn bends toward the far side of the lane.
+    if (marking === 1) {
+      c.beginPath();
+      c.moveTo(-212, -13);
+      c.lineTo(114, -13);
+      c.quadraticCurveTo(137, -13, 137, -40);
+      c.lineTo(137, -65);
+      c.lineTo(107, -65);
+      c.lineTo(150, -137);
+      c.lineTo(193, -65);
+      c.lineTo(163, -65);
+      c.lineTo(163, -40);
+      c.quadraticCurveTo(163, 13, 114, 13);
+      c.lineTo(-212, 13);
+      finish("#e5eef5");
+    } else {
+      const stripe = [
         [-212, -13],
         [169, -13],
         [169, -40],
         [245, 0],
         [169, 40],
         [169, 13],
-        [-76, 13],
-        [-29, 54],
-        [-29, 74],
-        [0, 74],
-        [-42, 135],
-        [-84, 74],
-        [-55, 74],
-        [-55, 65],
-        [-115, 13],
-        [-212, 13],
-      ],
-      "#e5eef5"
-    );
+      ];
+      if (marking === 2) stripe.push([-76, 13], [-29, 54], [-29, 74], [0, 74], [-42, 135], [-84, 74], [-55, 74], [-55, 65], [-115, 13]);
+      stripe.push([-212, 13]);
+      path(stripe, "#e5eef5");
+    }
     if (snow === 2) box(-900, -181, 1800, 362, 0, grad(0, -180, 0, 180, "#7198ba", "#bad4ec", "#dce9f5", "#97b6d2"));
     for (let i = 0; i < 8200; i++) {
       let x = rand() * 1450 - 725,
@@ -276,10 +283,11 @@
     streak([0, -42, 14], [0, 42, 14], "#36c7f4", 2);
     for (let i = 0; i < 14; i++) disk(X(0, 6 * i - 39), Y(0, 6 * i - 39, 19), 1.65, "#aaffff");
   }
-  window.paintExperiment = (ctx, t, mode) => {
+  window.paintExperiment = (ctx, t, mode, zh, compact, arrow = 2) => {
     c = ctx;
-    if (!scenery || mode !== weather) {
+    if (!scenery || mode !== weather || marking !== arrow) {
       weather = mode;
+      marking = arrow;
       scenery = tile(1180, 660, () => road(mode));
     }
     if (!car) car = tile(352, 272, chassis);

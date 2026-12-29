@@ -9,7 +9,8 @@ const out = path.resolve(process.env.EXPERIMENT_OUTPUT || path.join(__dirname, "
 const wanted = process.argv.slice(2);
 const scenes = {
   "maglens-corrosion": [[0, 1, 2, 3, 4], 4],
-  "maglens-interactive": [[92, 82, 72, 62, 47, 29, 8], 3],
+  "maglens-interactive": [[92, 82, 72, 62, 52, 37, 18], 4],
+  "maglens-results": [[0, 1, 2, 3], 2],
   "maglens-hardware": [[10, 23, 36, 49, 62, 75, 88, 100], 4],
   "maglens-overview": [[0, 1, 2, 3], 1],
   "dualstrike-defense": [[0, 20, 40, 60, 80, 100], 5],
@@ -35,11 +36,13 @@ const layout = `
 #film .scan-pair{width:628px;flex:none}
 #film .scan-pair svg{max-width:none}
 #film .scan-pair :is(span,strong,text){display:none}
+#film .depth-elevation {flex: none;width: 468px}
+#film .depth-elevation svg {width:100%;display:block}
 #film .study-split{border-radius:0;width:100%;height:100%}
 #film .study-handle {width:3px}
 #film .study-handle i{width:66px;height:66px;font-size:38px}
-#film .study-split .scan-photo{object-position:center 52%}
-#film .study-split .scan-result{object-fit:contain;object-position:right}
+#film .study-split .scan-photo{clip-path:none;width:var(--split);object-fit:cover;object-position:55% center}
+#film .study-split .scan-result{left:auto;width:calc(100% - var(--split));object-fit:contain;object-position:center}
 #film .bend-pair{width:100%;height:100%}
 #film .bend-pair span{display:none}
 #film .bend-pair>div{padding:0;align-content:center}
@@ -59,7 +62,7 @@ const layout = `
 #film .defense-pair>div>:not(.shield-stack){display:none}
 #film .shield-stack{margin:0 -6%}
 #film .keyboard-strip{display:grid;width:100%;grid-template-columns:repeat(3,1fr);gap:27px 0;align-items:center;margin:0;border:0;padding-inline:18px}
-#film .keyboard-strip span,#film .keyboard-strip b{display:none}
+#film .keyboard-strip span,#film .keyboard-strip .keyboard-all,#film .keyboard-strip b{display:none}
 #film .keyboard-strip [data-board] img{width:92%}
 #film .keyboard-strip [data-board]:not(.in-study) img{opacity:.6}
 #film .keyboard-strip .in-study img{filter:drop-shadow(0 10px 7px #72502d7d);transform:translateY(-7%)}
@@ -187,6 +190,10 @@ async function capture({ name, state, back }) {
       f.append(pair);
       break;
     }
+    case "maglens-results":
+      items(".depth-choices button")[state].click();
+      f.append(clone(".depth-elevation"));
+      break;
     case "maglens-interactive":
       control(".study-split input");
       f.append(clone(".study-split"));

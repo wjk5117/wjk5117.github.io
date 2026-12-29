@@ -311,7 +311,7 @@ catalogue.keys.each_with_index do |route, i|
     experiment = page.at_css("#ex-model")
     painter = "/assets/js/field-#{page.at_css(".research-study")["data-project"]}.js"
     errors << "Missing scene on #{path}" unless page.at_css(%(script[src^="#{painter}"])) && experiment&.at_css("canvas[aria-label]")
-    errors << "Incomplete scene controls on #{path}" unless page.css(".ex-choices button").size == 3 && page.css(".ex-views button").size == 2
+    errors << "Incomplete scene controls on #{path}" unless page.css(".ex-choices button").size == 3 && page.css(".ex-views button").size == 3
     if prefix == "/zh"
       errors << "Untranslated scene on #{path}" unless experiment&.at_css("canvas")&.[]("aria-label")&.match?(/\p{Han}/)
     end
@@ -378,8 +378,19 @@ end
     target = "##{order[index + 1] || 'field'}"
     errors << "Broken tour sequence at #{tour_path}##{id}" unless scene&.at_css(".stage-next")&.[]("href") == target
     route = list.at_css("#project-#{id} .work-entry")["href"]
-    unless scene&.at_css(%(.stage-venue[href="#{route}"])) && scene.at_css('.stage-resources a[href$=".pdf"]')
-      errors << "Missing project or paper for #{id} on #{tour_path}"
+    destination = pages.fetch(route)
+    reference = destination.at_css(".study-result")&.[]("id")
+    href = "#{route}##{reference}"
+    unless reference && scene&.at_css(%(.stage-venue[href="#{href}"])) && scene.at_css(%(.stage-source[href="#{href}"])) &&
+           scene.at_css('.stage-resources a[href$=".pdf"]') && destination.at_css(%(.result-back[href="#{tour_path}##{id}"])) &&
+           destination.at_css(%(.ex-views button[aria-pressed="true"][aria-controls="#{reference}"])) &&
+           destination.at_css('.study-result .result-citation[href*=".pdf#page="]')
+      errors << "Missing measured result, return link or paper for #{id} on #{tour_path}"
+    end
+    prompts = destination.css('.study-questions a[href^="#"]').map { |a| a["href"] }
+    unless prompts.uniq.length == 4 && prompts.all? { |link| destination.at_css(link) } &&
+           destination.at_css(%(.study-try[href="#{tour_path}##{id}"])) && destination.at_css(%(.result-route a[href="#{tour_path}#{target}"]))
+      errors << "Missing experiment links on #{route}"
     end
   end
   ["#{prefix}/", "#{prefix}/projects/"].each do |page|

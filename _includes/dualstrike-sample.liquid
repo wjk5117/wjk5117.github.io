@@ -1,9 +1,9 @@
 <figure class="keyboard-study">
   <div class="keyboard-sheet">
-    <div class="keyboard-strip" aria-hidden="true">
-      <span>Keyboard no.</span>
+    <div class="keyboard-strip" role="group" aria-label="Highlight one keyboard">
+      <button class="keyboard-all" type="button" data-board="all" aria-pressed="true" disabled>All six</button>
       {% for i in (1..6) %}
-        <div data-board="{{ i }}" class="in-study">
+        <button type="button" data-board="{{ i }}" aria-pressed="false" aria-label="Keyboard {{ i }}" class="in-study" disabled>
           <img
             src="{{ '/assets/research/dualstrike/keyboard.webp' | relative_url | bust_file_cache }}"
             alt=""
@@ -13,7 +13,7 @@
             fetchpriority="low"
           >
           <b>{{ i }}</b>
-        </div>
+        </button>
       {% endfor %}
     </div>
     <div class="keyboard-tests" role="group" aria-label="Keyboards included in each test">
@@ -21,14 +21,18 @@
         <button
           type="button"
           disabled
+          data-page="{{ test.page }}"
           data-group-ids="{{ test.models | join: ' ' }}"
+          {% if test.accuracy %}
+            data-accuracy="{{ test.accuracy | join: ' ' }}"
+          {% endif %}
           aria-pressed="{{ forloop.first }}"
           aria-controls="test-note-{{ forloop.index }}"
         >
           <span>{{ test.label }}</span>
           <span class="sr-only"> · {{ test.models | join: ', ' }}</span>
           {% for i in (1..6) %}
-            <i aria-hidden="true">
+            <i aria-hidden="true" data-col="{{ i }}">
               {%- if test.models contains i %}<b></b>{% else %}–{% endif -%}
             </i>
           {% endfor %}
@@ -38,14 +42,14 @@
     <div class="keyboard-notes" aria-live="polite" aria-atomic="true">
       {% for test in page.keyboard_tests %}
         <div id="test-note-{{ forloop.index }}">
-          <strong>{{ test.count }}</strong>
+          <div class="keyboard-summary">
+            <strong>{{ test.metric }}</strong><small>{{ test.count }}</small>
+          </div>
           <span>{{ test.finding }}</span>
         </div>
       {% endfor %}
     </div>
+    <div class="keyboard-scope" role="status" hidden></div>
   </div>
-  <figcaption>
-    Dots show which keyboards were tested.
-    <a href="{{ page.paper | relative_url }}#page=10">Keyboard numbers in Table III <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
-  </figcaption>
+  <figcaption><span class="action-cue">Select a test or keyboard.</span> <span>A dash means it was not tested.</span></figcaption>
 </figure>

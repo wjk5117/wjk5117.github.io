@@ -2,8 +2,8 @@
 og_image: /assets/social/maglens.jpg
 og_image_alt: MagLens, a rotating sensor array imaging steel through concrete
 layout: research-project
-more_label: Scanner components and calibration
-featured_section: hardware
+more_label: Original images from the paper
+featured_section: corrosion
 intro: A handheld scanner maps the shape and depth of steel through concrete.
 paper: /assets/pdf/MagLens_SenSys26.pdf
 demo: https://www.youtube.com/watch?v=kVdnaYOYC8w
@@ -30,6 +30,12 @@ sections:
   - [results, Performance]
   - [demo, Demo]
   - [publication, Publication]
+# Values quoted in §7.3.1, Fig. 15. Distance in cm, depth error in mm.
+depths:
+  - [1, 0.98, "2.4"]
+  - [3, 0.95, "2.6"]
+  - [5, 0.91, "3.0"]
+  - [11, 0.56, "8.2"]
 building_walls:
   - name: Wall A
     photo: /assets/research/maglens/wall-a.jpg
@@ -146,18 +152,9 @@ Each scan becomes a **256 × 256 × 3** map of the magnetic field along three ax
 
 The magnetic field weakens rapidly with distance. We scanned the same rebar at increasing distances, then repeated the test after briefly placing a permanent magnet against the surface to strengthen the signal.
 
-<div class="table-responsive depth-study" markdown="1">
+{% include maglens-depth.liquid %}
 
-| Sensor distance | Contour IoU | Depth error |
-| :-------------- | ----------: | ----------: |
-| 1 cm            |        0.98 |      2.4 mm |
-| 3 cm            |        0.95 |      2.6 mm |
-| 5 cm            |        0.91 |      3.0 mm |
-| 11 cm           |        0.56 |      8.2 mm |
-
-</div>
-
-These readings use the bar’s own magnetization. At 11 cm, **pre-magnetization raised IoU from 0.56 to 0.81**. Depth errors stayed below 5 mm across all tested distances with pre-magnetization. [Paper, §7.3.1]({{ page.paper | relative_url }}#page=9)
+At 9 cm, pre-magnetization also improved contour IoU, from **0.70 to 0.87**. With pre-magnetization, depth error stayed below 5 mm at all tested distances. [Paper, §7.3.1]({{ page.paper | relative_url }}#page=9)
 
 ### Shapes outside the training set
 

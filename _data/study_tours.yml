@@ -1,6 +1,7 @@
 # Coordinates on the 800 × 400 stills. Each callout connects a part to its numbered pin.
 maglens:
-  action: See real scans
+  action: Track corrosion
+  target: corrosion
   still: 0.30
   caption: One rotation scans a circle 32 cm across.
   points:
@@ -27,8 +28,8 @@ dualstrike:
   anchor: results
   source: Hall switch · Illustration
 polaris:
-  action: Compare headings
-  target: headings
+  action: Replay sensors
+  target: recording
   still: 0.10
   caption: The robot reads a magnetic tag to estimate its position and heading.
   points:
@@ -41,7 +42,8 @@ polaris:
   anchor: method
   source: Magnet orientation · Fig. 6c
 metro:
-  action: Compare sensors
+  action: Test clearance
+  target: results
   still: 1.15
   caption: The dashboard shows a warning after the car passes the third magnet.
   points:

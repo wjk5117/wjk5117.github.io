@@ -107,6 +107,24 @@
     render();
   }
 
+  // Use the four paired readings stated in §7.3.1. Selecting one changes the
+  // geometry only, so there are no interpolated scores between trials.
+  const depths = document.querySelector(".depth-study");
+  if (depths) {
+    const rows = depths.querySelectorAll(".depth-choices button");
+    const select = (row) => {
+      const distance = Number(row.dataset.distance);
+      const y = 46 + distance * 15;
+      depths.querySelector(".depth-steel").setAttribute("transform", "translate(0 " + y + ")");
+      depths.querySelector(".depth-line").setAttribute("d", "M297 46V" + y);
+      depths.querySelector(".depth-label").textContent = distance + " cm";
+      for (const button of rows) button.setAttribute("aria-pressed", String(button === row));
+    };
+    for (const button of rows) {
+      button.disabled = false;
+      button.addEventListener("click", () => select(button));
+    }
+  }
   const plot = document.querySelector(".trace-plot");
   if (plot) {
     const scope = plot.closest(".trace-scope");
@@ -134,6 +152,28 @@
         dot: line.querySelector(".trace-dot"),
       };
     });
+    const raster = scope.querySelector(".trace-raster");
+    const sensorLabels = raster.querySelectorAll(".raster-axis span");
+    const names = controls.map((button) => button.getAttribute("aria-label"));
+    // Offsets vary between sensors. Compare each Z channel with its own
+    // first reading, in µT, on one fixed diverging scale across all nine.
+    function showRaster() {
+      const ctx = raster.querySelector("canvas").getContext("2d");
+      if (!ctx) return;
+      const neutral = [33, 52, 89];
+      for (const [row, axes] of data.entries()) {
+        const z = axes[2];
+        for (const [i, value] of z.entries()) {
+          const delta = value - z[0];
+          const end = delta < 0 ? [255, 183, 105] : [105, 251, 229];
+          const level = Math.min(1, Math.abs(delta) / 70);
+          const rgb = neutral.map((v, channel) => Math.round(v + (end[channel] - v) * level));
+          ctx.fillStyle = "rgb(" + rgb.join(",") + ")";
+          ctx.fillRect(i, row, 1, 1);
+        }
+      }
+      raster.hidden = scope.querySelector(".raster-key").hidden = false;
+    }
     const last = channels[0].readings.length - 1;
     const rate = 100;
     const picked = [4, 6, 8];
@@ -143,6 +183,16 @@
       const seconds = (index / rate).toFixed(2);
       time.textContent = seconds + " s";
       plot.style.setProperty("--probe", (index / last) * 100 + "%");
+      if (data) {
+        data.forEach((axes, i) => {
+          const value = axes[2][index];
+          const delta = value - axes[2][0];
+          const label = names[i + 1] + " · Z " + value.toFixed(2) + " µT · ΔZ " + delta.toFixed(2) + " µT";
+          const button = controls[i + 1];
+          button.title = label;
+          button.setAttribute("aria-label", label);
+        });
+      }
       const values = [];
       for (const line of channels) {
         const field = line.readings[index];
@@ -167,7 +217,9 @@
       header.textContent = number ? (zh ? "传感器 " : "Sensor ") + number + " · µT" : title;
       controls.forEach((button, i) => {
         button.setAttribute("aria-pressed", String(i === number));
-        button.classList.toggle("trace-light", number ? number === i : picked.includes(i));
+        const active = number ? number === i : picked.includes(i);
+        button.classList.toggle("trace-light", active);
+        if (i) sensorLabels[i - 1].classList.toggle("trace-light", active);
       });
       channels.forEach((ch, i) => {
         ch.name.textContent = number ? ["X", "Y", "Z"][i] + (zh ? " 轴" : " axis") : ch.original;
@@ -224,6 +276,7 @@
           }
         }
         data = traces;
+        showRaster();
         controls.forEach((button, i) => button.addEventListener("click", () => select(i)));
         select(0);
         array.hidden = false;
@@ -269,6 +322,17 @@
       controls[1].setAttribute("aria-disabled", String(probe.value === probe.max));
       values[0].textContent = selected.dataset.line + "%";
       values[1].textContent = selected.dataset.transverse + "%";
+      const high = height === 35;
+      for (const item of clearance.querySelectorAll("[data-height-band]")) {
+        item.classList.toggle("in-range", item.dataset.heightBand === (high ? "high" : "low"));
+      }
+      clearance.querySelector(".tag-boundary").textContent = high
+        ? zh
+          ? "升到 35 厘米后，10 次经过标记，只有 5 次解码成功。"
+          : "At 35 cm the reader decoded the full tag on only five of ten passes."
+        : zh
+          ? "当前高度 " + height + " 厘米。超过 97% 是四组高度合在一起的准确率。"
+          : height + " cm is one of the four heights included in the overall result.";
       probe.setAttribute("aria-valuetext", selected.textContent.trim().replace(/\s+/g, " "));
     }
     controls.forEach((button, i) => {

@@ -1,0 +1,85 @@
+{% comment %}Only distances with both error measures quoted in §7.3.1. The elevation is a schematic, not an inferred contour.{% endcomment %}
+<figure class="evidence depth-study">
+  <div class="depth-lab">
+    <div class="depth-elevation" aria-hidden="true">
+      <svg viewBox="0 0 328 254" fill="none">
+        <defs>
+          <radialGradient id="depth-field">
+            <stop stop-color="#21645e"/><stop offset="1" stop-color="#0a2a30"/>
+          </radialGradient>
+          <linearGradient id="depth-brass" x1="0" x2="0" y1="0" y2="1">
+            <stop stop-color="#ffeda8"/><stop offset=".25" stop-color="#efa25d"/>
+            <stop offset=".62" stop-color="#b15e2d"/><stop offset="1" stop-color="#704326"/>
+          </linearGradient>
+          <pattern id="depth-grid" x="20" y="46" width="30" height="30" patternUnits="userSpaceOnUse">
+            <path d="M0 30V0H30" stroke="#7cdddb" opacity=".22"/>
+            <circle r="1.6" fill="#8fe6dc" opacity=".45"/>
+          </pattern>
+          <pattern id="depth-ribs" width="15" height="16" patternUnits="userSpaceOnUse">
+            <path d="M11 0L5 16" stroke="#64371a" stroke-width="4.2"/>
+            <path d="M9 0L3 16" stroke="url(#depth-brass)" stroke-width="3.6"/>
+          </pattern>
+        </defs>
+        <rect width="328" height="254" fill="url(#depth-field)"/>
+        <rect width="328" height="254" fill="url(#depth-grid)"/>
+        <path d="M40 46V226" stroke="#b3d9d4" stroke-opacity=".52"/>
+        {% for tick in (0..12) %}
+          {% assign y = tick | times: 15 | plus: 46 %}
+          <path d="M34 {{ y }}h11" stroke="#ceede9" stroke-opacity=".72"/>
+          {% assign mod = tick | modulo: 2 %}
+          {% if mod == 0 %}<text x="26" y="{{ y | plus: 5 }}" text-anchor="end" fill="#c0dfde" font-size="14">{{ tick }}</text>{% endif %}
+        {% endfor %}
+        <text x="12" y="24" font-size="14" fill="#c0dfde">cm</text>
+        <g transform="translate(60 16)">
+          <rect x="0" y="2" width="216" height="24" rx="5" fill="#143e41" stroke="#769e99"/>
+          <rect width="216" height="21" rx="4" fill="#277669" stroke="#9ee3cb"/>
+          <path d="M6 10H210M6 6H210M6 14H210" stroke="#9fbb8e" opacity=".6"/>
+          {% for i in (0..8) %}
+            <g transform="translate({{ i | times: 24 | plus: 12 }} 0)">
+              <path d="M-6 3H6M-6 17H6" stroke="#fdd48e" stroke-width="2.5" stroke-dasharray="2"/>
+              <rect x="-7" y="4" width="14" height="12" rx="2" fill="#0d2025" stroke="#97b8b4"/>
+              <circle cx="-3" cy="8" r="1.3" fill="#dcfff8"/>
+              <path d="M-7 25h14" stroke="#97ffed" stroke-width="2.5"/>
+            </g>
+          {% endfor %}
+        </g>
+        <path d="M46 46H310" stroke="#bffdf2" stroke-dasharray="3 4" opacity=".7"/>
+        <g stroke="#bffdf2" stroke-width="1.5">
+          <path class="depth-line" d="M297 46V211" stroke-dasharray="3 3"/>
+          <path d="M293 50L297 46L301 50"/>
+        </g>
+        <g class="depth-steel" transform="translate(0 211)">
+          <path d="M35 0H306" stroke="#ffd48c" stroke-dasharray="4 3"/>
+          <path d="M293 -4L297 0L301 -4" stroke="#bffdf2" stroke-width="1.5"/>
+          <g transform="translate(60 -8)">
+            <rect y="2" width="216" height="18" rx="8" fill="#041619" opacity=".4"/>
+            <rect width="216" height="16" rx="7" fill="url(#depth-brass)"/>
+            <rect width="216" height="16" rx="7" fill="url(#depth-ribs)"/>
+            <path d="M5 6H210" stroke="#ffd69c" stroke-width="1.5"/>
+            <ellipse cx="213" cy="8" rx="4" ry="7.5" fill="#af6232" stroke="#ffc786"/>
+          </g>
+          <text class="depth-label" x="168" y="31" text-anchor="middle" fill="#ffda99" font-weight="600" font-size="20">11 cm</text>
+        </g>
+      </svg>
+    </div>
+    <div class="depth-choices" role="group" aria-label="Choose a measured sensor distance">
+      <div><span>Distance</span><span>Contour IoU</span><span>Depth error</span></div>
+      {% for reading in page.depths %}
+        <button type="button" disabled data-distance="{{ reading[0] }}" aria-pressed="{{ forloop.last }}">
+          <b>{{ reading[0] }} cm</b>
+          <span style="--w:{{ reading[1] | times: 100 | round }}%"><span class="sr-only">Contour IoU</span>{{ reading[1] }}</span>
+          <span style="--w:{{ reading[2] | times: 10 | round }}%"><span class="sr-only">Depth error</span>{{ reading[2] }} mm</span>
+        </button>
+      {% endfor %}
+    </div>
+    <div class="depth-reference">
+      <span>After pre-magnetization at 11 cm</span>
+      <strong>0.56 → 0.81 <small>IoU</small></strong>
+      <strong>8.2 → &lt;5 <small>mm</small></strong>
+    </div>
+  </div>
+  <figcaption>
+    <span>Choose a distance. The rows show untreated steel. Higher IoU means a closer match to the true outline.</span>
+    <a href="{{ page.paper | relative_url }}#page=8">Fig. 15 <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+  </figcaption>
+</figure>

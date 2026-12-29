@@ -2,7 +2,7 @@
 {% assign still = '/assets/research/tour/' | append: page.cover_scene | append: '.webp' %}
 <figure class="tour" data-still="{{ tour.still }}" aria-label="Explore the animation">
   <div class="tour-screen">
-    <img src="{{ still | relative_url | bust_file_cache }}" width="800" height="400" alt="{{ page.demo_alt | escape }}" fetchpriority="high">
+    <img src="{{ still | relative_url | bust_file_cache }}" width="800" height="400" alt="{{ page.demo_alt | escape }}" loading="lazy">
     <video
       class="scene-clip"
       muted

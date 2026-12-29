@@ -64,7 +64,7 @@ og_image_alt: Magnetic field lines streaming between the poles of a bar magnet i
     {% assign poster = media | append: id | append: '-still.webp' %}
     <section id="{{ id }}" class="observatory-scene" tabindex="-1" aria-labelledby="{{ id }}-heading">
       <div class="stage-intro">
-        <a class="stage-venue" href="{{ project.url | relative_url }}" title="Open project">
+        <a class="stage-venue" href="{{ project.url | relative_url }}#{{ scene.reference }}" title="Open project">
           {{ project.short_title }} · {{ project.venue }}
           <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
         </a>
@@ -121,6 +121,19 @@ og_image_alt: Magnetic field lines streaming between the poles of a bar magnet i
           {% endcase %}
         </div>
         <figcaption>
+          {% assign following = projects[forloop.index] %}
+          <div class="stage-path">
+            <a class="stage-source" href="{{ project.url | relative_url }}#{{ scene.reference }}">
+              <span>{{ scene.follow }}</span><i class="ti ti-arrow-right" aria-hidden="true"></i>
+            </a>
+            {% if following %}
+              <a class="stage-next" href="#{{ following.cover_scene }}">
+                <small>Next</small> <span>{{ following.short_title }}</span> <i class="ti ti-arrow-right" aria-hidden="true"></i>
+              </a>
+            {% else %}
+              <a class="stage-next" href="#field"><span>Back to the magnet</span> <i class="ti ti-arrow-up" aria-hidden="true"></i></a>
+            {% endif %}
+          </div>
           <span class="stage-hint" hidden>{{ scene.hint }}</span>
           <span class="stage-loading">Static view. Enable JavaScript to try the interactive figures.</span>
           <button type="button" class="stage-retry" hidden>Try loading again</button>
@@ -135,7 +148,6 @@ og_image_alt: Magnetic field lines streaming between the poles of a bar magnet i
           <div class="stage-finding">
             {% if id == 'polaris' %}<strong class="stage-error">{{ site.data.polaris_headings.first.degrees }}°</strong>{% endif %}
             <span>{{ scene.result }}</span>
-            <a class="stage-source{% if id == 'maglens' %} stage-result{% endif %}" href="{{ project.url | relative_url }}#{{ scene.reference }}">{{ scene.source }} <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
           </div>
           <div class="stage-resources">
             <a href="{{ project.paper | relative_url }}" target="_blank" rel="noopener">Paper (PDF)</a>
@@ -149,14 +161,6 @@ og_image_alt: Magnetic field lines streaming between the poles of a bar magnet i
             {% if project.code %}<a href="{{ project.code }}" target="_blank" rel="noopener">Code</a>{% endif %}
           </div>
         </details>
-        {% assign following = projects[forloop.index] %}
-        {% if following %}
-          <a class="stage-next" href="#{{ following.cover_scene }}">
-            <small>Next</small> <span>{{ site.data.observatory[following.cover_scene].action }}</span> <i class="ti ti-arrow-right" aria-hidden="true"></i>
-          </a>
-        {% else %}
-          <a class="stage-next" href="#field"><span>Back to the magnet</span> <i class="ti ti-arrow-up" aria-hidden="true"></i></a>
-        {% endif %}
       </div>
     </section>
   {% endfor %}
@@ -167,15 +171,11 @@ og_image_alt: Magnetic field lines streaming between the poles of a bar magnet i
 </div>
 {% assign maglens = site.projects | where: 'cover_scene', 'maglens' | first %}
 <dialog class="observatory-compare" aria-labelledby="comparison-name">
-  <div><span id="comparison-name">MagLens · Fig. 26c–d</span><button type="button" aria-label="Close comparison">×</button></div>
+  <div><span id="comparison-name">MagLens · Fig. 26</span><button type="button" aria-label="Close comparison">×</button></div>
   <div class="lab-pair">
     <figure>
-      <img src="{{ maglens.comparison.photo | relative_url }}" width="1140" height="952" loading="lazy" alt="{{ maglens.comparison.photo_alt }}">
-      <figcaption>Scanning the test wall</figcaption>
-    </figure>
-    <figure>
-      <img src="{{ maglens.comparison.result | relative_url }}" width="820" height="804" loading="lazy" alt="{{ maglens.comparison.result_alt }}">
-      <figcaption>Magnetic image from nine scans</figcaption>
+      <img src="{{ '/assets/research/maglens/wall-hd.jpg' | relative_url }}" loading="lazy" alt="Test wall, nine overlapping scan positions, scanner and reconstructed steel bars">
+      <figcaption>Scan layout and wall reconstruction</figcaption>
     </figure>
   </div>
   <div class="lab-source"><span>Wang et al. · SenSys 2026 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span><a href="{{ maglens.url | relative_url }}#wall">Wall experiment <i class="ti ti-arrow-right" aria-hidden="true"></i></a></div>

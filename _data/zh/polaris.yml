@@ -102,7 +102,7 @@
 "Replay a pass": "播放行驶过程"
 "Robot position on the path": "小车在路径上的位置"
 "Approach angle and mean errors": "来向和平均误差"
-"Magnet error": "定位误差"
+"Magnet error": "磁体定位误差"
 "Heading error": "航向误差"
 "Each row shows the mean errors for one approach angle. The path is illustrative.": "每一行给出小车从该角度驶过时的平均误差。图中轨迹为示意。"
 "Approach": "驶入角度"

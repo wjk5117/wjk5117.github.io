@@ -81,7 +81,13 @@
     <div class="bearing-results" role="group" aria-label="Approach angle and mean errors">
       <div class="bearing-labels"><span>Approach</span><span>Magnet error</span><span>Heading error</span></div>
       {% for pass in passes %}
-        <button disabled type="button" data-angle="{{ pass.angle }}" aria-pressed="{% if pass.angle == 45 %}true{% else %}false{% endif %}">
+        <button
+          disabled
+          type="button"
+          data-angle="{{ pass.angle }}"
+          data-mean="{{ pass.degrees }}"
+          aria-pressed="{% if pass.angle == 45 %}true{% else %}false{% endif %}"
+        >
           <b>{{ pass.angle }}°</b>
           <span style="--error:{{ pass.mm | times: 100.0 | divided_by: 3 | round: 2 }}%"
             ><span class="sr-only">Magnet error</span>{{ pass.mm }} mm</span
@@ -93,5 +99,8 @@
       {% endfor %}
     </div>
   </div>
-  <figcaption>Each row shows the mean errors for one approach angle. The path is illustrative.</figcaption>
+  <figcaption>
+    <span class="action-cue">Select a row to replay an approach.</span>
+    <span>Each mean covers ten passes at that angle. The path is illustrative.</span>
+  </figcaption>
 </figure>

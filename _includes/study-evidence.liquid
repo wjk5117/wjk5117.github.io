@@ -1,0 +1,47 @@
+{% comment %}The published experiment has a single home, including for links shared before the tour existed.{% endcomment %}
+<section class="study-result" id="{{ trial.reference }}" aria-labelledby="result-title">
+  <div class="result-topline">
+    <h2 id="result-title">{{ trial.study }}</h2>
+    <div class="lab-actions">
+      <a class="result-citation" href="{{ page.paper | relative_url }}#page={{ trial.page }}" target="_blank" rel="noopener">
+        {{ trial.figure }}
+        <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+      </a>
+      <button
+        class="{% if trial.reference == 'interactive' %}lab-share{% else %}result-share{% endif %}"
+        type="button"
+        hidden
+        title="Copy link with current settings"
+        aria-label="Copy link with current settings"
+      >
+        <i class="ti ti-link" aria-hidden="true"></i>
+      </button>
+      <span class="share-feedback" role="status"></span>
+    </div>
+  </div>
+  {% case page.cover_scene %}
+    {% when 'maglens' %}
+      <figure class="study-compare wall-measured">
+        <div class="study-split">
+          <img class="scan-result" src="{{ compare.result | relative_url }}" width="820" height="804" alt="{{ compare.result_alt | escape }}">
+          <img class="scan-photo" src="{{ compare.photo | relative_url }}" width="1140" height="952" alt="{{ compare.photo_alt | escape }}">
+          {% include lab-sweep.liquid %}
+          <span class="study-handle" aria-hidden="true"><i class="ti ti-arrows-horizontal"></i></span>
+          <input type="range" min="0" max="100" value="52" aria-label="Compare scanning photo and reconstruction" aria-describedby="split-hint">
+        </div>
+        <div class="study-controls">
+          <button type="button" data-value="100">Photo</button>
+          <button class="wall-reset" type="button" data-value="52" id="split-hint">Side by side</button>
+          <button type="button" data-value="0">Reconstruction</button>
+        </div>
+        <figcaption class="sr-only">{{ compare.caption }}</figcaption>
+      </figure>
+      {% include lab-readout.liquid %}
+    {% when 'dualstrike' %}
+      {% include dualstrike-sample.liquid %}
+    {% when 'polaris' %}
+      {% include polaris-headings.liquid %}
+    {% when 'metro' %}
+      {% include research-snow.liquid %}
+  {% endcase %}
+</section>

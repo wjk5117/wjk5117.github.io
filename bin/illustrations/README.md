@@ -76,6 +76,8 @@ Omit the final argument to render all entries. The first command captures the se
 
 The tour in `_pages/observatory.md` follows the project gallery’s `importance` order. Each `cover_scene` selects one activity from `_data/observatory.yml`. The corresponding translations are in `_data/zh/observatory.yml`. Project cards link to the same activities. Keep the findings and their source figures expandable, with full papers, videos and code drawn from the project records. The existing `/projects/experiments/` links point to the interactive figure index. The header animation traces a two-pole magnetic field in `assets/js/observatory-field.js`. It illustrates the direction of the field without a calibrated field scale.
 
+The `reference` on each scene points to the published experiment in `_includes/study-evidence.liquid`. Preserve this anchor when moving a figure. Entering from the tour restores the corresponding trial and adds a return link. Language changes keep this context. The copy button only shares the figure settings. Check both paths in `bin/check_interactions.cjs` after changing the controls or URL fields. Captions for the measured figures are in `_data/zh/evidence.yml`.
+
 The static terrain and transparent devices use matching orthographic cameras. Keep the azimuth, elevation, scene width, device size and reader offset in `assets/js/observatory-painter.js` consistent with `observatory.py`. A position is evaluated in the ground plane before it is projected onto the screen. The page, posters and silent video all use the same painter.
 
 - METRO uses the three ordered pole sequences in the project record (paper §8.3, Table 3). Amber marks show magnets hidden under snow. The clip is an illustration.

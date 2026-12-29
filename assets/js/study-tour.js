@@ -216,6 +216,20 @@
     const update = () => {
       const trial = document.querySelector(".snow-trial:not([hidden])");
       const counts = [10, Number(trial.dataset.camera) / 10];
+      const arrow = document.querySelector('.arrow-controls [aria-pressed="true"] span').textContent.trim();
+      const missed = 10 - counts[1];
+      const finding = zh
+        ? missed === 10
+          ? "摄像头 10 次均未识别"
+          : missed
+            ? "摄像头漏识 " + missed + " 次"
+            : "两种方法 10 次均识别正确"
+        : missed === 10
+          ? "camera missed every pass"
+          : missed
+            ? "camera missed " + missed + " of 10"
+            : "both readers scored 10/10";
+      document.getElementById("result-title").textContent = arrow + (zh ? "箭头 · " : " · ") + finding;
       rows.forEach((row, i) => {
         row.querySelector("strong").textContent = counts[i] + "/10";
         row.querySelectorAll("i").forEach((dot, j) => dot.classList.toggle("pass-correct", j < counts[i]));
@@ -273,6 +287,12 @@
       cursor.value = 0;
       cursor.setAttribute("aria-valuetext", zh ? "现场对比" : "Photo comparison");
       overlay.hidden = true;
+      plan
+        .closest(".study-result")
+        .querySelectorAll("[data-value]")
+        .forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.value === slider.value));
+        });
       number.textContent = original;
       hint.textContent = initialHint;
       slices.forEach((slice) => slice.classList.remove("scan-done", "scan-current"));
@@ -286,8 +306,12 @@
         return;
       }
       index = position;
+      plan
+        .closest(".study-result")
+        .querySelectorAll("[data-value]")
+        .forEach((button) => button.setAttribute("aria-pressed", "false"));
       overlay.hidden = false;
-      hint.textContent = zh ? "拖动回到对比视图" : "Drag to compare again";
+      hint.textContent = zh ? "返回对比" : "Compare";
       const frame = frames[index];
       probe.setAttribute("transform", "translate(" + frame.getAttribute("cx") + " " + frame.getAttribute("cy") + ")");
       cursor.value = index + 1;
@@ -333,6 +357,9 @@
       if (document.hidden) pause();
     });
     document.addEventListener("plate-change", pause);
+    plan.closest(".experiment").addEventListener("study-view", () => {
+      if (plan.closest(".study-result").hidden) pause();
+    });
     slider.addEventListener("input", stop);
     cursor.hidden = replay.hidden = false;
     stop();

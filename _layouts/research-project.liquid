@@ -4,6 +4,7 @@ layout: default
 {% assign projects = site.projects | sort: 'importance' %}
 {% assign tour = site.data.study_tours[page.cover_scene] %}
 {% assign compare = page.comparison %}
+{% assign trial = site.data.observatory[page.cover_scene] %}
 <article class="research-study" id="study-top" data-project="{{ page.cover_scene }}">
   <nav class="study-switcher" aria-label="Research projects">
     <a class="project-back" href="{{ '/projects/' | relative_url }}"><i class="ti ti-arrow-left" aria-hidden="true"></i> All projects</a>
@@ -78,53 +79,47 @@ layout: default
       {% endfor %}
     </section>
   {% endif %}
-  <section class="study-lab" id="interactive" aria-labelledby="lab-title">
-    <div class="lab-guide">
-      <div class="lab-byline">
-        <span class="lab-credit">{{ tour.source }}</span>
-        <div class="lab-actions">
-          <button class="lab-share" type="button" hidden title="Copy link with current settings" aria-label="Copy link with current settings">
-            <i class="ti ti-link" aria-hidden="true"></i>
-          </button>
-          <span class="share-feedback" role="status"></span>
-        </div>
-      </div>
-      <h2 id="lab-title">{{ tour.lab }}</h2>
-      <p>{{ tour.note }}</p>
-      {% include lab-readout.liquid %}
-      <a href="#{{ tour.anchor }}">
-        {{- tour.link }}
-        <i class="ti ti-arrow-down" aria-hidden="true"></i
+  <nav class="study-questions" aria-label="Explore the results">
+    {% for prompt in trial.questions %}
+      <a href="#{{ prompt[0] }}"
+        ><span>{{ prompt[1] }}</span><i class="ti ti-arrow-down-right" aria-hidden="true"></i
       ></a>
-      {% if page.cover_scene == 'maglens' %}
-        <a class="lab-deeper" href="#corrosion">Track corrosion <i class="ti ti-arrow-down" aria-hidden="true"></i></a>
-      {% elsif page.cover_scene == 'polaris' %}
-        <a class="lab-deeper" href="#headings">Change direction <i class="ti ti-arrow-down" aria-hidden="true"></i></a>
-      {% elsif page.cover_scene == 'metro' %}
-        <a class="lab-deeper" href="#decoder">Try a magnetic tag <i class="ti ti-arrow-down" aria-hidden="true"></i></a>
-      {% endif %}
-    </div>
-    {% if page.comparison %}
-      <figure class="study-compare">
-        <div class="study-split">
-          <img class="scan-result" loading="lazy" src="{{ compare.result | relative_url }}" alt="{{ compare.result_alt | escape }}">
-          <img class="scan-photo" src="{{ compare.photo | relative_url }}" alt="{{ compare.photo_alt | escape }}" loading="lazy">
-          {% include lab-sweep.liquid %}
-          <span class="study-handle" aria-hidden="true"><i class="ti ti-arrows-horizontal"></i></span>
-          <input type="range" min="0" max="100" value="52" aria-label="Compare scanning photo and reconstruction" aria-describedby="split-hint">
+    {% endfor %}
+    <a class="study-try" href="{{ '/projects/observatory/' | relative_url }}#{{ page.cover_scene }}">
+      <span>Try the Observatory</span><i class="ti ti-arrow-right" aria-hidden="true"></i>
+    </a>
+    {% comment %}On phones a tour link lands below the project header and its featured experiment.{% endcomment %}
+    <a class="study-feature" href="#{{ tour.target }}">
+      <span>{{ tour.action }}</span><i class="ti ti-arrow-down-right" aria-hidden="true"></i>
+    </a>
+  </nav>
+  {% if trial.reference != 'interactive' %}
+    <section class="study-lab" id="interactive" aria-labelledby="lab-title">
+      <div class="lab-guide">
+        <div class="lab-byline">
+          <span class="lab-credit">{{ tour.source }}</span>
+          <div class="lab-actions">
+            <button class="lab-share" type="button" hidden title="Copy link with current settings" aria-label="Copy link with current settings">
+              <i class="ti ti-link" aria-hidden="true"></i>
+            </button>
+            <span class="share-feedback" role="status"></span>
+          </div>
         </div>
-        <div class="study-controls">
-          <button type="button" data-value="100">Photo</button>
-          <span id="split-hint">Drag to compare</span>
-          <button type="button" data-value="0">Reconstruction</button>
-        </div>
-        <figcaption class="sr-only">{{ compare.caption }}</figcaption>
-      </figure>
-    {% elsif page.interactive %}
+        <h2 id="lab-title">{{ tour.lab }}</h2>
+        <p>{{ tour.note }}</p>
+        {% include lab-readout.liquid %}
+        <a href="#{{ tour.anchor }}">
+          {{- tour.link }}
+          <i class="ti ti-arrow-{% if tour.anchor == trial.reference %}up{% else %}down{% endif %}" aria-hidden="true"></i
+        ></a>
+        {% if page.cover_scene == 'polaris' %}
+          <a class="lab-deeper" href="#headings">Change direction <i class="ti ti-arrow-up" aria-hidden="true"></i></a>
+        {% endif %}
+      </div>
       <!-- prettier-ignore -->
       {% include {{ page.interactive }} %}
-    {% endif %}
-  </section>
+    </section>
+  {% endif %}
   <div class="study-body" data-featured="{{ page.featured_section }}">
     {% if page.more_label -%}
       <span class="chapter-more" hidden>{{ page.more_label }}</span>
@@ -224,5 +219,6 @@ layout: default
   <script src="{{ '/assets/js/drive-study.js' | relative_url | bust_file_cache }}" defer></script>
 {% endif %}
 <script src="{{ '/assets/js/field-' | append: page.cover_scene | append: '.js' | relative_url | bust_file_cache }}" defer></script>
+<script src="{{ '/assets/js/study-evidence.js' | relative_url | bust_file_cache }}" defer></script>
 <script src="{{ '/assets/js/experiment.js' | relative_url | bust_file_cache }}" defer></script>
 <script src="{{ '/assets/js/study-links.js' | relative_url | bust_file_cache }}" defer></script>

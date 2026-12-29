@@ -1,4 +1,4 @@
-/* The annotated video is the fallback until the interactive scene is drawn. */
+/* The optional model and annotated video share the measurements panel. */
 .experiment {
   min-width: 0;
   --signal: #82f2d9;
@@ -7,7 +7,6 @@
 [data-project="dualstrike"] .experiment {
   --signal: #ffbf85;
   --console: #0c1527;
-  scroll-margin-top: 90px;
 }
 [data-project="polaris"] .experiment {
   --signal: #9aeeff;
@@ -434,34 +433,6 @@ body:has(.ex-wide[open]) {
   }
 }
 
-/* Reserve the final footprint for the model and controls while scripts load.
-   Place the accessible, functional video fallback in the very same grid cell. */
-.experiment {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-}
-.experiment > .ex-head {
-  grid-row: 1;
-}
-.experiment > .ex-mount,
-.experiment > #ex-tour {
-  grid-area: 2/1;
-}
-.experiment > #ex-tour {
-  align-self: center;
-}
-@media (scripting: enabled) {
-  .experiment:has(.ex-views[hidden]) .ex-views[hidden] {
-    display: flex !important;
-    visibility: hidden;
-  }
-  .experiment:has(.ex-views[hidden]) .ex-mount #ex-model[hidden] {
-    display: block !important;
-    visibility: hidden;
-    pointer-events: none;
-  }
-}
 @media (max-width: 899px) {
   .ex-mount #ex-caption {
     min-height: calc(2.76em + 23px);

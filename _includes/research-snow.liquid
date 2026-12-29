@@ -19,12 +19,12 @@
           data-arrow="{{ row }}"
           data-weather="{{ trial.photo }}"
           data-camera="{{ accuracy }}"
-          {% unless row == 2 and trial.photo == 'light' %}
+          {% unless row == 2 and trial.photo == 'heavy' %}
             hidden
           {% endunless %}
         >
           {% if row == 2 %}
-            <img src="{{ '/assets/research/metro/' | append: trial.photo | append: '.jpg' | relative_url }}" alt="{{ trial.alt }}" loading="lazy">
+            <img src="{{ '/assets/research/metro/' | append: trial.photo | append: '.jpg' | relative_url }}" alt="{{ trial.alt }}" loading="eager">
           {% else %}
             <img
               src="{{ '/assets/research/metro/trial-' | relative_url }}{{ panel }}.jpg"
@@ -32,23 +32,17 @@
               loading="lazy"
             >
           {% endif %}
-          <div class="snow-score">
-            <div>Arrow accuracy</div>
-            <div>METRO <strong>100%</strong></div>
-            <div>
-              Camera <strong>{{ accuracy }}%</strong>
-            </div>
-          </div>
         </div>
       {% endfor %}
     {% endfor %}
+    {% include lab-readout.liquid %}
   </div>
   <div role="group" class="snow-controls" aria-label="Simulated snow cover">
     {% for trial in page.snow_trials %}
       <button
         type="button"
         data-weather="{{ trial.photo }}"
-        aria-pressed="{% if trial.photo == 'light' %}true{% else %}false{% endif %}"
+        aria-pressed="{% if trial.photo == 'heavy' %}true{% else %}false{% endif %}"
         aria-controls="snow-comparison"
       >
         {{ trial.label }}

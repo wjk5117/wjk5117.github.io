@@ -10,7 +10,13 @@ const origin = "http://preview.localhost";
 // One nondefault configuration per exhibit. Verify actual round trips through
 // the controls, including the asynchronously loaded single-sensor recording.
 const figures = {
-  maglens: { corrosion: "point=bottom&hours=36", interactive: "photo=32&scan=5", hardware: "progress=46", overview: "shape=cross" },
+  maglens: {
+    results: "distance=3",
+    corrosion: "point=bottom&hours=36",
+    interactive: "photo=32&scan=5",
+    hardware: "progress=46",
+    overview: "shape=cross",
+  },
   dualstrike: { injection: "event=typing&frame=780", results: "test=shielding", interactive: "travel=70", defense: "lift=68" },
   polaris: { headings: "heading=135&progress=44", interactive: "angle=315", recording: "sensor=6&sample=213" },
   metro: { decoder: "tag=SNN&progress=96", interactive: "arrow=left&snow=heavy", results: "height=35" },
@@ -94,10 +100,37 @@ async function checkObservatory(page, base, phone) {
       assert.equal(await find("#metro .stage-signal").textContent(), expected.slice(0, n).padEnd(3, "·"));
     }
   }
-  assert.equal(
-    await find("#metro .stage-source").evaluate((link) => link.href),
-    base + "projects/metro_project/?arrow=either&snow=heavy#interactive"
-  );
+  const currentTrial = async (id, anchor, settings = {}) => {
+    const source = find("#" + id + " .stage-source");
+    const dest = new URL(await source.evaluate((el) => el.href));
+    assert.equal(dest.origin + dest.pathname, base + "projects/" + id + "_project/");
+    assert.equal(dest.hash, anchor);
+    assert.equal(await find("#" + id + " .stage-venue").evaluate((el) => el.href), dest.href);
+    assert.match(dest.searchParams.get("tour"), new RegExp("^" + id + "(\\.\\d+){4}\\.(show|hide)$"));
+    for (const [key, value] of Object.entries(settings)) assert.equal(dest.searchParams.get(key), value);
+  };
+  const checkReturn = async () => {
+    await find(".result-route").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const button = await find(".result-back").boundingBox();
+    const header = await find("#navbar").boundingBox();
+    assert.ok(
+      button.y >= header.y + header.height && button.y + button.height <= page.viewportSize().height,
+      "Tour return link is obscured on " + page.url()
+    );
+    assert.equal(await find(".study-try").isVisible(), false);
+    assert.equal(await find(".study-feature").isVisible(), phone);
+  };
+  await currentTrial("metro", "#interactive", { arrow: "either", snow: "heavy" });
+  await click("#metro .stage-source");
+  await page.waitForURL((u) => u.pathname.endsWith("/projects/metro_project/") && u.hash === "#interactive");
+  await checkReturn();
+  assert.deepEqual(await find(".lab-passes strong").allTextContents(), ["10/10", "0/10"]);
+  assert.equal(await find(".arrow-controls [aria-pressed=true]").getAttribute("data-arrow"), "2");
+  await click(".result-back");
+  await find("#metro .stage-view").waitFor();
+  assert.equal(await find("#metro input").inputValue(), "750");
+  assert.equal(await find("#metro .stage-signal").textContent(), "SNS");
   await film("metro", "METRO");
   await enter("polaris");
   await find("#polaris select").selectOption("45");
@@ -109,9 +142,12 @@ async function checkObservatory(page, base, phone) {
   assert.equal(await find(".stage-error").innerText(), "1.25°");
   assert.equal(await find("#polaris .stage-signal .read").count(), 5);
   assert.match(await find("#polaris output").innerText(), /45°/);
-  assert.match(await find("#polaris .stage-source").getAttribute("href"), /heading=45#headings$/);
+  await currentTrial("polaris", "#headings", { heading: "45" });
   await click("#polaris .stage-source");
-  await page.waitForURL(base + "projects/polaris_project/?heading=45#headings");
+  await page.waitForURL((u) => u.pathname.endsWith("/projects/polaris_project/") && u.hash === "#headings");
+  await checkReturn();
+  assert.equal(await find(".ex-views [aria-pressed=true]").getAttribute("aria-controls"), "headings");
+  assert.match(new URL(page.url()).searchParams.get("tour"), /^polaris\.45\.1000\./);
   assert.equal(await find(".bearing-results [aria-pressed=true]").getAttribute("data-angle"), "45");
   await page.goBack();
   await find("#polaris .stage-view").waitFor();
@@ -153,7 +189,7 @@ async function checkObservatory(page, base, phone) {
   assert.equal(await find("#dualstrike [data-event=injection]").getAttribute("aria-pressed"), "true");
   assert.equal(await signal.count(), 3);
   assert.match(await output.innerText(), /No press.*K received|键帽未动.*收到 K/);
-  assert.match(await find("#dualstrike .stage-source").getAttribute("href"), /dualstrike_project\/#results$/);
+  assert.match(await find("#dualstrike .stage-source").getAttribute("href"), /dualstrike_project\/\?tour=dualstrike\.[^#]+#results$/);
   for (const [progress, count] of [
     [0, 0],
     [190, 1],
@@ -264,20 +300,73 @@ async function run(browser, phone) {
           assert.equal(poles.map(([pole]) => pole).join(""), "SNN");
           assert.notEqual(poles[0][1], poles[1][1], "METRO pole colors lost during the build");
         }
-        if (id === "recording") await find('.trace-array [data-sensor="6"][aria-pressed="true"]').waitFor();
+        if (id === "recording") {
+          const active = find('.trace-array [data-sensor="6"][aria-pressed="true"]');
+          await active.waitFor();
+          await find(".trace-raster canvas").waitFor();
+          assert.match(await active.getAttribute("aria-label"), /Z 29\.52 µT/);
+          assert.equal(await find(".raster-axis .trace-light").innerText(), "6");
+        }
+        if (id === "results" && project === "maglens") assert.equal(await find(".depth-label").textContent(), "3 cm");
+        if (id === "results" && project === "metro") assert.equal(await find(".clearance-tag-pair .in-range strong").innerText(), "5/10");
         if (id === "headings" || id === "injection") {
-          assert.equal(await find(".lab-shortcut").getAttribute("href"), "#" + id);
-          assert.equal(await find(".study-body").getAttribute("data-featured"), id === "headings" ? "headings" : "results");
+          assert.equal(await find(".lab-shortcut").getAttribute("href"), id === "headings" ? "#recording" : "#injection");
+          assert.equal(await find(".study-body").getAttribute("data-featured"), id === "headings" ? "recording" : "findings");
         }
         if (id === "injection") {
           await find("#injection .ex-share").waitFor();
           assert.equal(await find("#injection .ex-bar input").inputValue(), "780");
           assert.equal(await find("#injection .ex-choices button").nth(1).getAttribute("aria-pressed"), "true");
         }
-        const share = id === "interactive" ? ".lab-share" : id === "injection" ? ".ex-share" : ".chapter-share";
+        const share =
+          id === "interactive"
+            ? ".lab-share"
+            : id === "injection"
+              ? ".ex-share"
+              : id === "headings" || (project === "dualstrike" && id === "results")
+                ? ".result-share"
+                : ".chapter-share";
+        if (phone && share === ".chapter-share") {
+          const button = await find(".chapter-picker .chapter-share").boundingBox();
+          const header = await find("#navbar").boundingBox();
+          assert.ok(button.y >= header.y + header.height && button.y + button.height <= 844, "Chapter link obscured on " + link);
+        }
         await activate(find(share));
         await page.waitForFunction(() => !!window.copied);
         assert.equal(await page.evaluate(() => window.copied), link);
+        if (phone && id === "recording") {
+          await activate(find(".language-link"));
+          await page.waitForURL(origin + "/projects/polaris_project/?" + params + "#recording");
+          await find('.trace-array [data-sensor="6"][aria-pressed="true"]').waitFor();
+          assert.equal(await find(".trace-probe").inputValue(), "213");
+        }
+        if (id === "results" && project === "dualstrike") {
+          assert.match(await find(".result-citation").getAttribute("href"), /#page=13$/);
+          await activate(find('.keyboard-strip [data-board="4"]'));
+          await activate(find(".keyboard-tests button").nth(1));
+          assert.equal(await find(".keyboard-notes").isVisible(), false);
+          assert.match(await find(".keyboard-scope").innerText(), /not in this test|未纳入/);
+          await activate(find('.keyboard-strip [data-board="1"]'));
+          assert.equal(await find(".keyboard-notes strong:visible").innerText(), "99.41%");
+          assert.match(await find(".result-citation").getAttribute("href"), /#page=10$/);
+          await activate(find('.ex-views [aria-controls="ex-tour"]'));
+          await activate(find(".tour-parts button").nth(1));
+          await activate(find(".language-link"));
+          await page.waitForURL((u) => u.hash === "#ex-tour" && u.searchParams.get("board") === "1");
+          await find('.tour-parts [aria-pressed="true"]').waitFor();
+          const toolbar = await find(".ex-head").boundingBox();
+          const nav = await find("#navbar").boundingBox();
+          assert.ok(toolbar.y >= nav.y + nav.height, "Panel controls hidden after language change");
+          await activate(find('.ex-views [aria-controls="results"]'));
+          assert.equal(await find(".keyboard-notes strong:visible").innerText(), "99.41%");
+        }
+        if (id === "interactive" && project === "metro") {
+          await activate(find('.ex-views [aria-controls="ex-model"]'));
+          await find("#ex-model .ex-bar input").press("End");
+          assert.match(await find(".ex-meter span").innerText(), /^(Left|左转)$/);
+          await activate(find('.ex-views [aria-controls="interactive"]'));
+          assert.equal(await find(".arrow-controls [aria-pressed=true]").getAttribute("data-arrow"), "1");
+        }
         if (id === "injection") {
           const canvas = find("#injection canvas");
           const { width, height } = await canvas.boundingBox();
@@ -414,7 +503,16 @@ async function checkPlain(browser) {
     assert.equal(await page.locator(".stage-still:visible").count(), 4);
     assert.equal(await page.locator(".stage-controls:visible").count(), 0);
     assert.equal(await page.locator(".stage-resources a[href$='.pdf']").count(), 4);
-    console.log("Navigation, abstract, BibTeX and observatory without JavaScript OK");
+    const trials = await page.locator(".stage-source").evaluateAll((links) => links.map((a) => a.href));
+    assert.equal(trials.length, 4);
+    for (const link of trials) {
+      await page.goto(link);
+      const result = page.locator(".study-result");
+      assert.equal("#" + (await result.getAttribute("id")), new URL(link).hash);
+      assert.equal(await result.locator(".result-citation").isVisible(), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+    }
+    console.log("Navigation, abstract, BibTeX, observatory and measured results without JavaScript OK");
   } finally {
     await page.close();
   }

@@ -1,9 +1,20 @@
 # Search shortcuts into the interactive portions of each study.
 maglens:
-  - [interactive, "Scan a wall in nine steps", "分九次扫描墙内的钢筋", "concrete wall scan image 混凝土 墙体 成像"]
+  - [
+      interactive,
+      "Compare the wall with its magnetic image",
+      "对照试验墙实景和钢筋重建图",
+      "concrete wall nine scans rebar image 混凝土 墙体 九次扫描 成像",
+    ]
   - [overview, "Find bends and crossings in rebar", "辨认弯折和交叉的钢筋", "shape scan overlap contours IoU 轮廓 交并比 重建 形状 拐角"]
   - [hardware, "Compare two scan paths", "比较直线和旋转扫描的覆盖面积", "linear rotary coverage area sensors 传感器 阵列 旋转 扫描面积 扫描仪"]
   - [corrosion, "Track 72 hours of corrosion", "观察钢筋在 72 小时内的锈蚀变化", "caliper diameter corrosion rebar 生锈 锈蚀 腐蚀 直径 卡尺 钢筋 72"]
+  - [
+      results,
+      "How deep can MagLens see?",
+      "钢筋埋得越深，成像误差有多大？",
+      "depth distance reconstruction contour error pre-magnetization 深度 测距 轮廓 预磁化",
+    ]
 dualstrike:
   - [
       injection,

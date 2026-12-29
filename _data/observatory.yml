@@ -4,9 +4,16 @@ maglens:
   question: How many steel bars are in this wall?
   text: Steel changes the magnetic field around it. Each turn of the scanner reveals a small patch of the wall.
   hint: Select the nine dots in any order, or run a full scan. Follow the bright lines from patch to patch.
-  reference: wall
+  reference: interactive
+  study: Three steel bars under 3 cm of concrete
+  figure: Fig. 26
+  page: 11
+  questions:
+    - [overview, Bends and crossings]
+    - [buildings, Tests in real walls]
+    - [results, Depth limits]
+  follow: Does the real scan match?
   result: Three vertical bars lay 3 cm below the surface. We stitched nine scans into one image of the 60 × 60 cm test wall.
-  source: See the measured image · Fig. 26
   layers: [wall, steel, scanner]
   alt: A rotating scanner reveals the steel bars inside a concrete wall one area at a time.
   slider: Scanner position on the grid
@@ -18,8 +25,15 @@ dualstrike:
   text: An electromagnet beneath the keyboard changes what the Hall sensor reads. The computer receives a K while the keycap stays still.
   hint: Tap the coil, then the orange key. Watch which one moves the keycap.
   reference: results
+  study: Which keyboards were tested?
+  figure: Table III
+  page: 10
+  questions:
+    - [interactive, Inside a switch]
+    - [findings, Accuracy by test]
+    - [defense, Compare shields]
+  follow: Does it work on other keyboards?
   result: DualStrike achieved over 98.9% keystroke injection accuracy across six Hall-effect keyboard models in the lab.
-  source: See the six-keyboard study
   layers: [keyrow, cap, coil]
   alt: An electromagnet below a Hall-effect keyboard causes K to appear on screen without moving the key.
   slider: Keystroke animation
@@ -27,12 +41,19 @@ dualstrike:
 polaris:
   task: Locate
   action: Locate a robot
-  question: Which way is the robot facing?
+  question: How does the robot find its heading?
   text: Five magnets form a pattern on the floor. Nine sensors on the robot read it to work out the robot’s position and heading.
   hint: Choose an angle and drag the robot across the tag. Watch the sensor array in the inset.
   reference: headings
+  study: Nine sensors · Ten passes per angle
+  figure: Fig. 19
+  page: 11
+  questions:
+    - [interactive, Encode a magnet]
+    - [hardware, Two sensor arrays]
+    - [results, Course correction]
+  follow: How accurate is the heading?
   result: Mean heading error over ten passes at this angle.
-  source: Compare all five angles · Fig. 19
   layers: [lab, robot]
   alt: A robot passes over five magnetic discs. A top view shows the detected pattern and the heading.
   slider: Robot position along the track
@@ -44,8 +65,15 @@ metro:
   text: Under the snow, three magnets encode a painted arrow. The car reads their poles in sequence as it passes.
   hint: Drag the car past all three rings. Switch tags to read another arrow.
   reference: interactive
+  study: Reading arrows in simulated snow
+  figure: Table 3
+  page: 12
+  questions:
+    - [snow, All nine trials]
+    - [decoder, Decode a tag]
+    - [hardware, Under the bumper]
+  follow: Can a camera read it too?
   result: Across three arrows in simulated heavy snow, METRO read all 30 passes. The camera missed every one.
-  source: Compare with the camera · Table 3
   layers: [road, car]
   alt: A car drives along a snowy road. Amber rings mark the three hidden magnets.
   slider: Car position along the road
