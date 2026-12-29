@@ -6,10 +6,10 @@ maglens:
   hint: Drag to turn the sensor arm
 dualstrike:
   name: Hall switch
-  modes: [[hand-finger, Keypress], [wave-sine, Interference], [shield-check, Shielded]]
-  description: Compare the motion of a magnetic switch and the key event reported with and without a local shield.
+  modes: [[wave-sine, Injection], [hand-finger, Typing], [radar, Eavesdropping]]
+  description: An electromagnet below a Hall-effect keyboard causes K to appear on screen without moving the key.
   value: Key event timeline
-  hint: Hold to test the switch
+  hint: Tap to replay
 polaris:
   name: Heading correction
   modes: [[angle, 30°], [angle, 45°], [angle, 60°]]

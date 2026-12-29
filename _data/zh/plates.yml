@@ -13,7 +13,7 @@
 "A Hall-effect switch infers key travel from a moving magnet. An external field can change the reading even when the key stays still.": "磁轴键盘根据磁体的位移判断按键行程。即使键帽没动，外部磁场也可能改变传感器的读数。"
 "Pressing the cap moves the stem. A spring returns it when the finger lifts.": "按下键帽，轴芯随之下移。松手后，弹簧让按键复位。"
 "A small magnet moves with the stem. That motion changes the field at the sensor.": "轴芯带着一枚小磁体上下移动，传感器所在位置的磁场随之变化。"
-"The chip on the circuit board senses magnetic fields. We evaluated two ways to shield it from interference.": "电路板上的霍尔传感器读取磁场变化。我们在实验中比较了两种硬件屏蔽方案的防护效果。"
+"The Hall sensor responds both to the magnet in the key and to an external magnetic field.": "霍尔传感器既能感知轴芯里的磁体，也会对外部磁场作出响应。"
 "Nine sensors line the front of the robot. Ahead lies a three-by-three tag with eight disc magnets and one empty corner.": "机器人前端横排着九个传感器。前方的九宫格磁标记中放了八枚圆片磁体，留出一个空角。"
 "Printed fiducials and magnetic tags of the same capacity shown at 16, 25 and 36 bits.": "两种定位标记的对比。上排是印刷图案，下排是磁标记，每列分别编码 16、25 和 36 比特。"
 "Fig. 7(b)": "论文图 7(b)"

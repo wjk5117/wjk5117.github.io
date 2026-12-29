@@ -1,5 +1,10 @@
 {% assign experiment = site.data.experiments[page.cover_scene] %}
-<div class="experiment">
+<div
+  class="experiment"
+  {% if page.cover_scene == 'dualstrike' %}
+    id="injection"
+  {% endif %}
+>
   <div class="ex-head">
     <div class="ex-views" role="group" aria-label="Choose a view" hidden>
       <button type="button" aria-pressed="true" aria-controls="ex-model">
@@ -11,6 +16,12 @@
   </div>
   <div class="ex-mount">
     <div id="ex-model" hidden>
+      {% if page.cover_scene == 'dualstrike' %}
+        {% for layer in site.data.observatory.dualstrike.layers %}
+          {% assign sprite = '/assets/research/observatory/' | append: layer | append: '.webp' %}
+          <img hidden data-key-layer="{{ layer }}" src="{{ sprite | relative_url | bust_file_cache }}" alt="">
+        {% endfor %}
+      {% endif %}
       <div class="ex-display">
         <canvas role="img" width="900" height="500" aria-label="{{ experiment.description }}"></canvas>
         <div class="ex-hint" aria-hidden="true"><i class="ti ti-hand-finger"></i>{{ experiment.hint }}</div>
@@ -18,7 +29,14 @@
       <div class="ex-bar">
         <button type="button" class="ex-play" aria-label="Play animation"><i class="ti ti-player-play-filled" aria-hidden="true"></i></button>
         <input type="range" min="0" max="1000" step="1" value="0" aria-label="{{ experiment.value }}" aria-describedby="ex-caption">
-        <span class="ex-meter" aria-hidden="true"></span>
+        {% if page.cover_scene == 'dualstrike' %}
+          <button class="ex-share" type="button" hidden title="Copy link with current settings" aria-label="Copy link with current settings">
+            <i class="ti ti-link" aria-hidden="true"></i>
+          </button>
+          <span class="share-feedback" role="status"></span>
+        {% else %}
+          <span class="ex-meter" aria-hidden="true"></span>
+        {% endif %}
         <button type="button" class="ex-inspect" aria-label="Magnifying glass" aria-pressed="false">
           <i class="ti ti-zoom-in" aria-hidden="true"></i>
         </button>

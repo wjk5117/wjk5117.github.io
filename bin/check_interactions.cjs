@@ -11,7 +11,7 @@ const origin = "http://preview.localhost";
 // the controls, including the asynchronously loaded single-sensor recording.
 const figures = {
   maglens: { corrosion: "point=bottom&hours=36", interactive: "photo=32&scan=5", hardware: "progress=46", overview: "shape=cross" },
-  dualstrike: { defense: "lift=68", interactive: "travel=70", results: "test=shielding" },
+  dualstrike: { injection: "event=typing&frame=780", results: "test=shielding", interactive: "travel=70", defense: "lift=68" },
   polaris: { headings: "heading=135&progress=44", interactive: "angle=315", recording: "sensor=6&sample=213" },
   metro: { decoder: "tag=SNN&progress=96", interactive: "arrow=left&snow=heavy", results: "height=35" },
 };
@@ -46,7 +46,7 @@ async function checkSwipe(page, base) {
 }
 
 // Check the readings independently of the field animation. The two editions
-// should agree on the selected task, scan footprint, shield, angle and tag.
+// should agree on the selected task, scan footprint, key event, angle and tag.
 async function checkObservatory(page, base, phone) {
   const url = base + "projects/observatory/";
   const find = (s) => page.locator(s);
@@ -137,28 +137,51 @@ async function checkObservatory(page, base, phone) {
   await click("#maglens .stage-reset");
   assert.equal(await find("#maglens .stage-signal .read").count(), 0);
 
+  const coil = "**/assets/research/observatory/coil.webp*";
+  await page.route(coil, (route) => route.abort(), { times: 1 });
   await click("#maglens .stage-next");
+  await find("#dualstrike .stage-retry").waitFor();
+  assert.ok(await find("#dualstrike .stage-still").isVisible());
+  const retry = page.waitForRequest(coil);
+  await click("#dualstrike .stage-retry");
+  assert.ok(new URL((await retry).url()).searchParams.has("retry"));
   await find("#dualstrike .stage-view").waitFor();
-  assert.equal(await find("#dualstrike .stage-signal .read").count(), 10);
-  await seek("dualstrike", 500);
-  await click("#dualstrike [data-layer=local]");
-  assert.equal(await find("#dualstrike input").inputValue(), "500");
-  assert.equal(await find("#dualstrike .stage-signal .read").count(), 1);
-  assert.match(await find("#dualstrike output").innerText(), /≈10%/);
+  // With reduced motion the injected K must be clear on first view. Rewind
+  // and check the illustrated field, sensor response and computer separately.
+  const signal = find("#dualstrike .stage-signal .read");
+  const output = find("#dualstrike output");
+  assert.equal(await find("#dualstrike [data-event=injection]").getAttribute("aria-pressed"), "true");
+  assert.equal(await signal.count(), 3);
+  assert.match(await output.innerText(), /No press.*K received|键帽未动.*收到 K/);
+  assert.match(await find("#dualstrike .stage-source").getAttribute("href"), /dualstrike_project\/#results$/);
+  for (const [progress, count] of [
+    [0, 0],
+    [190, 1],
+    [500, 2],
+    [850, 3],
+  ]) {
+    await seek("dualstrike", progress);
+    assert.equal(await signal.count(), count);
+  }
   await find("#dualstrike details[open]").waitFor();
   await film("dualstrike", "DualStrike");
+  await click("#dualstrike [data-event=typing]");
+  assert.match(await output.innerText(), /Key pressed.*K received|按下 K 键.*收到 K/);
+  await seek("dualstrike", 500);
   await enter("maglens");
   await enter("dualstrike");
   await click(".language-link");
   await page.waitForURL((u) => u.pathname === new URL(url).pathname && u.hash === "#dualstrike");
   await find("#dualstrike .stage-view").waitFor();
   assert.equal(await find("#dualstrike input").inputValue(), "500");
-  assert.equal(await find("#dualstrike [data-layer=local]").getAttribute("aria-pressed"), "true");
+  assert.equal(await find("#dualstrike [data-event=typing]").getAttribute("aria-pressed"), "true");
+  assert.equal(await signal.count(), 2);
   await find("#dualstrike input").press("End");
-  await click("#dualstrike [data-layer=plate]");
-  assert.equal(await find("#dualstrike input").inputValue(), "0");
-  assert.equal(await find("#dualstrike .stage-signal .read").count(), 10);
+  await click("#dualstrike [data-event=injection]");
+  assert.equal(await find("#dualstrike input").inputValue(), "1000");
+  assert.equal(await signal.count(), 3);
   await click("#dualstrike .stage-reset");
+  assert.equal(await signal.count(), 0);
   assert.equal(await find("#dualstrike details").evaluate((el) => el.open), false);
   await click("#dualstrike summary");
   await find("#dualstrike details[open]").waitFor();
@@ -219,6 +242,9 @@ async function run(browser, phone) {
     await find("#decoder").waitFor();
     await visit(base + "projects/experiments/");
     const demos = await find("a.demo-tile").evaluateAll((tiles) => tiles.map((t) => t.href));
+    // The first figure in each group should explain the primary result.
+    const firstFigures = await find(".demo-set").evaluateAll((sets) => sets.map((set) => set.querySelector("a.demo-tile").hash));
+    assert.deepEqual(firstFigures, ["#interactive", "#injection", "#headings", "#decoder"]);
     if (phone) await checkSwipe(page, base);
     const expected = [];
     for (const [project, chapters] of Object.entries(figures)) {
@@ -239,9 +265,42 @@ async function run(browser, phone) {
           assert.notEqual(poles[0][1], poles[1][1], "METRO pole colors lost during the build");
         }
         if (id === "recording") await find('.trace-array [data-sensor="6"][aria-pressed="true"]').waitFor();
-        await activate(find(id === "interactive" ? ".lab-share" : ".chapter-share"));
+        if (id === "headings" || id === "injection") {
+          assert.equal(await find(".lab-shortcut").getAttribute("href"), "#" + id);
+          assert.equal(await find(".study-body").getAttribute("data-featured"), id === "headings" ? "headings" : "results");
+        }
+        if (id === "injection") {
+          await find("#injection .ex-share").waitFor();
+          assert.equal(await find("#injection .ex-bar input").inputValue(), "780");
+          assert.equal(await find("#injection .ex-choices button").nth(1).getAttribute("aria-pressed"), "true");
+        }
+        const share = id === "interactive" ? ".lab-share" : id === "injection" ? ".ex-share" : ".chapter-share";
+        await activate(find(share));
         await page.waitForFunction(() => !!window.copied);
         assert.equal(await page.evaluate(() => window.copied), link);
+        if (id === "injection") {
+          const canvas = find("#injection canvas");
+          const { width, height } = await canvas.boundingBox();
+          const choices = find("#injection .ex-choices button");
+          for (const [y, mode] of [
+            [0.78, 0],
+            [0.22, 1],
+          ]) {
+            const position = { x: width * 0.32, y: height * y };
+            if (phone) await canvas.tap({ position });
+            else await canvas.click({ position });
+            assert.equal(await choices.nth(mode).getAttribute("aria-pressed"), "true");
+            assert.equal(await find("#injection .ex-bar input").inputValue(), "1000");
+          }
+          await activate(choices.nth(2));
+          assert.match(await canvas.getAttribute("aria-label"), /inferred K|推断出按键/);
+          await find("#injection .ex-bar input").press("ArrowLeft");
+          await activate(find(".language-link"));
+          await page.waitForURL((u) => u.hash === "#injection" && u.search === "?event=listening&frame=999");
+          await find("#injection .ex-share").waitFor();
+          assert.equal(await choices.nth(2).getAttribute("aria-pressed"), "true");
+          assert.equal(await find("#injection .ex-bar input").inputValue(), "999");
+        }
         await fits();
       }
     }

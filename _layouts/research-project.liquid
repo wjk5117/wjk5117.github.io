@@ -28,7 +28,7 @@ layout: default
       <h1>{{ page.short_title }}</h1>
       <p class="study-lead">{{ page.intro }}</p>
       <div class="study-links">
-        <a href="#interactive" class="lab-shortcut watch"
+        <a href="#{{ tour.target | default: 'interactive' }}" class="lab-shortcut watch"
           ><i class="ti ti-hand-finger" aria-hidden="true"></i>{{ tour.action }}
           <i class="ti ti-arrow-down" aria-hidden="true"></i
         ></a>

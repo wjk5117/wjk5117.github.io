@@ -13,20 +13,22 @@ maglens:
   anchor: wall
   source: Wall experiment · Fig. 26
 dualstrike:
-  action: Press a key
+  action: Trigger K
+  target: injection
   still: 1.25
   caption: The keyboard registers a K even as the keycap stays still.
   points:
     - [Keycap, 373, 63, 195, 64, "In normal use, pressing the keycap moves a small magnet beneath it."]
     - [Hall sensor, 383, 157, 606, 119, The keyboard estimates key travel from changes in the magnetic field.]
-    - [Coil, 414, 322, 611, 282, The coil represents the external magnetic field source in the experiment.]
-  lab: How does a key sense motion?
-  note: "As the magnet approaches the sensor, the field gets stronger."
-  link: See the shielding tests
-  anchor: defense
+    - [Electromagnet, 414, 322, 611, 282, The field from the electromagnet triggers K without moving the keycap.]
+  lab: What does the switch sense?
+  note: "Press the key to move its magnet closer to the Hall sensor. An external field can change the reading even when this magnet stays still."
+  link: See results for six keyboards
+  anchor: results
   source: Hall switch · Illustration
 polaris:
-  action: Turn the magnet
+  action: Compare headings
+  target: headings
   still: 0.10
   caption: The robot reads a magnetic tag to estimate its position and heading.
   points:

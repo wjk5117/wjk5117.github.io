@@ -3,7 +3,7 @@ layout: default
 permalink: /projects/observatory/
 observatory: true
 title: Magnetic Observatory
-description: Scan concrete for steel, compare magnetic keyboard shields, guide a robot and read a snow-covered road marking in four interactive scenes.
+description: Scan concrete for steel, see a keyboard register a key that nobody pressed, guide a robot and read a snow-covered road marking in four interactive scenes.
 og_image: /assets/social/observatory.jpg
 og_image_alt: Magnetic field lines streaming between the poles of a bar magnet in Jike Wang’s Magnetic Observatory
 ---
@@ -114,12 +114,9 @@ og_image_alt: Magnetic field lines streaming between the poles of a bar magnet i
             {% when 'maglens' %}
               <button type="button" class="stage-scan-next">Next spot</button>
             {% when 'dualstrike' %}
-              <div class="stage-choice" role="group" aria-label="Shield design">
-                {% for design in project.shielding %}
-                  <button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" data-layer="{{ design[1] }}" data-material="{{ design[3] }}">
-                    {% if design[1] == 'plate' %}Full plate{% else %}Per key{% endif %}
-                  </button>
-                {% endfor %}
+              <div class="stage-choice" role="group" aria-label="Compare input events">
+                <button type="button" aria-pressed="true" data-event="injection">Injection</button>
+                <button type="button" aria-pressed="false" data-event="typing">Typing</button>
               </div>
           {% endcase %}
         </div>

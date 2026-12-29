@@ -21,13 +21,7 @@
           {% endfor %}
           <path d="M4 17H38"/>
         {% when 'dualstrike' %}
-          <path d="M2 23H40M4 26H38" opacity=".5"/>
-          {% for i in (0..2) %}
-            <g transform="translate({{ i | times: 13 | plus: 8 }} 0)">
-              <rect x="-3" y="16" width="6" height="4" rx="1" fill="currentColor" stroke="none"/>
-              <path class="demo-shield" style="--i:{{ i }}" d="M-5 17V12Q-5 10 -3 10H3Q5 10 5 12V17"/>
-            </g>
-          {% endfor %}
+          {% include dualstrike-symbol.liquid %}
         {% when 'polaris' %}
           <g transform="translate(21 25)">
             <path d="M-18 0A18 18 0 0 1 18 0" opacity=".32"/>

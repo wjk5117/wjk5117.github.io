@@ -66,10 +66,11 @@ async function covers(page) {
 async function stages(page) {
   await page.setViewportSize({ width: 960, height: 600 });
   await page.setContent('<canvas width="960" height="600"></canvas>');
+  await page.addScriptTag({ path: path.join(root, "assets/js/field-dualstrike.js") });
   await page.addScriptTag({ path: path.join(root, "assets/js/observatory-painter.js") });
   const codes = [...readFileSync(path.join(root, "_projects/metro_project.md"), "utf8").matchAll(/poles: ([NS]{3})/g)].map((m) => m[1]);
   assert.equal(codes.length, 3);
-  const layers = ["road", "car", "lab", "robot", "scanner", "wall", "steel", "keys", "board", "plate", "local"];
+  const layers = ["road", "car", "lab", "robot", "scanner", "wall", "steel", "keyrow", "cap", "coil"];
   await page.evaluate(
     async ({ sources, codes }) => {
       const images = {};
@@ -156,11 +157,31 @@ async function stages(page) {
     metro: { p: 0.156, time: 2 },
     polaris: { mode: 45, p: 0.139 },
     maglens: { mask: 79, index: 5, sweep: 0.76, playing: true },
-    dualstrike: { shield: "local", time: 1.15 },
+    dualstrike: { p: 0.91, poster: true },
   };
   for (const [id, settings] of Object.entries(stills)) {
     save(id + "-still.webp", await page.evaluate(([id, s]) => window.compose(id, s), [id, settings]));
   }
+  // Use the same undistorted view as the project model (16:9 inset
+  // within the Observatory's 16:10 canvas). No language-specific labels.
+  const injection = await page.evaluate(() => {
+    const source = document.querySelector("canvas");
+    function preview(steps, width, quality) {
+      const sheet = document.createElement("canvas");
+      sheet.width = steps.length * width;
+      sheet.height = (9 * width) / 16;
+      const g = sheet.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      steps.forEach((p, index) => {
+        window.compose("dualstrike", { p, poster: true });
+        g.drawImage(source, 0, 30, 960, 540, index * width, 0, width, sheet.height);
+      });
+      return sheet.toDataURL("image/webp", quality);
+    }
+    return [preview([0.91], 768, 0.92), preview([0, 0.15, 0.23, 0.34, 0.47, 0.55, 0.66, 0.91], 512, 0.87)];
+  });
+  save("dualstrike-injection.webp", injection[0]);
+  save("dualstrike-injection-steps.webp", injection[1]);
   if (process.argv.includes("--stills")) return;
   const fps = 24;
   const encoder = spawn(

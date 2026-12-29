@@ -15,7 +15,7 @@ importance: 2
 category: work
 related_publications: false
 paper_key: wang2024polaris
-featured_section: recording
+featured_section: headings
 intro: Robots read magnetic landmarks to find their position and heading without a camera.
 paper: /assets/pdf/Polaris_MobiCom24-compressed.pdf
 demo: https://www.youtube.com/watch?v=gdAEeNdMJk0

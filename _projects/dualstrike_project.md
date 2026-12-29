@@ -4,7 +4,7 @@ og_image_alt: DualStrike, security of magnetic keyboard sensors
 layout: research-project
 short_title: DualStrike
 venue: NDSS 2026
-summary: Can a keyboard register a press when the key never moves? We tested six Hall-effect keyboards.
+summary: An electromagnet beneath a Hall-effect keyboard can trigger a keystroke without moving the key.
 cover_scene: dualstrike
 demo_alt: An electromagnet below the keyboard activates the K key while the keycap stays still.
 cover_art: /assets/research/covers/dualstrike.svg
@@ -15,9 +15,8 @@ importance: 1
 category: work
 related_publications: false
 paper_key: chen2026dualstrike
-more_label: Hardware photos and limitations
-featured_section: defense
-intro: Can a magnetic keyboard register a keypress when nobody touches the key?
+featured_section: results
+intro: An electromagnet beneath a Hall-effect keyboard can send a K to the computer without moving the key.
 paper: /assets/pdf/DualStrike_NDSS26.pdf
 project_site: https://sites.google.com/view/magkey-anonymous?usp=sharing
 code: https://github.com/blankchenxm/DualStrike
@@ -25,25 +24,25 @@ doi: https://doi.org/10.14722/ndss.2026.230046
 interactive: research-switch.liquid
 facts:
   context: Lab evaluation
-  setup: Shielding tested on 2 prototypes
+  setup: Keystroke injection and eavesdropping
   results:
     - [6, Keyboard models, results]
+    - [">98.9%", Keystroke injection accuracy, integrity-of-reported-input]
     - ["99.54%", Best key recognition accuracy, privacy-of-typed-input]
-    - ["0%", Injection success with per-sensor shielding, defense]
 sections:
   - [overview, Overview]
   - [results, Findings]
   - [defense, Hardware defense]
   - [publication, Publication]
 keyboard_tests:
-  - label: Unintended input
+  - label: Injection
     models: [1, 2, 3, 4, 5, 6]
     count: 6 models
-    finding: All six reported an unintended keypress in laboratory tests.
-  - label: Key recognition
+    finding: All six models registered keystrokes without a physical press.
+  - label: Eavesdropping
     models: [1, 6]
     count: 2 models
-    finding: Keyboards 1 and 6 were used to measure how often we could identify the key pressed.
+    finding: We identified 99.41% of individual keystrokes on keyboard 1 and 99.54% on keyboard 6.
   - label: Shielding
     models: [4, 6]
     count: 2 prototypes
@@ -51,26 +50,26 @@ keyboard_tests:
 shielding:
   - [Full plate, plate, 100% of the material, 100]
   - [Individual shields, local, About 10% of the material, 10]
-credits: The switch and shielding diagrams are schematic illustrations. The hardware photographs are from Chen et al. (NDSS 2026).
+credits: The keystroke animation and the switch and shielding diagrams are illustrations. Hardware photographs are from Chen et al. (NDSS 2026).
 ---
 
 <h2 id="overview">What a magnetic switch measures</h2>
 
 A Hall sensor tracks the magnet in the key stem. The user can choose how far the key travels before it registers.
 
-We tested six Hall-effect keyboard models. Could the magnetic field reveal which key was pressed, or cause the keyboard to report a keypress that never happened?
+An external field can change the sensor reading while the key stays still. The reverse is also a risk. When someone types, changes in the magnetic field can reveal which key they pressed.
 
 <h2 id="results">What we found</h2>
 
 {% include dualstrike-sample.liquid %}
 
-### Privacy of typed input
+<h3 id="integrity-of-reported-input">A keystroke without a press</h3>
+
+An electromagnet beneath the keyboard triggered a keystroke that looked just like a real one to the computer. Injection accuracy exceeded 98.9% across the six models.
+
+<h3 id="privacy-of-typed-input">What a real keypress reveals</h3>
 
 We identified **99.41%** of individual keystrokes on keyboard 1 and **99.54%** on keyboard 6. Recognizing a whole word is harder. One wrong letter can change its meaning. [Recognition study]({{ page.paper | relative_url }}#page=10)
-
-### Integrity of reported input
-
-When a keyboard reported a key nobody had pressed, the computer received what looked like an ordinary keystroke. Checking the event alone would miss the problem. A security review also needs to test how the sensor responds to interference.
 
 <h2 id="defense">Protecting the individual sensors</h2>
 

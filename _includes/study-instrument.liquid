@@ -13,15 +13,17 @@
         </g>
       </g>
     {% when 'dualstrike' %}
-      <path d="M7 56 42 42 77 56V62L42 77 7 62Z" fill="currentColor" fill-opacity=".12"/>
-      <path d="M7 56 42 71 77 56M42 71V77"/>
-      <g class="sample-field"><ellipse cx="42" cy="56" rx="22" ry="8"/><ellipse cx="42" cy="56" rx="15" ry="5"/></g>
-      <path d="M35 55 42 52 49 55 42 58Z" fill="currentColor"/>
-      <g class="sample-key" stroke-linejoin="round">
-        <rect x="37" y="23" width="10" height="21" rx="2" fill="currentColor" />
-        <path d="M15 21 20 12 42 4 64 12 69 21V29L42 40 15 29Z" fill="var(--global-bg-color)"/>
-        <path d="M15 21 42 32 69 21V29L42 40 15 29Z" fill="currentColor" fill-opacity=".27"/>
-        <path d="M20 12 42 21 64 12M42 21V40"/>
+      <g stroke-linejoin="round">
+        <path d="M15 19 20 11 42 3 64 11 69 19V27L42 38 15 27Z"/>
+        <path d="M15 19 42 30 69 19V27L42 38 15 27Z" fill="currentColor" fill-opacity=".19"/>
+        <path d="M20 11 42 20 64 11M42 20V38M37 36V42L42 44 47 42V36"/>
+        <g class="sample-field">
+          <path d="M36 61C12 58 13 36 37 45M48 61C72 58 71 36 47 45"/>
+          <path d="M39 60C26 53 26 43 38 46M45 60C58 53 58 43 46 46"/>
+          <circle cx="42" cy="46" r="2" fill="currentColor"/>
+        </g>
+        <ellipse cx="42" cy="63" rx="14" ry="5" fill="currentColor" fill-opacity=".18"/>
+        <path d="M28 63V75C28 82 56 82 56 75V63M28 67C28 74 56 74 56 67M28 71C28 78 56 78 56 71"/>
       </g>
     {% when 'polaris' %}
       <circle cx="42" cy="42" r="37" stroke-dasharray="1 5.46" stroke-width="3"/>

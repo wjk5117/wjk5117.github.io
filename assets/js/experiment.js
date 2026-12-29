@@ -1,8 +1,34 @@
 // Each page loads one painter. A single progress value drives the scene,
 // the instrument readout and its explanation, including during reverse scrubbing.
-(() => {
+(async () => {
   const root = document.querySelector(".experiment");
-  const paint = window.paintExperiment;
+  let paint = window.paintExperiment;
+  const layers = [...document.querySelectorAll(".experiment [data-key-layer]")];
+  if (layers.length) {
+    // Keep the labelled video in place if any render layer is missing.
+    if (typeof KeyEventScene === "undefined") return;
+    try {
+      await Promise.all(
+        layers.map(async (layer) => {
+          try {
+            await layer.decode();
+          } catch (error) {
+            if (!layer.complete || !layer.naturalWidth) throw error;
+          }
+        })
+      );
+    } catch {
+      return;
+    }
+    const images = Object.fromEntries(layers.map((layer) => [layer.dataset.keyLayer, layer]));
+    paint = (g, p, mode, zh, compact) => {
+      g.save();
+      g.scale(900 / 1120, 900 / 1120);
+      g.translate(0, -KeyEventScene.inset);
+      KeyEventScene.paint(g, { images, p, mode, zh, compact, project: true });
+      g.restore();
+    };
+  }
   if (!root || !paint || !window.ResizeObserver || !window.Path2D || !window.CanvasRenderingContext2D?.prototype.roundRect) return;
   const q = (s) => root.querySelector(s);
   const canvas = q("canvas");
@@ -20,26 +46,25 @@
     views = q(".ex-views");
   const hint = q(".ex-hint"),
     play = q(".ex-play"),
-    seek = q(".ex-bar input"),
+    seek = q(".ex-bar input[type=range]"),
     meter = q(".ex-meter"),
     caption = q("#ex-caption");
   const modal = q(".ex-wide"),
     expand = q(".ex-expand");
   const options = [...root.querySelectorAll(".ex-choices button")];
+  const initialAlt = canvas.getAttribute("aria-label");
   const motion = () => document.documentElement.classList.contains("field-playing");
-  const still = wall ? 0.87 : key ? 0.55 : 0.46;
-  let mode = road ? 2 : 1;
+  const still = wall ? 0.87 : key ? 1 : 0.46;
+  let mode = road ? 2 : key ? 0 : 1;
   let t = still,
+    pinned = false,
     active = false,
     playing = false,
     timer,
     previous,
     requested = false,
     observer;
-  const duration = key ? 5600 : wall ? 9000 : 8200;
-  // On first entry, leave the switch at the moment it reports a key event.
-  // Explicit playback and seeking always have access to the full cycle.
-  let endPoint = key ? 0.6 : 1;
+  const duration = key ? KeyEventScene.duration : wall ? 9000 : 8200;
   let lastReading;
   const meterText = document.createElement("span");
   if (road) {
@@ -47,12 +72,12 @@
       '<svg viewBox="0 0 12 36"><path d="M6 4V32" stroke="#ffffff4f"/>' +
       [30, 18, 6].map((y) => '<circle cx="6" cy="' + y + '" r="4.4"/>').join("") +
       "</svg>";
-  } else {
+  } else if (!key) {
     const icon = document.createElement("i");
-    icon.className = wall ? "ti ti-radar" : key ? "ti ti-keyboard" : "ti ti-navigation";
+    icon.className = wall ? "ti ti-radar" : "ti ti-navigation";
     meter.append(icon);
   }
-  meter.append(meterText);
+  meter?.append(meterText);
   function reading(label, note) {
     if (label !== lastReading) {
       meterText.textContent = label;
@@ -78,21 +103,36 @@
       ];
       reading(label, notes[mode]);
     } else if (key) {
-      const response = t > 0.325 && t < 0.855;
-      let label = tr("Idle", "待机");
-      if (response) label = mode === 2 ? tr("Blocked", "已屏蔽") : tr("K sent", "输入 K");
-      else if (t >= 0.855) label = mode === 2 ? tr("No key", "无输入") : tr("K received", "已收到 K");
-      const notes = [
-        tr("Pressing K moves the magnet closer to the Hall sensor.", "按下 K 键，磁体随键帽下移，靠近霍尔传感器。"),
-        tr("The computer receives K even though the key never moves.", "键帽没有动，外部磁场却让电脑收到了 K。"),
-        tr("A shield beneath the sensor blocks the false press in this example.", "在这个示例中，传感器下方的屏蔽片阻止了误触发。"),
-      ];
-      const before = [
-        tr("Watch how the magnet moves with the keycap.", "留意键帽下方的磁体，它会随按键一起移动。"),
-        tr("Watch the keycap as an external field reaches the sensor.", "外部磁场靠近传感器时，留意键帽有没有动。"),
-        tr("A small shield now sits just below the Hall sensor.", "这次在霍尔传感器下方加了一块屏蔽片。"),
-      ];
-      reading(label, t <= 0.325 ? before[mode] : notes[mode]);
+      const { injection, listening, sensed, received } = KeyEventScene.sample(t, mode);
+      const label = received
+        ? listening
+          ? tr("Inferred K", "识别出 K")
+          : tr("K received", "收到 K")
+        : sensed
+          ? tr("Detected", "已感应")
+          : tr("Idle", "待机");
+      let note;
+      if (injection) {
+        note = received
+          ? tr(
+              "The field changed the Hall sensor reading. Tap the orange key to compare.",
+              "磁场改变了霍尔传感器的读数。点一下橙色 K 键，对比正常打字。"
+            )
+          : tr("Watch the electromagnet below the keyboard and the orange key above it.", "留意键盘下方的电磁铁和上方的橙色键帽。");
+      } else if (listening) {
+        note = received
+          ? tr("The magnetic signal from a real keypress can reveal which key was typed.", "正常按键产生的磁场变化可能泄露用户按下了哪个键。")
+          : tr("This display shows the inferred key, separate from the computer’s input.", "屏幕显示的是根据磁场推断的按键。");
+      } else {
+        note = received
+          ? tr(
+              "The computer got the same K. Tap the coil to try it without a press.",
+              "键帽下移，电脑收到了同一个 K。再点一下线圈，看看不按键时会怎样。"
+            )
+          : tr("The keycap moves its magnet toward the Hall sensor.", "键帽带着磁体下移，靠近霍尔传感器。");
+      }
+
+      reading(label, note);
     } else if (road) {
       const n = Number(t >= 0.3) + Number(t >= 0.5) + Number(t >= 0.7);
       const note =
@@ -225,10 +265,10 @@
     if (!playing) return;
     if (previous == null) previous = now;
     if (now - previous >= 1000 / 36) {
-      t = Math.min(endPoint, t + Math.min(90, now - previous) / duration);
+      t = Math.min(1, t + Math.min(90, now - previous) / duration);
       previous = now;
       render();
-      if (t >= endPoint) {
+      if (t >= 1) {
         requested = false;
         sync();
         return;
@@ -250,9 +290,9 @@
     else label(play, "ti-player-play-filled", tr("Play model", "播放演示"));
   }
   function jump(progress, run = false) {
-    endPoint = 1;
     t = Math.max(0, Math.min(1, progress));
     requested = run;
+    pinned = !run;
     hint.hidden = true;
     render();
     sync();
@@ -275,6 +315,7 @@
       options[mode].setAttribute("aria-pressed", "false");
       mode = i;
       button.setAttribute("aria-pressed", "true");
+      if (key) canvas.setAttribute("aria-label", KeyEventScene.description(mode, zh, initialAlt));
       if (road) {
         document.querySelector(".arrow-controls button:last-child").click();
         document.querySelectorAll(".snow-controls button")[i].click();
@@ -291,6 +332,7 @@
     const r = canvas.getBoundingClientRect();
     return paint.turn(((event.clientX - r.left) * 900) / r.width, ((event.clientY - r.top) * 500) / r.height);
   }
+  const keyTarget = key ? KeyEventScene.targets(canvas, () => mode, true) : null;
   let drag;
   canvas.addEventListener("pointerdown", (e) => {
     if (!e.isPrimary || e.button !== 0) return;
@@ -300,14 +342,14 @@
       return;
     }
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId, initial: t, wasPlaying: requested, moved: false, angle: turn(e) };
-    jump(key ? 0.56 : t);
+    jump(t);
   });
   canvas.addEventListener("pointermove", (e) => {
     if (magnified && e.isPrimary) {
       moveGlass(e);
       return;
     }
-    if (drag?.id !== e.pointerId || key) return;
+    if (drag?.id !== e.pointerId) return;
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
@@ -323,8 +365,11 @@
   });
   canvas.addEventListener("pointerup", (e) => {
     if (drag?.id !== e.pointerId) return;
-    if (key) jump(1);
-    else if (!drag.moved) jump(wall ? turn(e) : t === 1 ? 0 : t, wall ? false : !drag.wasPlaying);
+    if (key && !drag.moved) {
+      const target = keyTarget(e);
+      if (!motion() && target === mode && t === 1) jump(0);
+      else options[target ?? mode].click();
+    } else if (!drag.moved) jump(wall ? turn(e) : t === 1 ? 0 : t, wall ? false : !drag.wasPlaying);
     drag = null;
   });
   canvas.addEventListener("pointercancel", (e) => {
@@ -395,9 +440,27 @@
   document.addEventListener("visibilitychange", sync);
   document.addEventListener("plate-change", sync);
   document.addEventListener("field-motion-change", () => {
-    requested = motion() && t < 1;
+    // A manually positioned frame (including a link to one) should survive
+    // tab switches and changes to the system's preferred color scheme.
+    requested = motion() && t < 1 && !(key && pinned);
     sync();
   });
+  // The project links can restore the scene once all three layers are ready.
+  if (key) {
+    root
+      .closest(".research-study")
+      .querySelector('.lab-shortcut[href="#injection"]')
+      ?.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+        if (model.hidden) views.firstElementChild.click();
+        if (magnified) magnify(false);
+        options[0].click();
+        // This dedicated replay link, like the Play button, is intentional even
+        // when autoplay is disabled.
+        if (!motion()) jump(0, true);
+      });
+    root.dispatchEvent(new Event("key-figure-ready"));
+  }
   document.fonts.ready.then(render);
   if (motion())
     setTimeout(() => {

@@ -1,234 +1,306 @@
-// Section through a Hall switch. The field contours are explanatory, not measurements.
-window.paintExperiment = function (ctx, t, mode, zh, compact) {
-  const ramp = Math.max(0, Math.min(1, (t - 0.2) / 0.25, (0.96 - t) / 0.21));
-  const strength = ramp * ramp * (3 - 2 * ramp);
-  const travel = mode === 0 ? strength * 54 : 0;
-  const response = mode === 2 ? 0 : strength;
-  const stops = (g, colors) => {
-    colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
-    return g;
+// One illustration for the Observatory, project, and figure previews. The
+// apparent "input" is a letter drawn on canvas. All timings are for the
+// animation and have no relationship to the electronics of a keyboard.
+const KeyEventScene = (() => {
+  const smooth = (v) => {
+    const x = Math.max(0, Math.min(v, 1));
+    return x * x * (3 - 2 * x);
   };
-  const v = (a, b, ...colors) => stops(ctx.createLinearGradient(0, a, 0, b), colors);
-  const h = (a, b, ...colors) => stops(ctx.createLinearGradient(a, 0, b, 0), colors);
-  const shape = (p, fill, stroke, width = 1) => {
-    if (fill) {
-      ctx.fillStyle = fill;
-      ctx.fill(p);
-    }
-    if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = width;
-      ctx.stroke(p);
-    }
-  };
-  const box = (x, y, w, height, radius, ...paints) => {
-    const p = new Path2D();
-    p.roundRect(x, y, w, height, radius);
-    shape(p, ...paints);
-  };
-  const oval = (x, y, w, height, ...paints) => {
-    const p = new Path2D();
-    p.ellipse(x, y, w, height, 0, 0, Math.PI * 2);
-    shape(p, ...paints);
-  };
-  const line = (path, ...paints) => shape(new Path2D(path), null, ...paints);
-  const glow = (x, y, rx, ry, color) => {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(rx, ry);
-    const g = stops(ctx.createRadialGradient(0, 0, 0, 0, 0, 1), [color, color.slice(0, 7) + "00"]);
-    box(-1, -1, 2, 2, 0, g);
-    ctx.restore();
-  };
-  function sides(draw) {
-    for (const sign of [-1, 1]) {
-      ctx.save();
-      ctx.scale(sign, 1);
-      draw();
-      ctx.restore();
-    }
-  }
-  ctx.save();
-  ctx.translate(450, 0);
-  ctx.lineJoin = ctx.lineCap = "round";
-  box(-450, 0, 900, 500, 0, v(0, 500, "#4b342f", "#211813", "#151417", "#301d18"));
-  glow(-90, 18, 455, 280, "#feb87577");
-  glow(0, 270, 210, 245, "#ff732038");
-  // Shallow circuit board, traces and plated vias.
-  box(-451, 293, 902, 68, 1, v(293, 361, "#554844", "#291d1b", "#4b3f36", "#0e0e11"));
-  box(-451, 337, 902, 22, 0, v(337, 359, "#bd8460", "#442e26", "#766559", "#2e2824", "#0f0f10"));
-  sides(() => {
-    line("M10 324 H146 L174 309 H279 L314 325 H470 M66 331 H157 L183 316 H239 M238 327 H289 L312 335 H410", "#b98556", 1.6);
-    for (let x of [146, 239, 314, 410]) {
-      oval(x, 325, 6, 3.1, "#be854e", "#eebe91");
-      oval(x, 325, 3.4, 1.6, "#261b14");
-    }
-    for (let i = 0; i < 3; i++) {
-      box(144 + i * 18, 339, 10, 16, 2, v(339, 355, "#524636", "#e3ba80", "#4d271d"));
-    }
-    line("M0 339 H450 M0 353 H450", "#d19c68b0");
-    box(124, 315, 4, 3, 1, "#f2e1cd");
-    // Shadows and neighboring switches.
-    glow(281, 307, 203, 33, "#030204ef");
-    box(208, 110, 139, 193, 12, h(208, 347, "#514039", "#b59071", "#614f42", "#37302c"));
-    box(167, 185, 219, 126, 9, v(185, 311, "#45342c", "#18181b", "#343132", "#201e1f"), "#af9580");
-    box(174, 193, 203, 100, 8, v(193, 293, "#7e675a", "#242427", "#141417"), "#c9ae94");
-    box(159, 214, 234, 11, 3, v(214, 225, "#e6cfc4", "#78685a", "#39353a"));
-    for (let x of [184, 355]) {
-      box(x, 216, 17, 69, 3, h(x, x + 17, "#67594e", "#ad998d", "#2a2220"), "#6f6157");
-    }
-    box(223, 232, 108, 55, 10, "#100e14", "#6d6157", 3);
-    for (let x of [240, 262, 284, 306]) box(x, 243, 6, 33, 3, "#3a3130");
-  });
-  // Transparent housing, stepped edges and polished guide rails.
-  box(-122, 213, 244, 96, 8, v(213, 309, "#b7743948", "#854a2955", "#e7853b55"), "#fcc592ab");
-  const glass = h(64, 127, "#ffc3874d", "#fee5c2ab", "#eb863941", "#a9603f99", "#fcbb758a", "#ffcfaf8c", "#d8865054");
-  sides(() => {
-    box(65, 191, 39, 111, 6, glass, "#fff2ce94");
-    box(91, 218, 33, 93, 6, glass, "#ffe9c77f");
-    box(62, 207, 70, 16, 4, v(207, 223, "#ffd8b4b3", "#fff3cd3b", "#fd994793"), "#ffffd2a8");
-    line("M82 196 H71 V205 M68 230 V277 M119 228 V262 M103 229 V290 H114", "#fff5dcab", 2);
-    box(72, 257, 12, 26, 3, "#fff0cb54", "#ffe5b4a8");
-    box(61, 293, 72, 25, 5, glass, "#ffd49e");
-    line("M69 297 H124 M99 314 H129", "#ffe9d7bf", 2);
-  });
-  // The moving shaft and its embedded cylindrical magnet.
-  ctx.save();
-  ctx.translate(0, travel);
-  box(-31, 127, 62, 93, 6, h(-31, 31, "#ae3811", "#ff9954", "#ffa968", "#f67633", "#c63912", "#601600"), "#f97a3e");
-  box(-60, 158, 120, 17, 6, v(158, 175, "#ff9e47", "#ff6e2c", "#a02709"), "#ff9d60");
-  box(-36, 199, 72, 12, 4, v(199, 211, "#ff9b64", "#fb6422", "#73200e"), "#ffae49");
-  const steel = h(-29, 29, "#3e3637", "#fffbe0", "#999496", "#d6d0c6", "#736e6e", "#3c3232", "#bdb5a5");
-  box(-29, 209, 58, 29, 4, steel, "#e4cfad");
-  oval(0, 236, 29, 4, v(232, 240, "#3b3436", "#b9a385"), "#fff5dd");
-  line("M-28 217 H28 M-28 221 H28", "#44434d83");
-  ctx.restore();
-  // Front of the spring is sectioned so the moving magnet stays visible.
-  sides(() => {
-    const pitch = (125 - travel) / 7;
-    const wire = h(36, 62, "#684330", "#fadb98", "#fffbd3", "#c5914b", "#7a3621", "#c89454");
-    for (let i = 0; i < 7; i++) {
-      ctx.save();
-      ctx.translate(0, 176 + travel + pitch * i);
-      const coil = "M39 0 Q78 4 39 " + pitch;
-      line(coil, "#351913", 8);
-      line(coil, wire, 6);
-      line(coil, "#ffe9c497", 1);
-      oval(39, pitch, 3, 3, "#ae6835", "#fae8bb");
-      ctx.restore();
-    }
-  });
-  function key(x, letter, main = false) {
-    ctx.save();
-    ctx.translate(x, main ? travel : 0);
-    glow(0, 148, 146, 41, "#0e0705a8");
-    const shell = new Path2D("M-114 57 Q-111 48 -100 48 H100 Q111 48 114 57 L132 134 Q136 149 122 151 Q0 155 -122 151 Q-136 149 -132 134 Z");
-    shape(
-      shell,
-      main
-        ? h(-133, 133, "#ed6f22", "#ff9c62", "#fa742f", "#ed521c", "#cf370a", "#8a1c06", "#eb6627")
-        : h(-133, 133, "#dfc9ac", "#eee1c9", "#997b62", "#645042", "#ad896f"),
-      main ? "#ff853e" : "#aa9c8e"
-    );
-    shape(shell, v(91, 154, "#ffffff27", "#32100810", "#450b0348", "#2c07044d"));
-    line("M-125 142 Q-3 147 125 142", main ? "#ffa46c88" : "#ffe3c777", 2);
-    line("M-122 131 L-111 81", "#ffffff5c", 3);
-    line("M113 82 L125 136", "#fff5b142", 1.5);
-    const face = new Path2D("M-111 55 Q-105 33 -78 33 Q0 31 78 33 Q105 33 111 55 L118 78 Q121 98 99 99 Q0 102 -99 99 Q-121 98 -118 78 Z");
-    shape(
-      face,
-      main ? v(33, 99, "#ffae6b", "#ff7135", "#ff672e", "#ff9b58") : v(33, 99, "#fff8dc", "#dfccb2", "#ffedd4"),
-      main ? "#ffcba2" : "#fff4e2",
-      2
-    );
-    line("M-110 91 Q-106 96 -92 96 H-10 M72 96 H94", "#fffee695", 2);
-    line("M-82 37 Q0 34 82 37", "#fffdec8f", 2);
-    ctx.textAlign = "center";
-    ctx.font = "bold 56px Roboto, sans-serif";
-    ctx.fillStyle = main ? "#b33011" : "#fff8ed";
-    ctx.fillText(letter, 0, 88);
-    ctx.fillStyle = main ? "#fff8e8" : "#9c8270";
-    ctx.fillText(letter, 0, 86);
-    if (letter === "J") box(-25, 94, 50, 4, 2, "#cabbac", "#ffecd9");
-    ctx.restore();
-  }
-  key(-281, "J");
-  key(281, "L");
-  box(-450, 0, 900, 362, 0, h(-450, 450, "#120f10d1", "#201a17ab", "#23191408", "#24191408", "#100f13ab", "#100d12d8"));
-  key(0, "K", true);
-  glow(-96, 97 + travel, 50, 9, "#ffe9d77c");
-  glow(101, 33 + travel, 85, 27, "#ff9e594a");
+  const cue = (p, a, b) => smooth((p - a) / (b - a));
 
-  // Fringing field from the key's own magnet.
-  sides(() => {
-    for (let i = 0; i < 4; i++) {
-      const y = 236 + travel;
-      line("M8 " + y + " C" + (47 + i * 16) + " " + (y + 25) + " " + (44 + i * 9) + " " + (y - 27 - i * 7) + " 20 " + (y - 24), "#ffcf7e8a", 1.35);
-    }
-  });
-  // The lower contours bend around the shield, or pass through to the sensor.
-  if (mode !== 0) {
-    const shield = mode === 2;
-    ctx.save();
-    ctx.globalAlpha = 0.09 + 0.91 * strength;
-    glow(0, 493, 335, shield ? 142 : 220, "#fa42158f");
-    glow(0, 468, 170, shield ? 106 : 188, "#ff7c3870");
-    const color = v(307, 525, "#fffdbd", "#ffc478", "#ff8237", "#ff612a", "#c6542b21");
-    sides(() => {
-      for (let i = 0; i < 10; i++) {
-        const base = i * 26 + 10;
-        const curve = shield
-          ? "M" + base + " 521 Q" + base * 0.55 + " " + (374 + i * 16) + " " + (166 + i * 17) + " " + (366 + i * 9) + " T480 " + (385 + i * 11)
-          : "M" + base + " 521 C" + base + " 397 " + i * 11 + " 316 " + (8 + i * 3) + " 309";
-        line(curve, "#ff8f2719", 8);
-        line(curve, color, 1.5);
-        ctx.save();
-        ctx.setLineDash([16, 145]);
-        ctx.lineDashOffset = -(t * 660 + i * 28);
-        line(curve, "#ffe9aa", 2);
-        ctx.restore();
-      }
-    });
-    ctx.restore();
-    if (shield) {
-      glow(0, 371, 197, 54, "#7affed42");
-      box(-110, 355, 220, 20, 5, h(-110, 110, "#3c636c", "#e2fffb", "#78989e", "#d9ffff", "#506775", "#89d6cd"), "#bafff9");
-      line("M-103 369 H103", "#194045", 2);
-      line("M-96 373 H96", "#8fffeb", 2);
-      glow(0, 373, 155, 14, "#57ffec7e");
-    }
+  function description(mode, zh, initial) {
+    if (mode === 1)
+      return zh ? "电磁铁关闭，按下橙色键帽后电脑收到 K。" : "Pressing the orange key sends K to the computer with the electromagnet off.";
+    if (mode === 2)
+      return zh
+        ? "按下 K 键时，研究系统根据磁场变化推断出按键，右侧显示识别结果 K。"
+        : "The display shows the inferred K, identified from the magnetic field change during a real keypress.";
+    return initial;
   }
-  // A small indicator under the key represents the sensor response.
-  sides(() => {
-    for (let i = 0; i < 3; i++) {
-      box(34 + i * 9, 309, 6, 23, 2, v(309, 332, "#46362c", "#f2dbb5", "#927458", "#fff7cd"));
-    }
-  });
-  box(-40, 302, 80, 26, 5, v(302, 328, "#83807e", "#393c40", "#1a191c"), "#aba89d");
-  box(-36, 308, 72, 16, 3, "#101113", "#615347");
-  ctx.save();
-  ctx.globalAlpha = response;
-  glow(0, 314, 127, 68, "#ff661197");
-  glow(0, 314, 65, 32, "#ff992abd");
-  ctx.restore();
-  box(-24, 313, 48, 6, 3, response > 0.5 ? "#fffbd3" : "#806f60");
-  if (!compact) {
-    // Keep the component names outside the moving assembly.
-    ctx.font = "500 21px Roboto, sans-serif";
-    const label = (title, x, ax, ay, color) => {
-      const tip = x * 0.73;
-      const path = "M" + ax + " " + ay + " L" + tip + " 257 H" + x * 0.93;
-      glow(x + (x > 0 ? 55 : -55), 257, 133, 43, "#0d0b0adb");
-      line(path, "#0e0b0a77", 3);
-      line(path, color, 1.3);
-      oval(ax, ay, 4, 4, color, "#1b1612");
-      ctx.fillStyle = color;
-      ctx.textAlign = x > 0 ? "left" : "right";
-      ctx.fillText(title, x, 264);
+
+  function sample(p, mode) {
+    const injection = mode === 0;
+    const listening = mode === 2;
+    const down = injection ? 0 : cue(p, 0.105, 0.34);
+    const field = injection ? cue(p, 0.045, 0.345) : 0;
+    const sensed = p >= 0.33;
+    const received = p >= 0.63;
+    return { injection, listening, down, field, sensed, received, detected: [p >= 0.105, sensed, received] };
+  }
+
+  // Direct manipulation uses the same three illustration modes as the
+  // buttons. Project pages show a shorter crop of the same artwork.
+  const inset = 39;
+  function targets(canvas, currentMode, project = false) {
+    const hit = (event) => {
+      const box = canvas.getBoundingClientRect();
+      const x = (1120 * (event.clientX - box.left)) / box.width;
+      const pad = project ? inset : 0;
+      const y = pad + ((700 - 2 * pad) * (event.clientY - box.top)) / box.height;
+      const mode = currentMode();
+      if (Math.abs(x - 359) < 120 && y > 98 && y < 294) return mode === 2 ? 2 : 1;
+      if (mode !== 2 && Math.abs(x - 359) < 140 && y > 418 && y < 663) return 0;
     };
-    label(zh ? "霍尔传感器" : "Hall sensor", -230, -23, 315, "#fff5e8");
-    if (mode === 2) label(zh ? "屏蔽层" : "Shield", 230, 96, 367, "#acfff5");
-    else label(zh ? "磁铁" : "Magnet", 230, 16, 224 + travel, "#fff5e8");
+    canvas.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch" || event.buttons) return;
+      canvas.classList.toggle("key-target", hit(event) !== undefined);
+    });
+    canvas.addEventListener("pointerleave", () => canvas.classList.remove("key-target"));
+    return hit;
   }
-  ctx.restore();
-};
+
+  function paint(g, { images, p, mode, zh, compact = false, project = false, poster = false }) {
+    const { injection, listening, down, field, received } = sample(p, mode);
+    const tr = (en, cn) => (zh ? cn : en);
+    const mint = "#80f4e0",
+      pale = "#e1effe";
+    const response = cue(p, 0.304, 0.4);
+    const arrival = cue(p, 0.605, 0.7);
+    const signal = cue(p, 0.356, 0.641);
+    const cx = 359,
+      cy = 341;
+    const target = cy - 34;
+    g.save();
+    g.lineCap = g.lineJoin = "round";
+    function gradient(y, y2, ...colors) {
+      const grad = g.createLinearGradient(0, y, 0, y2);
+      colors.forEach((c, i) => grad.addColorStop(i / (colors.length - 1), c));
+      return grad;
+    }
+    function glow(x, y, w, h, c) {
+      g.save();
+      g.translate(x, y);
+      g.scale(w, h);
+      const light = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      light.addColorStop(0, c);
+      light.addColorStop(1, c.slice(0, 7) + "00");
+      g.fillStyle = light;
+      g.fillRect(-1, -1, 2, 2);
+      g.restore();
+    }
+    function rect(x, y, w, h, r, fill, stroke, weight = 1) {
+      g.beginPath();
+      g.roundRect(x, y, w, h, r);
+      if (fill) {
+        g.fillStyle = fill;
+        g.fill();
+      }
+      if (stroke) {
+        g.lineWidth = weight;
+        g.strokeStyle = stroke;
+        g.stroke();
+      }
+    }
+    function line(path, color, weight = 1) {
+      g.strokeStyle = color;
+      g.lineWidth = weight;
+      g.stroke(path);
+    }
+    function dot(x, y, r, fill) {
+      g.beginPath();
+      g.arc(x, y, r, 0, 2 * Math.PI);
+      g.fillStyle = fill;
+      g.fill();
+    }
+    function text(value, x, y, px, color, weight = 550) {
+      g.fillStyle = color;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.font = weight + " " + px + "px Roboto, system-ui, sans-serif";
+      g.fillText(value, x, y);
+    }
+    g.fillStyle = gradient(0, 700, "#0c172b", "#20334b", "#0c1527");
+    g.fillRect(0, 0, 1120, 700);
+    glow(294, 276, 548, 344, "#7f8db659");
+    glow(942, 246, 350, 388, "#23617a40");
+    glow(350, 529, 474, 295, injection ? "#c2582938" : "#1c908d2c");
+    // Very faint floor lines, below the illustrated equipment.
+    for (let i = -8; i <= 8; i++) {
+      const x = 550 + i * 97;
+      line(new Path2D("M" + x + " 435L" + (x + i * 62) + " 700"), "#cedcff0b", 1.2);
+    }
+    for (let i = 0; i < 6; i++) line(new Path2D("M0 " + (447 + 7 * i * i) + "h1120"), "#c3d9fe0a", 1.2);
+    glow(350, 495, 485, 65, "#020914a0");
+
+    // The front legends and PCB stay in the same registration across all
+    // three views. In the injection view the cap's displacement is zero.
+    const layer = (img, dy = 0) => g.drawImage(img, cx - 368, cy - 322 + dy, 736, 644);
+    layer(images.keyrow);
+    layer(images.cap, down * 38);
+    if (injection) {
+      glow(cx, 611, 213, 34, "#030712ec");
+      glow(cx, 595, 180, 35, "#ea73344c");
+      const flux = gradient(target - 25, 600, "#ffdb8f", "#fff1ba", "#ffac54", "#f6822e", "#ed6a1840");
+      const loops = (front) => {
+        g.save();
+        g.globalAlpha = 0.07 + 0.9 * field;
+        for (const s of [-1, 1]) {
+          g.save();
+          g.translate(cx, 0);
+          g.scale(s, 1);
+          for (let i = 0; i < 5; i++) {
+            const w = 107 + 40 * i;
+            const top = target + 7 + 24 * i;
+            const trail = new Path2D();
+            trail.moveTo(6 + i * 6, 498);
+            trail.bezierCurveTo(7 + i * 7, top - 24, w * 0.42, top - 21, w * 0.775, top + 10);
+            trail.bezierCurveTo(w * 1.16, top + 51, w * 0.985, 563, w * 0.42, 580);
+            trail.quadraticCurveTo(31, 595, 5, 574);
+            if (front) {
+              g.save();
+              g.setLineDash([20, 830 + i * 20]);
+              g.lineDashOffset = -(p * 1110 + i * 107);
+              line(trail, "#fffbdc", 3.2);
+              g.restore();
+            } else {
+              line(trail, "#ff78261c", 12);
+              line(trail, "#ffb95541", 5);
+              line(trail, flux, 1.62);
+            }
+          }
+          g.restore();
+        }
+        g.restore();
+      };
+      loops(false);
+      loops(true);
+      layer(images.coil, -17);
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha = field;
+      glow(cx, 510, 162, 101, "#ff510345");
+      glow(cx, 471, 91, 39, "#ff9a296f");
+      glow(cx, 419, 44, 158, "#ff933b65");
+      glow(cx, 475, 58, 13, "#ffbf688f");
+      g.restore();
+    } else {
+      // A reference line stays at the resting position during normal travel.
+      g.save();
+      g.setLineDash([7, 6]);
+      const y = 203;
+      line(new Path2D("M212 " + y + "H486"), "#ecfeffb8", 1.8);
+      g.restore();
+      if (down > 0.04) {
+        const x = cx + 117,
+          bottom = y + down * 39;
+        line(new Path2D("M" + x + " " + y + "V" + bottom + "m-7 -8l7 8 7 -8"), mint, 3.2);
+      }
+      g.save();
+      g.globalAlpha = down;
+      for (const s of [-1, 1])
+        for (let i = 0; i < 4; i++) {
+          const w = s * (30 + 8 * i);
+          const y = cy - 98 + 38 * down;
+          const trail = new Path2D();
+          trail.moveTo(cx, y);
+          trail.bezierCurveTo(cx + w, y - 7, cx + 1.25 * w, y + 25 + i * 7, cx, target + 3);
+          line(trail, "#ffca74b8", 1.9);
+        }
+      g.restore();
+    }
+    g.save();
+    g.globalAlpha = response;
+    glow(cx, target, 110, 65, injection ? "#ff6027df" : "#35e8d4b8");
+    glow(cx, target, 52, 21, injection ? "#ffad36fb" : "#86fff9d5");
+    dot(cx, target, 8, "#fff6cd");
+    g.restore();
+    // A small pulse links the observed event to the illustrated output.
+    const wire = new Path2D("M665 339 H781");
+    if (!listening) {
+      line(wire, "#020d1abb", 12);
+      line(wire, "#587382", 6);
+      line(wire, "#bedce5", 1.4);
+      const x = 665 + 116 * signal;
+      line(new Path2D("M665 339 H" + x), mint, 5);
+      if (signal > 0 && signal < 1) {
+        glow(x, 339, 55, 36, "#40ffecb2");
+        dot(x, 339, 7, "#dffff7");
+      }
+    }
+    if (listening) {
+      for (let i = 0; i < 4; i++) {
+        g.save();
+        g.globalAlpha = (0.96 - i * 0.185) * cue(p, 0.3 + i * 0.05, 0.47 + i * 0.05);
+        const curve = new Path2D();
+        curve.ellipse(cx, 405, 97 + i * 64, 43 + i * 28, 0, 0.58, Math.PI - 0.58);
+        line(curve, mint, 4 - i * 0.32);
+        g.restore();
+      }
+    } else if (!injection) {
+      // Keep the unpowered coil in view for a direct comparison.
+      glow(cx, 611, 213, 34, "#030712ec");
+      g.save();
+      g.globalAlpha = 0.56;
+      layer(images.coil, -17);
+      g.restore();
+    }
+
+    // Front-facing readout. Keep the K larger than labels at phone width.
+    glow(918, 493, 229, 36, "#000818de");
+    rect(875, 402, 82, 86, 9, gradient(402, 483, "#0e1926", "#4a5f72", "#7b8c9f"));
+    rect(817, 478, 198, 15, 7, gradient(478, 493, "#e1e8ee", "#738597", "#354451"), "#98aac9", 1);
+    rect(747, 168, 338, 278, 23, gradient(168, 448, "#a6bdd4", "#526783", "#22354b", "#94acc8"), "#c9d4e299", 1.5);
+    rect(751, 172, 330, 268, 20, "#111f33", "#0a0f17", 3);
+    rect(759, 180, 314, 249, 13, gradient(180, 429, "#0a1529", "#081721"), "#56687a88");
+    if (arrival > 0) {
+      g.save();
+      g.globalAlpha = arrival;
+      glow(914, 327, 176, 151, "#11988660");
+      glow(913, 328, 127, 98, "#2ccfaf25");
+      g.restore();
+    }
+    dot(916, 435, 2.5, received ? mint : "#8697b0");
+    if (!poster) {
+      text(listening ? tr("Inferred key", "推断的按键") : tr("Computer", "电脑输入"), 916, 226, compact ? 43 : 32, pale, 520);
+      line(new Path2D("M786 260h260"), "#81aac75a", 1.4);
+    }
+    const by = poster ? 315 : 350;
+    if (received) {
+      g.save();
+      g.translate(916, by);
+      const size = 1 + 0.075 * Math.sin(arrival * Math.PI);
+      g.scale(size, size);
+      g.shadowColor = "#45e2c88f";
+      g.shadowBlur = 13;
+      text("K", 0, 0, poster ? 217 : 166, "#acffeb", 680);
+      g.restore();
+    }
+    if (!received) rect(913, by - 58, 6, 106, 3, "#768fa6");
+
+    if (!poster) {
+      const labelSize = compact ? 43 : 30;
+      // Put action and source on opposite sides of the composition so that
+      // the stationary key, the external magnet and the K are visible together.
+      if (project) {
+        text(
+          injection ? tr("Key stays up", "键帽未动") : down > 0.45 ? tr("Key pressed", "键帽按下") : tr("Key up", "键帽抬起"),
+          cx,
+          72,
+          labelSize,
+          "#e2ecfb"
+        );
+      }
+      if (listening) {
+        text(tr("Magnetic signal", "按键磁信号"), cx, 589, labelSize, mint);
+      } else {
+        const source = field > 0 ? tr("Electromagnet on", "电磁铁通电") : tr("Electromagnet off", "电磁铁关闭");
+        text(source, cx, 631, labelSize, field > 0 ? "#ffbe75" : "#c6d3e1");
+      }
+      if (!compact) {
+        const endpoint = target + 3;
+        const callout = new Path2D("M" + cx + " " + endpoint + "l69 64H525");
+        line(callout, "#0b1929c9", 5);
+        line(callout, "#eefffbdf", 1.8);
+        dot(cx, endpoint, 5, "#efffff");
+        rect(520, endpoint + 40, 166, 50, 13, "#0b1929ef", "#b1d7df61");
+        text(tr("Hall sensor", "霍尔传感器"), 603, endpoint + 65, 26, "#e7f7ff");
+      }
+      const state = received ? tr("K received", "收到 K") : tr("No input", "无输入");
+      const what = listening ? (received ? tr("K identified", "识别出 K") : tr("Listening", "等待按键")) : state;
+      line(new Path2D("M882 539H950"), received ? "#80f4e08c" : "#8798ad6a", 2);
+      text(what, 916, 590, labelSize, received ? mint : "#c6d3e1", 530);
+    }
+    g.restore();
+  }
+  return { sample, paint, targets, inset, description, duration: 3580 };
+})();

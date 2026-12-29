@@ -15,7 +15,7 @@
     return {
       read: () => String(input.valueAsNumber * scale + offset),
       apply(value) {
-        if (!/^\d{1,3}$/.test(value)) return;
+        if (!/^(?:\d{1,3}|1000)$/.test(value)) return;
         const index = (Number(value) - offset) / scale;
         if (!Number.isInteger(index) || index < Number(input.min) || index > Number(input.max)) return;
         input.value = index;
@@ -104,9 +104,12 @@
   // Only predefined choices and valid integer stops reach a control.
   const query = new URL(location.href).searchParams;
   const target = location.hash.slice(1);
-  for (const [name, control] of settings.get(target) || []) {
-    if (query.getAll(name).length === 1) control.apply(query.get(name));
+  function restore(id) {
+    for (const [name, control] of settings.get(id) || []) {
+      if (query.getAll(name).length === 1) control.apply(query.get(name));
+    }
   }
+  restore(target);
 
   function paramsFor(id) {
     const params = new URLSearchParams();
@@ -114,6 +117,7 @@
     // Record related values together, even when one still has its original
     // value. For example, a camera result needs both the arrow and the snow.
     if (
+      id === "injection" ||
       lastEdited === id ||
       fields.some(([, control]) => control.read() !== control.initial) ||
       (id === "hardware" && document.documentElement.classList.contains("field-playing"))
@@ -130,9 +134,10 @@
   function edited(event) {
     const element = event.target;
     if (element.closest("a")) return;
-    const id = element.closest(".chapter")?.firstElementChild.id || element.closest(".study-lab")?.id;
+    const id = element.closest(".chapter")?.firstElementChild.id || element.closest(".study-lab, .experiment[id]")?.id;
     if (id && settings.has(id)) lastEdited = id;
   }
+  study.querySelector("#injection canvas")?.addEventListener("pointerup", edited);
   study.addEventListener("input", edited);
   study.addEventListener("click", edited);
   window.addEventListener("hashchange", () => {
@@ -141,7 +146,7 @@
   language?.addEventListener("edition-link", () => {
     let id = language.hash.slice(1);
     if (lastEdited) {
-      const section = document.getElementById(lastEdited)?.closest(".chapter, .study-lab");
+      const section = document.getElementById(lastEdited)?.closest(".chapter, .study-lab, .experiment");
       const rect = section?.getBoundingClientRect();
       if (rect && rect.height && rect.top < innerHeight && rect.bottom > 80) id = lastEdited;
     }
@@ -194,4 +199,19 @@
   }
   enable(study.querySelector(".chapter-share"), current);
   enable(study.querySelector(".lab-share"), () => "interactive");
+
+  const keyFigure = study.querySelector("#injection");
+  if (keyFigure) {
+    function bindKeyFigure() {
+      figure("injection", {
+        event: choices("#injection .ex-choices", ["injection", "typing", "listening"]),
+        frame: range("#injection .ex-bar input[type=range]"),
+      });
+      if (target === "injection") restore(target);
+      enable(keyFigure.querySelector(".ex-share"), () => "injection");
+    }
+    // Image decoding may finish either side of this deferred script.
+    if (keyFigure.querySelector(".ex-views").hidden) keyFigure.addEventListener("key-figure-ready", bindKeyFigure, { once: true });
+    else bindKeyFigure();
+  }
 })();

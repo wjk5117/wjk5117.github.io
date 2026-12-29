@@ -158,7 +158,7 @@ async function render() {
         .map((id) => `<div><img src="${uri("assets/research/plates/" + id + "-th.webp")}">${data.titles[id]} · ${data.venues[id]}</div>`)
         .join("");
       await renderCard("publications", `<h1>${zh ? "研究论文" : "Publications"}</h1><div class="strip">${strip}</div>`, { footer: research });
-      const demos = ["maglens-overview", "dualstrike-defense", "polaris-headings", "metro-decoder"]
+      const demos = ["maglens-interactive", "dualstrike-injection", "polaris-headings", "metro-decoder"]
         .map((key) => {
           const id = key.split("-")[0];
           return `<div><img src="${uri("assets/research/previews/" + key + ".webp")}">${data.titles[id]}</div>`;

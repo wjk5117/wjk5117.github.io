@@ -13,7 +13,7 @@
     let top = -Infinity;
     let id = "";
     const landmarks = document.querySelectorAll(
-      ".home-section, .work-story[id], .observatory-scene, .demo-set, .news-year, .news-item[id], ol.bibliography > li:not(.unloaded), .study-lab, .chapter:not([hidden])"
+      ".home-section, .work-story[id], .observatory-scene, .demo-set, .news-year, .news-item[id], ol.bibliography > li:not(.unloaded), .experiment[id], .study-lab, .chapter:not([hidden])"
     );
     for (const item of landmarks) {
       const box = item.getBoundingClientRect();

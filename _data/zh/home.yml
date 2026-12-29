@@ -41,7 +41,7 @@
 "Research projects": "研究项目"
 "All projects": "全部项目"
 "A handheld scanner traces the outline of steel bars and measures how deep they lie in concrete.": "手持扫描仪测量墙面的磁场，还原钢筋轮廓并估计埋深。"
-"Can a keyboard register a press when the key never moves? We tested six Hall-effect keyboards.": "键帽没动，键盘却记录了一次输入。我们在六款磁轴键盘上研究了这一风险。"
+"An electromagnet beneath a Hall-effect keyboard can trigger a keystroke without moving the key.": "键帽没动，电脑却收到了输入。触发这次按键的是键盘下方的电磁铁。"
 "A robot reads magnetic tags in the floor to correct its position and heading without a camera.": "机器人驶过地面的磁标记，就能校正位置和航向，无需摄像头。"
 "A car reads magnetic road markings even when rain, snow or dust obscures the paint.": "雨雪或沙尘遮住标线时，车辆仍能通过路面的磁标记辨认车道信息。"
 "Background": "个人简介"

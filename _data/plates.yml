@@ -59,17 +59,7 @@ chen2026dualstrike:
   parts:
     - [3, Keycap, Pressing the cap moves the stem. A spring returns it when the finger lifts., 32, 42, 1.62, 0, 0, 2.36]
     - [2, Magnet, A small magnet moves with the stem. That motion changes the field at the sensor., -23, 12, 2.1, 0, 0, 1.22]
-    - [
-        1,
-        Hall sensor,
-        The chip on the circuit board senses magnetic fields. We evaluated two ways to shield it from interference.,
-        11,
-        16,
-        2.4,
-        0,
-        -0.23,
-        0.72,
-      ]
+    - [1, Hall sensor, The Hall sensor responds both to the magnet in the key and to an external magnetic field., 11, 16, 2.4, 0, -0.23, 0.72]
 wang2024polaris:
   id: polaris
   name: Polaris

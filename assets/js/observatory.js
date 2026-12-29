@@ -53,7 +53,7 @@
     const scene = current && activeScenes.get(current.id);
     if (scene && current.getBoundingClientRect().top < innerHeight * 0.6) {
       url.hash = current.id;
-      if (scene.g && (scene.p || scene.mode || scene.mask || scene.evidence.open)) url.searchParams.set("state", scene.encode());
+      if (scene.g && (scene.keyboard || scene.p || scene.mode || scene.mask || scene.evidence.open)) url.searchParams.set("state", scene.encode());
     } else url.hash = "";
     language.href = url.toString();
   });
@@ -62,6 +62,8 @@
     constructor(root) {
       this.root = root;
       this.id = root.id;
+      // If the key renderer could not load, keep its poster and sources.
+      if (this.id === "dualstrike" && typeof KeyEventScene === "undefined") return;
       this.view = projection(this.id);
       const find = (s) => root.querySelector(s);
       this.canvas = find("canvas");
@@ -89,6 +91,7 @@
       this.distance = find(".stage-offset");
       this.lift = this.transit = 0;
       this.images = {};
+      this.retries = 0;
       this.frame = 0;
       this.last = 0;
       this.playing = false;
@@ -101,9 +104,11 @@
       this.sweep = 0;
       this.wall = this.id === "maglens";
       this.keyboard = this.id === "dualstrike";
-      this.opening = false;
-      this.restore();
-      this.dots = Array.from({ length: this.keyboard ? 10 : this.wall || this.angle ? 9 : 3 }, () => {
+      this.zh = zh;
+      this.initialAlt = this.canvas.getAttribute("aria-label");
+      const restored = this.restore();
+      this.intro = this.keyboard && !restored;
+      this.dots = Array.from({ length: this.wall || this.angle ? 9 : 3 }, () => {
         const s = document.createElement("span");
         this.signal.appendChild(s);
         return s;
@@ -150,7 +155,14 @@
         await Promise.all(
           layers.map((img) => {
             this.images[img.dataset.image] = img;
-            img.src = img.dataset.src;
+            if (!img.hasAttribute("src")) img.src = img.dataset.src;
+            else if (img.complete && !img.naturalWidth) {
+              // WebKit may retain a failed request when given the same URL.
+              // Keep successful and pending layers on the original URL.
+              const source = new URL(img.dataset.src, document.baseURI);
+              source.searchParams.set("retry", String(++this.retries));
+              img.src = source.href;
+            }
             // decode() can be cancelled on navigation, even for a cached file.
             return img.decode().catch((error) => {
               if (!img.complete || !img.naturalWidth) throw error;
@@ -165,6 +177,10 @@
         return;
       }
       this.ready = true;
+      if (this.intro) {
+        this.playing = motion();
+        this.p = this.playing ? 0 : 1;
+      }
       this.root.querySelector(".stage-still").hidden = true;
       this.controls.inert = false;
       this.controls.removeAttribute("aria-busy");
@@ -179,6 +195,7 @@
         this.canvas.width = size;
         this.canvas.height = (size * height) / width;
       }
+      this.compact = this.canvas.clientWidth < 510;
       this.draw();
     }
     encode() {
@@ -195,6 +212,7 @@
       this.mask = Number(mask) & 511;
       this.evidence.open = evidence === "show";
       this.restoreClosed = evidence === "hide";
+      return true;
     }
     listen() {
       this.retry.addEventListener("click", () => this.load());
@@ -203,9 +221,7 @@
           this.stop();
           return;
         }
-        if (this.keyboard) {
-          if (this.p === 0 || this.p === 1) this.opening = this.p === 1;
-        } else if (this.complete()) this.rewind();
+        if (this.complete()) this.rewind();
         if (this.wall && this.mask & (1 << cells[this.index])) this.advance();
         this.playing = true;
         this.last = 0;
@@ -232,7 +248,6 @@
         if (this.wall) this.scan(+this.range.value);
         else {
           this.p = Number(this.range.value) / 1000;
-          this.opening = false;
         }
         this.draw();
       });
@@ -248,18 +263,16 @@
       });
       this.choices.forEach((btn, i) =>
         btn.addEventListener("click", () => {
+          if (this.keyboard) {
+            this.replayKey(i);
+            return;
+          }
           if (this.mode === i) return;
           if (this.id === "metro") {
             this.stop();
             this.rewind();
           }
           this.mode = i;
-          // Reopen a closed keyboard so the newly selected shield is visible.
-          if (this.keyboard && this.p > 0.65) {
-            this.playing = this.opening = motion();
-            if (!this.playing) this.p = 0;
-            this.last = 0;
-          }
           this.draw();
           this.schedule();
         })
@@ -285,7 +298,6 @@
           }
           this.scan(cells.indexOf((y + 1) * 3 + (x + 1)));
         } else if (this.keyboard) {
-          this.opening = false;
           this.p = clamp(Math.round((u / width) * 1000) / 1000);
         } else {
           const [a] = this.view.at(0, 1);
@@ -303,13 +315,14 @@
         }
         this.draw();
       };
+      const keyTarget = this.keyboard && KeyEventScene.targets(this.canvas, () => this.mode);
       this.canvas.addEventListener("pointerdown", (e) => {
         if (!e.isPrimary || e.button !== 0) return;
         this.pointer = e.pointerId;
         this.canvas.setPointerCapture(e.pointerId);
         // Defer touch input until it has a direction. Scrolling the page
         // across a canvas must not scan a tile or reposition a vehicle.
-        this.pending = e.pointerType === "touch" ? e : null;
+        this.pending = this.keyboard || e.pointerType === "touch" ? e : null;
         if (!this.pending) {
           this.stop();
           move(e, true);
@@ -339,6 +352,11 @@
       this.canvas.addEventListener("pointerup", (e) => {
         if (this.pointer !== e.pointerId || !this.pending) return;
         if (Math.hypot(e.clientX - this.pending.clientX, e.clientY - this.pending.clientY) < 9) {
+          if (this.keyboard) {
+            const target = keyTarget(e);
+            this.replayKey(target ?? this.mode, target === this.mode && this.complete());
+            return;
+          }
           this.stop();
           move(e, true);
         }
@@ -359,8 +377,14 @@
         else this.schedule();
       });
     }
+    replayKey(mode, clearStill = false) {
+      this.mode = mode;
+      this.p = motion() || clearStill ? 0 : 1;
+      this.playing = motion();
+      this.last = 0;
+      this.draw();
+    }
     rewind() {
-      this.opening = false;
       this.p = this.sweep = this.mask = this.index = this.lift = this.transit = 0;
     }
     advance() {
@@ -394,7 +418,7 @@
       if (!this.visible || document.hidden) return;
       const ambient = motion();
       const moving = this.playing || this.lift > 0;
-      if (!moving && (!ambient || (this.wall && this.complete()))) return;
+      if (!moving && (this.keyboard || !ambient || (this.wall && this.complete()))) return;
       const dt = this.last ? Math.min(100, now - this.last) : 0;
       if (this.last && dt < (moving ? 29 : 62)) {
         this.schedule();
@@ -412,11 +436,11 @@
             if (!this.complete()) this.advance();
           }
         } else if (this.keyboard) {
-          this.p = clamp(this.p + ((this.opening ? -1 : 1) * dt) / 2100);
+          this.p = clamp(this.p + dt / KeyEventScene.duration);
         } else {
           this.p = clamp(this.p + dt / 6400);
         }
-        if (this.opening ? this.p <= 0 : this.complete()) this.playing = false;
+        if (this.complete()) this.playing = false;
       }
       this.draw();
       this.schedule();
@@ -445,15 +469,13 @@
         if (count === 5) this.distance.textContent = "+" + ((2 * this.y) / 0.294).toFixed(1) + " cm";
         text = count === 5 ? say("Located · ", "已定位 · ") + this.mode + "°" : say(count + " / 5 magnets", count + " / 5 块磁铁");
       } else {
-        const { layer, material } = this.choices[this.mode].dataset;
-        this.shield = layer;
-        this.detected = this.dots.map((_, i) => i * 10 < Number(material));
-        const percent = (layer === "plate" ? "" : "≈") + material + "%";
-        text = say("Material " + percent, "用料 " + percent);
+        const cap = this.down > 0.42 ? say("Key pressed", "按下 K 键") : this.injection ? say("No press", "键帽未动") : say("Key up", "键帽抬起");
+        const result = this.received ? say("K received", "收到 K") : this.sensed ? say("Detected", "传感器响应") : say("No input", "无输入");
+        text = cap + " · " + result;
       }
       // Reveal the paper's finding after the observation, or on request
       // via the native disclosure. Preserve a manual close on subsequent frames.
-      const observed = this.keyboard ? this.mode === 1 || this.complete() : this.detected.every(Boolean);
+      const observed = this.keyboard ? this.injection && this.received : this.detected.every(Boolean);
       if (observed && !this.reported) {
         this.reported = true;
         if (!this.restoreClosed) this.evidence.open = true;
@@ -462,6 +484,7 @@
       // Take the visitor straight to the matching trial on the detailed page.
       if (this.trial !== this.mode) {
         this.trial = this.mode;
+        if (this.keyboard) this.canvas.setAttribute("aria-label", KeyEventScene.description(this.mode, zh, this.initialAlt));
         if (this.angle) this.source.search = "heading=" + this.mode;
         if (this.id === "metro") this.source.search = "arrow=" + ["straight", "left", "either"][this.mode] + "&snow=heavy";
       }
@@ -479,18 +502,11 @@
         "aria-valuetext",
         (this.wall ? say("Spot " + (value + 1), "位置 " + (value + 1)) : Math.round(value / 10) + "%") + " · " + text + distance
       );
-      const separate = this.keyboard && (this.p === 1 || (this.opening && this.p > 0));
-      const action = this.playing ? "pause" : separate ? "open" : this.complete() ? "again" : "play";
+      const action = this.playing ? "pause" : this.complete() ? "again" : "play";
       if (this.action !== action) {
         this.action = action;
         this.play.querySelector("path").setAttribute("d", this.playing ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 4v16l13-8z");
-        this.label.textContent = this.playing
-          ? say("Pause", "暂停")
-          : separate
-            ? say("Separate", "拆开")
-            : this.complete()
-              ? say("Replay", "重播")
-              : this.startLabel;
+        this.label.textContent = this.playing ? say("Pause", "暂停") : this.complete() ? say("Replay", "重播") : this.startLabel;
       }
     }
     draw() {

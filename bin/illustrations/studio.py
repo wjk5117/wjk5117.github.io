@@ -28,6 +28,7 @@ parser.add_argument(
         "defense",
         "clearance",
         "keyboard",
+        "keyevent",
     ),
 )
 parser.add_argument("file", type=Path)

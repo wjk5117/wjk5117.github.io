@@ -12,7 +12,6 @@ const ObservatoryPainter = (() => {
     metro: [61, 44, 12.85, 4.35, 1.525],
     polaris: [120, 45, 13.4, 6.05, 1.938],
     maglens: [0, 74, 130, 54.8, 0],
-    dualstrike: [14, 23, 10.96, 8.14, 0],
   };
   // Polaris Fig. 18a, expressed in sensor pitch units. One grid interval
   // spans two sensors. Rotating the tag keeps the vehicle's route fixed.
@@ -34,6 +33,7 @@ const ObservatoryPainter = (() => {
   };
   const rotate = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
   function projection(id) {
+    if (id === "dualstrike") return null;
     const [angle, elevation, scene, device, reader] = views[id];
     const a = radians(angle),
       e = radians(elevation),
@@ -584,105 +584,15 @@ const ObservatoryPainter = (() => {
     vignette(g, 0.53);
   }
 
-  // Orthographic section of a Hall keyboard. All layers have the same pivot.
-  // K, its sensor and the gold patch stay on one vertical as the stack closes.
-  function keyboardScene(g, { images, view, time, p, shield }) {
-    const { at, plane, device } = view;
-    const open = 1 - fade(p);
-    const top = 1.52 * open;
-    const base = -0.5 - 1.31 * open;
-    const layer = (image, z) => {
-      const [x, y] = at(0, 0, z);
-      g.drawImage(image, x - device / 2, y - device * 0.175, device, device * 0.35);
-    };
-    const light = g.createLinearGradient(140, 0, 830, height);
-    light.addColorStop(0, "#192f4d");
-    light.addColorStop(0.54, "#23344d");
-    light.addColorStop(1, "#3c3040");
-    g.fillStyle = light;
-    g.fillRect(0, 0, width, height);
-    glow(g, 125, 356, 604, "#619ccc", 0.23);
-    glow(g, 998, 513, 558, "#eb8c65", 0.18);
-    plane(g, () => {
-      for (let i = -12; i <= 12; i++) {
-        path(
-          g,
-          [
-            [i, -12],
-            [i, 12],
-          ],
-          "#aec9ed1c",
-          0.012
-        );
-        path(
-          g,
-          [
-            [-12, i],
-            [12, i],
-          ],
-          "#aec9ed1c",
-          0.012
-        );
-      }
-    });
-    vignette(g, 0.62);
-    g.save();
-    g.translate(0, 23);
-    g.save();
-    g.translate(0, at(0, 0, base)[1] - height / 2 + 26);
-    plane(g, () => {
-      shadow(g, 0, 0, 4.85, 2.71, 0.88);
-      shadow(g, 0, 0, 4.1, 2.06, 0.73);
-    });
-    g.restore();
-
-    // Expose the clearance between the gold material and the PCB.
-    layer(images[shield], base);
-    const guide = (from, to, xEdge = 3.036, yEdge = 1.4) => {
-      if (!open) return;
-      g.save();
-      g.globalAlpha = fade(open * 2);
-      g.setLineDash([4, 7]);
-      for (const x of [-xEdge, xEdge]) for (const y of [-yEdge, yEdge]) path(g, [at(x, y, from), at(x, y, to)], "#cedfff87", 1.65);
-      g.restore();
-    };
-    if (shield === "local") guide(base + 0.11, -0.29, 3.5 * 0.746, 1.5 * 0.683);
-    else guide(base + 0.15, -0.29, 2.97, 1.321);
-
-    // An amber highlight connects the same key in all three layers. It
-    // identifies the parts in this schematic and has no measurement scale.
-    const focus = (z, end) => {
-      if (open < 0.07) return;
-      g.save();
-      const key = (level) => at(3.5 * 0.746, -0.5 * 0.683, level);
-      const [x, y] = key(z);
-      g.globalAlpha = fade(open * 1.8);
-      glow(g, x, y, 51, "#ff9d48", 0.66);
-      const t = (time * 0.54) % 1;
-      g.beginPath();
-      g.ellipse(x, y, 24, 10, 0.105, 0, tau);
-      g.strokeStyle = "#ffe1a5";
-      g.lineWidth = 2.2;
-      g.stroke();
-      path(g, [[x, y], key(end)], "#ffbc75ba", 2.1);
-      const h = key(z + (end - z) * t)[1];
-      glow(g, x, h, 19, "#ffb774");
-      circle(g, x, h, 3.4, "#fff5d7");
-      g.restore();
-    };
-    focus(base + 0.125, -0.28);
-    layer(images.board, 0);
-    guide(-0.1, top + 0.05);
-    focus(0, top + 0.065);
-    layer(images.keys, top);
-    g.restore();
+  function keyboardScene(g, state) {
+    KeyEventScene.paint(g, state);
   }
 
   const renderers = { maglens: wallScene, dualstrike: keyboardScene, polaris: robotScene, metro: roadScene };
 
   // The website, static posters and short video share the same geometry.
   function sample({ id, mode, p, mask }) {
-    if (id === "dualstrike") return {};
+    if (id === "dualstrike") return KeyEventScene.sample(p, mode);
     if (id === "maglens") return { detected: cells.map((_, i) => Boolean(mask & (1 << i))) };
     const y = pointOnTrack(id, p);
     if (id === "polaris") {

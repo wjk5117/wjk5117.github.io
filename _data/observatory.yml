@@ -12,18 +12,18 @@ maglens:
   slider: Scanner position on the grid
   start: Scan wall
 dualstrike:
-  task: Shield
-  action: Shield a keyboard
-  question: Can less metal protect a keyboard?
-  text: A magnetic key can register a press even when it stays still. A shield helps keep stray fields away from the sensor.
-  hint: Switch between Full plate and Per key. Drag the slider to see where the gold pieces fit.
-  reference: defense
-  result: Individual shields used about a tenth of the material. In our tests, neither prototype registered a false keypress with these shields.
-  source: Shielding tests · Fig. 24 and Table VI
-  layers: [keys, board, plate, local]
-  alt: An exploded keyboard with keycaps, a Hall sensor board and a gold shield. Compare a single plate with a small shield under each sensor.
-  slider: Keyboard assembly
-  start: Assemble
+  task: Inject
+  action: Inject a keystroke
+  question: Why does K appear when nobody presses it?
+  text: An electromagnet beneath the keyboard changes what the Hall sensor reads. The computer receives a K while the keycap stays still.
+  hint: Tap the coil, then the orange key. Watch which one moves the keycap.
+  reference: results
+  result: DualStrike achieved over 98.9% keystroke injection accuracy across six Hall-effect keyboard models in the lab.
+  source: See the six-keyboard study
+  layers: [keyrow, cap, coil]
+  alt: An electromagnet below a Hall-effect keyboard causes K to appear on screen without moving the key.
+  slider: Keystroke animation
+  start: Play
 polaris:
   task: Locate
   action: Locate a robot

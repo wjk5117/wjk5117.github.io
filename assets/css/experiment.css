@@ -6,7 +6,8 @@
 }
 [data-project="dualstrike"] .experiment {
   --signal: #ffbf85;
-  --console: #2f211d;
+  --console: #0c1527;
+  scroll-margin-top: 90px;
 }
 [data-project="polaris"] .experiment {
   --signal: #9aeeff;
@@ -87,8 +88,11 @@
 [data-project="maglens"] .ex-display canvas:active {
   cursor: grabbing;
 }
-[data-project="dualstrike"] .ex-display canvas {
+[data-project="dualstrike"] .ex-display canvas.key-target {
   cursor: pointer;
+}
+[data-project="dualstrike"] .ex-hint {
+  display: none;
 }
 .ex-hint {
   pointer-events: none;
@@ -114,6 +118,7 @@
   font-size: 17px;
 }
 .ex-bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -127,6 +132,9 @@
   min-width: 39px;
   font-size: 20px;
 }
+.experiment .ex-bar .share-feedback:empty {
+  display: none;
+}
 .experiment .ex-bar button:hover {
   color: var(--signal);
 }
@@ -134,7 +142,7 @@
   outline: 2px solid var(--signal);
   outline-offset: -3px;
 }
-.ex-bar input {
+.ex-bar > input[type="range"] {
   flex: 1;
   width: 0;
   min-width: 0;
@@ -148,7 +156,7 @@
   padding: 0;
   touch-action: pan-y pinch-zoom;
 }
-.ex-bar input::-webkit-slider-thumb {
+.ex-bar > input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   border: 0;
   width: 13px;
@@ -157,7 +165,7 @@
   background: var(--signal);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--signal) 16%, transparent);
 }
-.ex-bar input::-moz-range-thumb {
+.ex-bar > input[type="range"]::-moz-range-thumb {
   border: 0;
   width: 13px;
   height: 13px;
@@ -179,7 +187,7 @@
   color: inherit;
 }
 
-.experiment .ex-inspect {
+.experiment :is(.ex-share, .ex-inspect) {
   margin-right: -12px;
 }
 .experiment button.ex-inspect[aria-pressed="true"] {
@@ -203,9 +211,6 @@
 [data-project="polaris"] .ex-meter {
   min-width: 106px;
 }
-[data-project="dualstrike"] .ex-meter {
-  min-width: 98px;
-}
 .ex-meter svg {
   width: 12px;
   height: 32px;
@@ -215,6 +220,12 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border-radius: 0 0 18px 18px;
   overflow: hidden;
+}
+[data-project="dualstrike"] .ex-choices {
+  grid-template-columns: 1fr 0.89fr 1.3fr;
+}
+html[lang="zh-Hans"] [data-project="dualstrike"] .ex-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .experiment .ex-choices button {
   padding: 8px 4px;
@@ -324,7 +335,7 @@ body:has(.ex-wide[open]) {
     min-width: 96px;
   }
 
-  .experiment .ex-inspect {
+  .experiment :is(.ex-share, .ex-inspect) {
     margin-right: -8px;
   }
   .experiment .ex-views button {
@@ -369,9 +380,6 @@ body:has(.ex-wide[open]) {
   [data-project="polaris"] .ex-meter {
     min-width: 88px;
   }
-  [data-project="dualstrike"] .ex-meter {
-    min-width: 84px;
-  }
   [data-project="maglens"] .ex-meter {
     min-width: 53px;
   }
@@ -386,6 +394,9 @@ body:has(.ex-wide[open]) {
   }
 }
 @media (max-width: 380px) {
+  .experiment :is(.ex-share, .ex-inspect) {
+    margin-right: -5px;
+  }
   .experiment .ex-bar button {
     min-width: 34px;
   }
@@ -394,9 +405,6 @@ body:has(.ex-wide[open]) {
   }
   [data-project="maglens"] .ex-meter {
     min-width: 35px;
-  }
-  [data-project="dualstrike"] .ex-meter {
-    min-width: 64px;
   }
   [data-project="polaris"] .ex-meter {
     min-width: 62px;
