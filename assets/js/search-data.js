@@ -39,7 +39,7 @@ const searchEntries = [{
           description: "Jike Wang’s academic CV, including his position at Singapore Management University, education, publications, presentations, awards and service.",
           section: "Navigation",
             
-            resources: {pdf: "/assets/pdf/jikewang_cv_latest.pdf?v=1798347070"},href: editionPrefix + "/cv/",
+            resources: {pdf: "/assets/pdf/jikewang_cv_latest.pdf?v=1798525837"},href: editionPrefix + "/cv/",
           handler: () => {
             window.location.href = editionPrefix + "/cv/";
           },
@@ -84,37 +84,15 @@ const searchEntries = [{
       section: "Projects",
       handler: () => { window.location.href = editionPrefix + "/projects/maglens_project/"; },
     },{
-        id: "demo-maglens-corrosion",
-        title: searchChinese ? "观察钢筋在 72 小时内的锈蚀变化" : "Track 72 hours of corrosion",
-        description: "corrosion Track 72 hours of corrosion 观察钢筋在 72 小时内的锈蚀变化 caliper diameter corrosion rebar 生锈 锈蚀 腐蚀 直径 卡尺 钢筋 72 MagLens interactive demo experiment 互动演示",
-        venue: "MagLens",
-        
-        preview: "/assets/research/previews/maglens-corrosion.webp?222f6bca850c1e14b43b3abda17ad6db",
-        featured: true,
-        section: searchChinese ? "互动演示" : "Experiment",
-        href: editionPrefix + "/projects/maglens_project/#corrosion",
-        handler() { window.location.href = this.href; },
-      },{
         id: "demo-maglens-interactive",
         title: searchChinese ? "分九次扫描墙内的钢筋" : "Scan a wall in nine steps",
         description: "interactive Scan a wall in nine steps 分九次扫描墙内的钢筋 concrete wall scan image 混凝土 墙体 成像 MagLens interactive demo experiment 互动演示",
         venue: "MagLens",
         
         preview: "/assets/research/previews/maglens-interactive.webp?a804450399c82736088c4234953d5af8",
-        featured: false,
+        featured: true,
         section: searchChinese ? "互动演示" : "Experiment",
         href: editionPrefix + "/projects/maglens_project/#interactive",
-        handler() { window.location.href = this.href; },
-      },{
-        id: "demo-maglens-hardware",
-        title: searchChinese ? "比较直线和旋转扫描的覆盖面积" : "Compare two scan paths",
-        description: "hardware Compare two scan paths 比较直线和旋转扫描的覆盖面积 linear rotary coverage area sensors 传感器 阵列 旋转 扫描面积 扫描仪 MagLens interactive demo experiment 互动演示",
-        venue: "MagLens",
-        
-        preview: "/assets/research/previews/maglens-hardware.webp?d07e2ba6f2e33b450f9bd218963e60a4",
-        featured: false,
-        section: searchChinese ? "互动演示" : "Experiment",
-        href: editionPrefix + "/projects/maglens_project/#hardware",
         handler() { window.location.href = this.href; },
       },{
         id: "demo-maglens-overview",
@@ -128,24 +106,57 @@ const searchEntries = [{
         href: editionPrefix + "/projects/maglens_project/#overview",
         handler() { window.location.href = this.href; },
       },{
+        id: "demo-maglens-hardware",
+        title: searchChinese ? "比较直线和旋转扫描的覆盖面积" : "Compare two scan paths",
+        description: "hardware Compare two scan paths 比较直线和旋转扫描的覆盖面积 linear rotary coverage area sensors 传感器 阵列 旋转 扫描面积 扫描仪 MagLens interactive demo experiment 互动演示",
+        venue: "MagLens",
+        
+        preview: "/assets/research/previews/maglens-hardware.webp?d07e2ba6f2e33b450f9bd218963e60a4",
+        featured: false,
+        section: searchChinese ? "互动演示" : "Experiment",
+        href: editionPrefix + "/projects/maglens_project/#hardware",
+        handler() { window.location.href = this.href; },
+      },{
+        id: "demo-maglens-corrosion",
+        title: searchChinese ? "观察钢筋在 72 小时内的锈蚀变化" : "Track 72 hours of corrosion",
+        description: "corrosion Track 72 hours of corrosion 观察钢筋在 72 小时内的锈蚀变化 caliper diameter corrosion rebar 生锈 锈蚀 腐蚀 直径 卡尺 钢筋 72 MagLens interactive demo experiment 互动演示",
+        venue: "MagLens",
+        
+        preview: "/assets/research/previews/maglens-corrosion.webp?222f6bca850c1e14b43b3abda17ad6db",
+        featured: false,
+        section: searchChinese ? "互动演示" : "Experiment",
+        href: editionPrefix + "/projects/maglens_project/#corrosion",
+        handler() { window.location.href = this.href; },
+      },{
       id: "project-dualstrike",
       title: "DualStrike — Magnetic Eavesdropping \u0026 Injection on Hall-effect Keyboards",
       href: editionPrefix + "/projects/dualstrike_project/",
       art: "dualstrike",
       venue: "NDSS 2026",
-      description: "NDSS 2026 Can a keyboard register a press when the key never moves? We tested six Hall-effect keyboards.",
+      description: "NDSS 2026 An electromagnet beneath a Hall-effect keyboard can trigger a keystroke without moving the key.",
       section: "Projects",
       handler: () => { window.location.href = editionPrefix + "/projects/dualstrike_project/"; },
     },{
-        id: "demo-dualstrike-defense",
-        title: searchChinese ? "对比两种传感器屏蔽方案" : "Compare two shielding designs",
-        description: "defense Compare two shielding designs 对比两种传感器屏蔽方案 shielding protection hardware 磁轴键盘 霍尔传感器 安全 防护 屏蔽 DualStrike interactive demo experiment 互动演示",
+        id: "demo-dualstrike-injection",
+        title: searchChinese ? "键帽没动，屏幕上怎么出现了 K？" : "Trigger K without touching the key",
+        description: "injection Trigger K without touching the key 键帽没动，屏幕上怎么出现了 K？ keystroke injection eavesdropping electromagnet hall keyboard 按键注入 窃听 电磁铁 磁轴 霍尔 键盘 DualStrike interactive demo experiment 互动演示",
         venue: "DualStrike",
         
-        preview: "/assets/research/previews/dualstrike-defense.webp?e75a329bbecdb0161490c002b00a7815",
+        preview: "/assets/research/previews/dualstrike-injection.webp?8e2a2e69ef2d6e103defb642a3808031",
         featured: true,
         section: searchChinese ? "互动演示" : "Experiment",
-        href: editionPrefix + "/projects/dualstrike_project/#defense",
+        href: editionPrefix + "/projects/dualstrike_project/#injection",
+        handler() { window.location.href = this.href; },
+      },{
+        id: "demo-dualstrike-results",
+        title: searchChinese ? "各项实验用了哪些键盘？" : "Which keyboards were tested?",
+        description: "results Which keyboards were tested? 各项实验用了哪些键盘？ study test scope six keyboard models sample 实验范围 样本 六款键盘 DualStrike interactive demo experiment 互动演示",
+        venue: "DualStrike",
+        
+        preview: "/assets/research/previews/dualstrike-results.webp?1fecd1476b7e6f36466aab842da7cf89",
+        featured: false,
+        section: searchChinese ? "互动演示" : "Experiment",
+        href: editionPrefix + "/projects/dualstrike_project/#results",
         handler() { window.location.href = this.href; },
       },{
         id: "demo-dualstrike-interactive",
@@ -159,15 +170,15 @@ const searchEntries = [{
         href: editionPrefix + "/projects/dualstrike_project/#interactive",
         handler() { window.location.href = this.href; },
       },{
-        id: "demo-dualstrike-results",
-        title: searchChinese ? "各项实验用了哪些键盘？" : "Which keyboards were tested?",
-        description: "results Which keyboards were tested? 各项实验用了哪些键盘？ study test scope six keyboard models sample 实验范围 样本 六款键盘 DualStrike interactive demo experiment 互动演示",
+        id: "demo-dualstrike-defense",
+        title: searchChinese ? "对比两种传感器屏蔽方案" : "Compare two shielding designs",
+        description: "defense Compare two shielding designs 对比两种传感器屏蔽方案 shielding protection hardware 磁轴键盘 霍尔传感器 安全 防护 屏蔽 DualStrike interactive demo experiment 互动演示",
         venue: "DualStrike",
         
-        preview: "/assets/research/previews/dualstrike-results.webp?1fecd1476b7e6f36466aab842da7cf89",
+        preview: "/assets/research/previews/dualstrike-defense.webp?e75a329bbecdb0161490c002b00a7815",
         featured: false,
         section: searchChinese ? "互动演示" : "Experiment",
-        href: editionPrefix + "/projects/dualstrike_project/#results",
+        href: editionPrefix + "/projects/dualstrike_project/#defense",
         handler() { window.location.href = this.href; },
       },{
       id: "project-polaris",
@@ -498,7 +509,7 @@ const searchEntries = [{
 {
   const sections = { Navigation: "导航", Projects: "研究项目", Publications: "论文", Socials: "联系方式" };
   const pages = {
-    "nav-about": {"title":"个人主页","description":"王纪科，新加坡管理大学博士后研究员，研究方向包括无线感知、移动机器人与智能物联网。"},"nav-cv": {"title":"简历","description":"王纪科的教育背景、工作经历、研究项目、论文、学术报告、获奖情况及学术服务。"},"nav-news": {"title":"动态","description":"王纪科的学术报告、论文录用、获奖消息和近况。"},"nav-projects": {"title":"项目","description":"王纪科与合作者在磁感知方面的研究，包括道路标线识别、机器人定位、混凝土内部成像和磁轴键盘安全。"},"nav-publications": {"title":"论文","description":"王纪科与合作者发表的论文。每篇附有中文导读、英文摘要和引用信息，可按年份、会议或期刊检索。"},"project-dualstrike": {"title":"DualStrike · 磁轴键盘的输入安全","description":"我们测试了六款磁轴键盘，研究按键泄露和按键注入的风险，并比较了两种硬件防护方案。"},"project-maglens": {"title":"MagLens · 混凝土内部钢筋成像","description":"手持扫描仪在混凝土表面测量磁场，重建内部钢筋的轮廓，并估计钢筋的埋深。"},"project-metro": {"title":"METRO · 全天候磁性道路标线","description":"当积雪遮住车道线和转向箭头时，车辆仍可通过路面磁性标记读取这些信息。"},"project-polaris": {"title":"Polaris · 移动机器人的磁性定位标记","description":"机器人利用地面磁性标记校正位置和航向，即使标记被遮住也能定位。"},};
+    "nav-about": {"title":"个人主页","description":"王纪科，新加坡管理大学博士后研究员，研究方向包括无线感知、移动机器人与智能物联网。"},"nav-cv": {"title":"简历","description":"王纪科的教育背景、工作经历、研究项目、论文、学术报告、获奖情况及学术服务。"},"nav-news": {"title":"动态","description":"王纪科的学术报告、论文录用、获奖消息和近况。"},"nav-projects": {"title":"项目","description":"王纪科与合作者在磁感知方面的研究，包括道路标线识别、机器人定位、混凝土内部成像和磁轴键盘安全。"},"nav-publications": {"title":"论文","description":"王纪科与合作者发表的论文。每篇附有中文导读、英文摘要和引用信息，可按年份、会议或期刊检索。"},"project-dualstrike": {"title":"DualStrike · 磁轴键盘的输入安全","description":"键帽没动，电脑为什么会收到输入？DualStrike 展示了磁轴键盘面临的按键注入和窃听风险。"},"project-maglens": {"title":"MagLens · 混凝土内部钢筋成像","description":"手持扫描仪在混凝土表面测量磁场，重建内部钢筋的轮廓，并估计钢筋的埋深。"},"project-metro": {"title":"METRO · 全天候磁性道路标线","description":"当积雪遮住车道线和转向箭头时，车辆仍可通过路面磁性标记读取这些信息。"},"project-polaris": {"title":"Polaris · 移动机器人的磁性定位标记","description":"机器人利用地面磁性标记校正位置和航向，即使标记被遮住也能定位。"},};
   const papers = {"paper-chen2026oralsense": {"title":"OralSense：用可定制的磁体感知口腔动作","summary":"刷牙时，怎样判断牙刷正在清洁哪个牙面？我们在刷头背面装了一枚小磁体，用固定在脸颊两侧的传感器跟踪它的运动。在 21 人参与的实验中，系统区分 16 个牙面的准确率为 93.8%。换用另一种磁性部件，同一套设备还能用于无声语音识别。在 6 人参与的实验中，系统识别 71 种词语和指令的准确率为 95.2%。"},"paper-wang2026mutouch": {"title":"μTouch：利用无源磁体识别触摸面部和抓挠等动作","summary":"μTouch 用眼镜上的磁力计感知指环的运动，判断手指碰到了脸上的哪个部位。换用皮肤贴片和指尖的磁性附件，还能检测抓挠。为新用户微调模型时，每个动作只需采集 3 秒的数据。触脸实验把七个面部区域和“未触碰”分成八类，平均识别准确率为 93.41%。抓挠检测的平均准确率为 94.63%。"},"paper-wang2026freeloop": {"title":"FreeLoop：以连续右转替代左转的路口通行方案","summary":"在拥堵的路口，绕街区连续右转有时比排队等候左转更快。FreeLoop 利用现有路网寻找绕行路线，再比较通行时间和油耗。我们用 SUMO 模拟了多条路线在拥堵时的通行情况，行程时间最多缩短了 50%，油耗最多降低了 30%。"},"paper-wang2026maglens": {"title":"MagLens：建筑物内铁磁结构的便携式精细成像","summary":"不凿开混凝土，能看出钢筋在哪里弯曲、哪里因锈蚀变细吗？我们设计了一台手持扫描仪，用九个磁传感器测量墙面各处的磁场，再据此重建钢筋轮廓、估计埋深。我们还测试了铁管、金属龙骨，以及园艺剪等训练时未见过的物体。"},"paper-chen2026dualstrike": {"title":"DualStrike：商用磁轴键盘的实时按键窃听与注入风险","summary":"磁轴键盘依靠磁场变化判断按键状态。我们的实验表明，这些变化可能泄露用户按下的键，外部干扰也可能让键盘在无人按键时产生输入。我们测试了六款市售键盘，并在其中两款上比较了整体屏蔽与独立屏蔽的防护效果。"},"paper-wang2024polaris": {"title":"Polaris：用磁性地标为移动机器人精确定位","summary":"地面的定位图案被灰尘遮住后，摄像头很难再辨认图案。我们用几枚小磁体记录地标编号和参考方向。机器人从上方驶过时，就能校正位置和航向。微型车实验中，平均位置误差为 0.58 毫米，平均航向误差为 0.997°，传感器阵列功耗为 25.08 毫瓦。"},"paper-wang2024demo": {"title":"系统演示：移动设备上的磁跟踪与性能评测","summary":"用磁场跟踪手指和关节的细微动作，通常要借助笔记本电脑完成计算。我们把磁跟踪算法移植到一部市售 Android 手机上，测试它在手机上的跟踪性能和能耗。"},"paper-wang2023metro": {"title":"METRO：适用于多种天气条件的磁性道路标线","summary":"积雪盖住路面箭头后，车辆仍能通过路面上的磁体辨认方向。METRO 用磁体的朝向和间距记录标线信息，由保险杠下方的传感器读取。道路实测中，标线识别的总体准确率超过 96%。连续使用一个月后，我们没有发现标记受损、退磁或传感器阵列性能下降。"},};
   for (const entry of searchEntries) {
     const page = pages[entry.id];

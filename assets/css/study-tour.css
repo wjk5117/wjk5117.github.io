@@ -212,23 +212,8 @@ html[lang="zh-Hans"] .study-intro .study-lead {
       transform: rotate(45deg);
     }
   }
-  .field-playing .sample-key {
-    animation: key-travel 4s ease-in-out infinite;
-  }
   .field-playing .sample-field {
     animation: sensor-field 4s ease-in-out infinite;
-  }
-  @keyframes key-travel {
-    0%,
-    25%,
-    70%,
-    100% {
-      transform: translateY(0);
-    }
-    45%,
-    50% {
-      transform: translateY(9px);
-    }
   }
   @keyframes sensor-field {
     0%,
@@ -1202,7 +1187,7 @@ body:has(.tour-dialog[open]) {
   border-radius: 8px;
   background: linear-gradient(90deg, #904712, #c17821);
 }
-.research-study[data-project="dualstrike"] .chapter-extra .research-figure {
+.research-study[data-project="dualstrike"] #defense ~ .research-figure {
   max-width: 480px;
   margin-inline: auto;
 }
@@ -1310,6 +1295,9 @@ body:has(.tour-dialog[open]) {
   display: block;
   color: var(--ink);
   border-radius: 5px;
+}
+.fact-link p {
+  text-wrap: balance;
 }
 .fact-link .ti {
   font-size: 0.95em;

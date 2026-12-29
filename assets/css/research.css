@@ -99,8 +99,8 @@
   .field-playing .work-demo:is(:hover, :focus-visible) .demo-heading {
     animation: mark-heading 0.85s ease both;
   }
-  .field-playing .work-demo:is(:hover, :focus-visible) .demo-shield {
-    animation: mark-shield 0.75s ease calc(var(--i) * 0.09s);
+  .field-playing :is(.work-demo, .trajectory-branch):is(:hover, :focus-visible) .demo-flux {
+    animation: mark-flux 0.75s ease;
   }
 }
 @keyframes mark-sample {
@@ -108,9 +108,12 @@
     transform: scale(1.68);
   }
 }
-@keyframes mark-shield {
-  50% {
-    transform: translateY(-5px);
+@keyframes mark-flux {
+  from {
+    stroke-dasharray: 1 72;
+  }
+  to {
+    stroke-dasharray: 72 0;
   }
 }
 @keyframes mark-heading {
@@ -2013,7 +2016,7 @@ html[data-theme="dark"] .trajectory {
 }
 @media (max-width: 620px) {
   .keyboard-sheet {
-    --test-grid: clamp(88px, 26vw, 132px) repeat(6, minmax(0, 1fr));
+    --test-grid: clamp(113px, 26vw, 132px) repeat(6, minmax(0, 1fr));
     padding-top: 17px;
   }
   .keyboard-sheet :is(.keyboard-strip, .keyboard-tests button) > span:first-child {

@@ -529,15 +529,21 @@
   border-radius: 50%;
 }
 #dualstrike .stage-signal {
-  gap: 2px;
+  gap: 4px;
 }
 #dualstrike .stage-signal span {
-  width: 4px;
-  height: 15px;
-  border-radius: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+#dualstrike .stage-signal span.read:last-child {
+  background: #80f4e0;
 }
 #dualstrike .stage-view {
   cursor: ew-resize;
+}
+#dualstrike .stage-view.key-target {
+  cursor: pointer;
 }
 #polaris .stage-signal span.empty {
   opacity: 0;
